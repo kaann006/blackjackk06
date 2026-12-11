@@ -1326,7 +1326,7 @@ function bindSocket(socket) {
     }
     setConn(S.hadConnection ? 'offline' : 'connecting');
     setBanner('Sunucuya ulaşılamıyor · tekrar denenecek…');
-    toast(`Sunucuya ulaşılamıyor (${err?.message || 'bağlantı hatası'}).`, 'error', { title: 'Bağlantı', ms: 6000 });
+    toast(`Sunucuya ulaşılamıyor (${err?.message || 'bağlantı hatası'}${err?.data?.detail ? ' · ' + err.data.detail : ''}).`, 'error', { title: 'Bağlantı', ms: 12000 });
     render();
   });
   socket.io.on('reconnect_attempt', (n) => setBanner(`Yeniden bağlanılıyor… (deneme ${n})`));

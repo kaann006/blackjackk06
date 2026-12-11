@@ -649,8 +649,11 @@ function createApp() {
       if (REQUIRE_AUTH) return next(new Error('AUTH_REQUIRED'));
       return next(); // geliştirme: eski playerId yöntemi
     } catch (err) {
-      console.error('[server] Kimlik doğrulama hatası:', err.message);
-      return next(new Error('AUTH_FAILED'));
+      console.error('[server] Kimlik doğrulama hatası:', err);
+      // GEÇİCİ TEŞHİS: sebebi istemciye de gösterir. Sorun çözülünce `data` satırı silinebilir.
+      const failure = new Error('AUTH_FAILED');
+      failure.data = { detail: String(err && err.message ? err.message : err).slice(0, 200) };
+      return next(failure);
     }
   });
 
