@@ -1,0 +1,1317 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackjack</title>
+<style>
+  :root {
+    --bg: #f1eadc;
+    --bg-2: #e9e0cd;
+    --surface: #fbf6ea;
+    --surface-2: #f5eedf;
+    --line: #ddd1ba;
+    --ink: #3a342a;
+    --muted: #82776a;
+    --olive: #6c8c68;
+    --olive-d: #54724f;
+    --felt-a: #759a78;
+    --felt-b: #58805f;
+    --emerald: #4c8768;
+    --gold: #c99a3c;
+    --gold-d: #a37a24;
+    --gold-l: #f0deae;
+    --rose: #b4524a;
+    --card: #fffaf0;
+    --shadow-sm: 0 1px 2px rgba(86, 66, 30, .08), 0 2px 6px rgba(86, 66, 30, .06);
+    --shadow-md: 0 4px 14px rgba(86, 66, 30, .13), 0 1px 3px rgba(86, 66, 30, .08);
+    --shadow-lg: 0 14px 40px rgba(86, 66, 30, .16), 0 2px 8px rgba(86, 66, 30, .08);
+    --ease: cubic-bezier(.22, .8, .3, 1);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #f8f1e2 0%, transparent 70%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  .muted { color: var(--muted); }
+  [hidden] { display: none !important; }
+
+  .app { max-width: 1180px; margin: 0 auto; padding: 18px 18px 40px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 1.5rem; color: #fffaf0;
+    background: linear-gradient(145deg, var(--olive), var(--olive-d));
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: .01em; }
+  .brand p { margin: 2px 0 0; font-size: .82rem; color: var(--muted); }
+  .topright { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    font-size: .85rem; transition: background .3s, border-color .3s;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); transition: background .3s; }
+  .pill.online .dot { background: var(--emerald); box-shadow: 0 0 0 4px rgba(76, 135, 104, .16); }
+  .pill.connecting .dot { background: var(--gold); animation: pulse 1.4s ease-in-out infinite; }
+  .pill.offline .dot { background: var(--rose); box-shadow: 0 0 0 4px rgba(180, 82, 74, .14); }
+  @keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+  .balance {
+    display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 15px; border-radius: 999px;
+    background: linear-gradient(180deg, #fbf1d6, #f3e3b6); border: 1px solid #e3cf98; box-shadow: var(--shadow-sm);
+    position: relative; font-size: .85rem; color: #6d5316;
+  }
+  .balance strong { font-size: 1.1rem; color: #4f3b0e; font-variant-numeric: tabular-nums; }
+  .delta {
+    position: absolute; right: 12px; top: -10px; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    opacity: 0; transform: translateY(6px); transition: opacity .5s var(--ease), transform .5s var(--ease);
+    pointer-events: none;
+  }
+  .delta.show { opacity: 1; transform: translateY(0); }
+  .delta.up { color: var(--emerald); }
+  .delta.down { color: var(--rose); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    appearance: none; cursor: pointer; padding: 10px 18px; border-radius: 14px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, #fffaf0, #f3ebd9); color: var(--ink);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.7);
+    transition: transform .2s var(--ease), box-shadow .25s var(--ease), background .3s, border-color .3s, opacity .25s, filter .25s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.7); border-color: #cfc1a4; }
+  .btn:active:not(:disabled) { transform: translateY(0) scale(.98); box-shadow: var(--shadow-sm); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: saturate(.6); }
+  .btn:focus-visible, input:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(201, 154, 60, .38); }
+  .btn.small { padding: 6px 13px; font-size: .85rem; border-radius: 12px; }
+  .btn.ghost { background: transparent; box-shadow: none; }
+  .btn.ghost:hover:not(:disabled) { background: rgba(255, 250, 240, .7); box-shadow: var(--shadow-sm); }
+  .btn.primary {
+    background: linear-gradient(180deg, #e6bd62, #cf9f3e); border-color: #b98d2f; color: #3d2d07; font-weight: 700;
+  }
+  .btn.primary:hover:not(:disabled) { border-color: #a37a24; filter: brightness(1.03); }
+
+  /* ---------- Panels ---------- */
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: var(--shadow-md);
+  }
+  .connect h2 { margin: 0 0 12px; font-size: 1.02rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .fields label { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; color: var(--muted); }
+  .fields input {
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffcf4; color: var(--ink);
+    transition: border-color .25s, box-shadow .25s; min-width: 0; width: 100%;
+  }
+  .fields input:hover { border-color: #cdbf9f; }
+  .inline { display: flex; gap: 8px; }
+  .connect .actions { margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .hint { margin: 10px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.5; }
+
+  /* ---------- Phase steps ---------- */
+  .steps { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 12px; flex-wrap: wrap; justify-content: center; }
+  .steps li {
+    padding: 6px 14px; border-radius: 999px; font-size: .8rem; color: var(--muted); background: rgba(251, 246, 234, .7);
+    border: 1px solid var(--line); transition: background .5s var(--ease), color .4s, border-color .4s, transform .5s var(--ease), box-shadow .5s;
+  }
+  .steps li.on { background: linear-gradient(180deg, #f6e7b9, #ecd596); border-color: #d9bb6a; color: #5b430c; font-weight: 700; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+
+  /* ---------- Felt ---------- */
+  .felt {
+    position: relative; padding: 26px 22px 30px; color: #fbf6e8;
+    border-radius: 44px 44px 150px 150px / 44px 44px 110px 110px;
+    background:
+      radial-gradient(ellipse at 50% 18%, rgba(255,255,255,.14), transparent 55%),
+      linear-gradient(180deg, var(--felt-a), var(--felt-b));
+    border: 1px solid #4d7355;
+    box-shadow: var(--shadow-lg), inset 0 0 0 6px rgba(255, 250, 235, .12), inset 0 -14px 40px rgba(40, 70, 48, .22);
+    transition: opacity .5s, filter .5s;
+  }
+  .felt::before {
+    content: ""; position: absolute; inset: 14px; border-radius: inherit; pointer-events: none;
+    border: 1px dashed rgba(240, 222, 174, .5);
+  }
+  #game.stale .felt { opacity: .62; filter: saturate(.55); }
+  #game.stale .controls { opacity: .6; pointer-events: none; }
+
+  .dealer { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 150px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: .78rem; letter-spacing: .06em;
+    text-transform: uppercase; background: rgba(251, 246, 234, .88); color: #5a5040; border: 1px solid rgba(221, 209, 186, .9);
+  }
+  .status {
+    margin: 12px auto 10px; width: fit-content; max-width: 92%; text-align: center; padding: 8px 18px; border-radius: 999px;
+    background: rgba(251, 246, 234, .92); color: #4b4234; font-size: .92rem; border: 1px solid rgba(221, 209, 186, .9);
+    box-shadow: var(--shadow-sm); transition: background .5s var(--ease), color .4s;
+  }
+  .status.turn { background: linear-gradient(180deg, #f8e9bc, #eed79b); color: #5a420a; font-weight: 700; }
+
+  /* ---------- Cards ---------- */
+  .cards { display: flex; align-items: center; min-height: 86px; padding-left: 20px; }
+  .pc {
+    position: relative; width: 58px; height: 84px; border-radius: 10px; flex: none; margin-left: -20px;
+    background: var(--card); border: 1px solid #e4d8bf; box-shadow: 0 3px 9px rgba(70, 55, 25, .22);
+    font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; color: #2f2a22; user-select: none;
+  }
+  .pc.red { color: var(--rose); }
+  .pc .tl, .pc .br { position: absolute; font-size: .9rem; font-weight: 700; line-height: 1; text-align: center; }
+  .pc .tl { top: 6px; left: 6px; }
+  .pc .br { bottom: 6px; right: 6px; transform: rotate(180deg); }
+  .pc .mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.9rem; opacity: .88; }
+  .pc.back {
+    border-color: #b99b52;
+    background:
+      repeating-linear-gradient(45deg, rgba(240, 222, 174, .45) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-45deg, rgba(240, 222, 174, .45) 0 2px, transparent 2px 9px),
+      linear-gradient(145deg, #6e8e66, #4f6f4e);
+  }
+  .pc.back::after { content: ""; position: absolute; inset: 5px; border-radius: 6px; border: 1px solid rgba(250, 240, 206, .8); }
+  .pc.deal { animation: dealIn .55s var(--ease) both; animation-delay: var(--d, 0ms); }
+  .pc.reveal { animation: reveal .6s var(--ease) both; }
+  @keyframes dealIn { from { opacity: 0; transform: translate(26px, -34px) rotate(7deg) scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes reveal { 0% { transform: perspective(500px) rotateY(88deg); } 100% { transform: perspective(500px) rotateY(0); } }
+
+  /* ---------- Dealer person ---------- */
+  .dealer-stage { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .dealer-person { display: flex; align-items: center; justify-content: center; gap: 16px; max-width: 100%; }
+  .d-avatar {
+    width: 96px; height: 96px; flex: none; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, #fbf1d6, #ecd9a8);
+    border: 3px solid rgba(251, 246, 234, .92); box-shadow: var(--shadow-md);
+    animation: bob 5s ease-in-out infinite;
+  }
+  .d-avatar svg { display: block; width: 100%; height: 100%; }
+  .d-avatar .hair { fill: var(--hair, #4a3a2c); }
+  .d-avatar .hair-s { stroke: var(--hair, #4a3a2c); }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .eye-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: blink 5.5s infinite; }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+  .mouth-open { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+  .d-avatar.speaking .mouth-open { animation: talk .28s ease-in-out infinite alternate; }
+  .d-avatar.speaking .mouth-smile { opacity: 0; }
+  @keyframes talk { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+  .bubble {
+    position: relative; max-width: 310px; padding: 11px 17px; border-radius: 18px;
+    background: #fffaf0; color: var(--ink); border: 1px solid rgba(221, 209, 186, .95);
+    box-shadow: var(--shadow-md); font-size: .94rem; line-height: 1.4;
+  }
+  .bubble::before {
+    content: ""; position: absolute; left: -7px; top: 50%; width: 13px; height: 13px; background: #fffaf0;
+    border-left: 1px solid rgba(221, 209, 186, .95); border-bottom: 1px solid rgba(221, 209, 186, .95);
+    transform: translateY(-50%) rotate(45deg); border-bottom-left-radius: 3px;
+  }
+  .bubble.pop { animation: bubblePop .5s var(--ease) both; }
+  @keyframes bubblePop { from { opacity: 0; transform: translateX(-6px) scale(.96); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Seats ---------- */
+  .seats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .seat[data-i="1"], .seat[data-i="3"] { margin-top: 22px; }
+  .seat[data-i="2"] { margin-top: 36px; }
+  .seat {
+    background: rgba(251, 246, 234, .94); color: var(--ink); border: 1px solid rgba(221, 209, 186, .95); border-radius: 20px;
+    padding: 12px 8px 14px; min-height: 214px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    box-shadow: var(--shadow-md); transition: box-shadow .4s var(--ease), transform .4s var(--ease), background .4s;
+  }
+  .seat.empty { background: rgba(251, 246, 234, .5); border-style: dashed; border-color: rgba(240, 222, 174, .7); box-shadow: none; justify-content: center; color: #f6efdc; }
+  .seat.empty .muted { color: rgba(246, 239, 220, .85); }
+  .seat.mine { box-shadow: 0 0 0 2px rgba(201, 154, 60, .7), var(--shadow-md); }
+  .seat.turn { animation: glow 2.6s ease-in-out infinite; }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(201, 154, 60, .45), 0 6px 18px rgba(201, 154, 60, .18); }
+    50% { box-shadow: 0 0 0 3px rgba(201, 154, 60, .8), 0 8px 26px rgba(201, 154, 60, .32); }
+  }
+  .seat-no { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .who { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: #fffaf0; flex: none; }
+  .name { font-size: .88rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 92px; }
+  .me-tag { font-size: .66rem; padding: 2px 7px; border-radius: 999px; background: var(--gold-l); color: #6a4f10; border: 1px solid #dfc888; }
+  .seat-bal { font-size: .8rem; color: var(--muted); }
+  .seat-bal b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hands { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+  .hand { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 6px 8px; border-radius: 14px; transition: background .4s var(--ease), box-shadow .4s var(--ease); }
+  .hand.active { background: rgba(201, 154, 60, .16); box-shadow: inset 0 0 0 1px rgba(201, 154, 60, .55); }
+  .hand .cards { min-height: 86px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+  .total, .betchip, .res { font-size: .75rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .total { font-weight: 700; }
+  .total.bust { background: #f3d9d4; border-color: #e4b6ae; color: #86342d; }
+  .betchip { background: linear-gradient(180deg, #f8ecc6, #efdb9f); border-color: #deca8b; color: #5e4510; }
+  .res { font-weight: 700; animation: fadeUp .6s var(--ease) both; }
+  .res.win { background: #d8ebdc; border-color: #b4d4bc; color: #2f6a47; }
+  .res.blackjack { background: linear-gradient(180deg, #f8e7b0, #ecd187); border-color: #d6b762; color: #5b420a; }
+  .res.lose, .res.bust { background: #f3d9d4; border-color: #e4b6ae; color: #86342d; }
+  .res.push, .res.stand { background: #ebe5d6; border-color: #d8ceb6; color: #6a6050; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .noh { font-size: .8rem; color: var(--muted); padding: 22px 0; }
+
+  /* ---------- Controls ---------- */
+  .controls { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; margin-top: 16px; transition: opacity .4s; }
+  .controls h3 { margin: 0 0 10px; font-size: .86rem; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+  .bet-panel.off .chips, .bet-panel.off .bet-row { opacity: .55; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; transition: opacity .3s; }
+  .chip {
+    --c: #9a8f7b; appearance: none; cursor: pointer; width: 52px; height: 52px; border-radius: 50%; font-weight: 800; font-size: .88rem; color: #fffaf0;
+    border: 3px dashed rgba(255, 250, 235, .85); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 78%, white), var(--c));
+    box-shadow: 0 3px 8px rgba(70, 55, 25, .25), inset 0 -3px 5px rgba(0, 0, 0, .12);
+    transition: transform .22s var(--ease), box-shadow .25s var(--ease), opacity .25s, filter .25s;
+  }
+  .chip:hover:not(:disabled) { transform: translateY(-3px) rotate(-4deg); box-shadow: 0 8px 14px rgba(70, 55, 25, .28), inset 0 -3px 5px rgba(0, 0, 0, .12); }
+  .chip:active:not(:disabled) { transform: translateY(0) scale(.94); }
+  .chip:disabled { opacity: .5; cursor: not-allowed; filter: saturate(.5); }
+  .bet-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; transition: opacity .3s; }
+  .bet-row input {
+    width: 120px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffcf4; font-variant-numeric: tabular-nums;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .bet-row input:disabled { opacity: .55; }
+  .bet-hint { margin: 10px 0 0; font-size: .8rem; color: var(--muted); min-height: 1.2em; }
+
+  .actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .act {
+    --a: var(--olive); appearance: none; cursor: pointer; text-align: left; padding: 12px 14px; border-radius: 16px; min-height: 62px;
+    border: 1px solid color-mix(in srgb, var(--a) 40%, var(--line));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--a) 14%, #fffaf0), color-mix(in srgb, var(--a) 24%, #f4ecda));
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.7); display: flex; flex-direction: column; gap: 2px;
+    transition: transform .22s var(--ease), box-shadow .28s var(--ease), background .35s, opacity .3s, filter .3s, border-color .3s;
+  }
+  .act b { font-size: 1rem; }
+  .act small { color: var(--muted); font-size: .76rem; }
+  .act:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.7); }
+  .act:active:not(:disabled) { transform: translateY(0) scale(.98); }
+  .act:disabled { opacity: .42; cursor: not-allowed; filter: saturate(.4); }
+  .act:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(201, 154, 60, .4); }
+  .act[data-a="hit"] { --a: #6c8c68; }
+  .act[data-a="stand"] { --a: #c99a3c; }
+  .act[data-a="double"] { --a: #4c8768; }
+  .act[data-a="split"] { --a: #b9805a; }
+  .actions-panel.myturn { box-shadow: 0 0 0 2px rgba(201, 154, 60, .55), var(--shadow-md); }
+  .foot { display: flex; justify-content: center; margin-top: 16px; }
+
+  /* ---------- Toasts & banner ---------- */
+  .toasts { position: fixed; top: 16px; right: 16px; z-index: 50; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+  .toast {
+    pointer-events: auto; cursor: pointer; display: flex; gap: 10px; padding: 11px 14px; border-radius: 16px; background: var(--surface);
+    border: 1px solid var(--line); border-left: 4px solid var(--rose); box-shadow: var(--shadow-lg); animation: toastIn .45s var(--ease) both;
+    transition: opacity .3s, transform .3s var(--ease);
+  }
+  .toast.out { opacity: 0; transform: translateX(16px); }
+  .toast.info { border-left-color: var(--olive); }
+  .toast.success { border-left-color: var(--emerald); }
+  .toast.warn { border-left-color: var(--gold); }
+  .t-ico { width: 22px; height: 22px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: .78rem; font-weight: 800; color: #fffaf0; background: var(--rose); margin-top: 1px; }
+  .toast.info .t-ico { background: var(--olive); }
+  .toast.success .t-ico { background: var(--emerald); }
+  .toast.warn .t-ico { background: var(--gold); }
+  .t-body { display: flex; flex-direction: column; gap: 2px; font-size: .88rem; line-height: 1.35; }
+  .t-body b { font-size: .8rem; letter-spacing: .02em; color: var(--muted); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  .banner {
+    position: fixed; top: 0; left: 50%; z-index: 60; transform: translate(-50%, -120%); padding: 10px 20px; border-radius: 0 0 16px 16px;
+    background: #f6e4b4; color: #5a410b; border: 1px solid #dec682; border-top: none; box-shadow: var(--shadow-md); font-size: .88rem; text-align: center;
+    max-width: calc(100vw - 24px); transition: transform .5s var(--ease);
+  }
+  .banner.show { transform: translate(-50%, 0); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .seats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .seat[data-i] { margin-top: 0; }
+    .felt { border-radius: 32px; padding: 20px 14px 24px; }
+    .controls { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .dealer-person { flex-direction: column; gap: 12px; }
+    .bubble { max-width: 92%; text-align: center; }
+    .bubble::before { left: 50%; top: -7px; border: 0; border-left: 1px solid rgba(221, 209, 186, .95); border-top: 1px solid rgba(221, 209, 186, .95); transform: translateX(-50%) rotate(45deg); }
+    .pc { width: 50px; height: 74px; margin-left: -24px; }
+    .cards { min-height: 76px; padding-left: 24px; }
+    .actions-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="banner" class="banner" role="status"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">♠</div>
+      <div>
+        <h1>Blackjack</h1>
+        <p id="tableLabel">Masaya katılın</p>
+      </div>
+    </div>
+    <div class="topright">
+      <div id="connPill" class="pill offline"><span class="dot"></span><span id="connText">Bağlı değil</span></div>
+      <div class="balance">Bakiye <strong id="myBalance">—</strong><span id="balanceDelta" class="delta"></span></div>
+      <button id="settingsBtn" class="btn small ghost" type="button">Ayarlar</button>
+    </div>
+  </header>
+
+  <section id="connectCard" class="panel connect">
+    <h2>Bağlantı</h2>
+    <div class="fields">
+      <label>Sunucu adresi
+        <input id="serverUrl" type="text" spellcheck="false" autocomplete="off" placeholder="http://localhost:3000">
+      </label>
+      <label>Oyuncu ID
+        <div class="inline">
+          <input id="playerId" type="text" spellcheck="false" autocomplete="off" maxlength="128" placeholder="player-1234">
+          <button id="randId" class="btn small" type="button" title="Rastgele ID üret">Yeni</button>
+        </div>
+      </label>
+      <label>Masa ID
+        <input id="tableId" type="text" spellcheck="false" autocomplete="off" maxlength="64" placeholder="table-1">
+      </label>
+    </div>
+    <div class="actions">
+      <button id="connectBtn" class="btn primary" type="button">Bağlan ve masaya katıl</button>
+    </div>
+    <p class="hint">Oyuncu ID her sekmede ayrı tutulur; aynı masayı farklı ID'lerle birden çok sekmede deneyebilirsiniz. Sunucu adresi <code>?server=http://...</code> ile de verilebilir.</p>
+  </section>
+
+  <main id="game" hidden>
+    <ol id="steps" class="steps" aria-label="El aşamaları"></ol>
+
+    <section class="felt">
+      <div class="dealer-stage">
+        <div class="dealer-person">
+          <div id="dealerAvatar" class="d-avatar" aria-hidden="true">
+            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <!-- smokin: ceket, saten yakalar, gömlek -->
+              <path d="M8 120 C10 100 28 92 46 90 L74 90 C92 92 110 100 112 120 Z" fill="#33353c"/>
+              <path d="M46 90 L74 90 L62 120 L58 120 Z" fill="#fbf6ea"/>
+              <path d="M46 90 L58 118 L48 120 L34 120 C36 104 40 95 46 90 Z" fill="#4a4c57"/>
+              <path d="M74 90 L62 118 L72 120 L86 120 C84 104 80 95 74 90 Z" fill="#4a4c57"/>
+              <circle cx="60" cy="107" r="1.3" fill="#c99a3c"/>
+              <circle cx="60" cy="113" r="1.3" fill="#c99a3c"/>
+              <!-- cep mendili -->
+              <path d="M85 104 L94 102.5 L93 108 L86 109.5 Z" fill="#c99a3c"/>
+              <!-- papyon -->
+              <path d="M60 95 L47 89 L47 101 Z" fill="#1f2025"/>
+              <path d="M60 95 L73 89 L73 101 Z" fill="#1f2025"/>
+              <rect x="56" y="91.5" width="8" height="7.5" rx="2.5" fill="#2b2c33"/>
+              <!-- boyun ve kulaklar -->
+              <rect x="51" y="74" width="18" height="18" rx="6" fill="#dcb18a"/>
+              <circle cx="33" cy="54" r="5.5" fill="#e8bf9a"/>
+              <circle cx="87" cy="54" r="5.5" fill="#e8bf9a"/>
+              <!-- yüz -->
+              <ellipse cx="60" cy="52" rx="27" ry="31" fill="#f0cba6"/>
+              <!-- saç -->
+              <path class="hair" d="M32 48 C28 22 50 12 62 13 C82 13 92 28 88 48 C85 37 76 31 60 31 C46 31 36 37 32 48 Z"/>
+              <!-- kaşlar -->
+              <path class="hair-s" d="M40 43 Q49 38 56 42" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path class="hair-s" d="M64 42 Q71 38 80 43" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <!-- gözler -->
+              <ellipse cx="49" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/>
+              <ellipse cx="71" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/>
+              <circle cx="50.2" cy="50.6" r="1" fill="#fffaf0"/>
+              <circle cx="72.2" cy="50.6" r="1" fill="#fffaf0"/>
+              <ellipse class="eye-lid" cx="49" cy="48.6" rx="4.4" ry="5.4" fill="#f0cba6"/>
+              <ellipse class="eye-lid" cx="71" cy="48.6" rx="4.4" ry="5.4" fill="#f0cba6"/>
+              <!-- yanaklar ve burun -->
+              <circle cx="42" cy="62" r="5" fill="#e59a86" opacity=".28"/>
+              <circle cx="78" cy="62" r="5" fill="#e59a86" opacity=".28"/>
+              <path d="M58 56 Q56 64 60 65 Q64 64 62 56" stroke="#d3a07c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <!-- bıyık ve ağız -->
+              <path class="hair" d="M44 69 Q52 63 60 68 Q68 63 76 69 Q68 70 60 71 Q52 70 44 69 Z"/>
+              <path class="mouth-smile" d="M52 77 Q60 82 68 77" stroke="#9c5a4c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <ellipse class="mouth-open" cx="60" cy="76" rx="6.5" ry="5" fill="#8a4a40"/>
+            </svg>
+          </div>
+          <div id="bubble" class="bubble pop" role="status" aria-live="polite">Hoş geldiniz efendim.</div>
+        </div>
+        <div id="dealer" class="dealer"></div>
+      </div>
+      <div id="status" class="status" role="status"></div>
+      <div id="seats" class="seats"></div>
+    </section>
+
+    <section class="controls">
+      <div id="betPanel" class="panel bet-panel">
+        <h3>Bahis</h3>
+        <div id="chips" class="chips"></div>
+        <div class="bet-row">
+          <input id="betInput" type="number" min="1" step="1" inputmode="numeric" value="10" aria-label="Bahis miktarı">
+          <button id="betClear" class="btn small ghost" type="button">Temizle</button>
+          <button id="betBtn" class="btn primary" type="button">Bahsi koy</button>
+        </div>
+        <p id="betHint" class="bet-hint"></p>
+      </div>
+
+      <div id="actionsPanel" class="panel actions-panel">
+        <h3>Hamleler</h3>
+        <div class="actions-grid">
+          <button class="act" data-a="hit" type="button" disabled><b>Hit</b><small>Kart çek · H</small></button>
+          <button class="act" data-a="stand" type="button" disabled><b>Stand</b><small>Dur · S</small></button>
+          <button class="act" data-a="double" type="button" disabled><b>Double</b><small>Bahsi ikiye katla · D</small></button>
+          <button class="act" data-a="split" type="button" disabled><b>Split</b><small>Eli böl · P</small></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot">
+      <button id="leaveBtn" class="btn ghost" type="button">Masadan ayrıl</button>
+    </div>
+  </main>
+</div>
+
+<noscript>Bu arayüz JavaScript gerektirir.</noscript>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================================
+ * Yapılandırma
+ * Sunucu adresi önceliği: ?server=... > localStorage > BLACKJACK_SERVER_URL > localhost:3000
+ * (Vite kullanıyorsanız: window.BLACKJACK_SERVER_URL = import.meta.env.VITE_SERVER_URL)
+ * ========================================================================= */
+const DEFAULT_SERVER_URL =
+  window.BLACKJACK_SERVER_URL || (/^https?:$/.test(location.protocol) ? location.origin : 'http://localhost:3000');
+const SEAT_COUNT = 5;
+const CHIPS = [
+  { v: 5, c: '#9a8f7b' }, { v: 10, c: '#6c8c68' }, { v: 25, c: '#b9805a' },
+  { v: 50, c: '#c99a3c' }, { v: 100, c: '#7a7396' },
+];
+const PLAYER_ID_RE = /^[\w:.@-]{1,128}$/;
+const TABLE_ID_RE = /^[\w:.-]{1,64}$/;
+const CDN_FALLBACK = 'https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js';
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const EVENT_LABELS = {
+  join_table: 'Masaya katılım', sit_down: 'Oturma', stand_up: 'Kalkma',
+  place_bet: 'Bahis', player_action: 'Hamle', leave_table: 'Ayrılma', connection: 'Bağlantı',
+};
+
+/* ---------- küçük yardımcılar ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
+const fmt = (v) => (v == null || Number.isNaN(v) ? '—' : nf.format(v));
+const num = (v) => (v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+const store = {
+  get(k, s = false) { try { return (s ? sessionStorage : localStorage).getItem(k); } catch { return null; } },
+  set(k, v, s = false) { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch { /* yoksay */ } },
+};
+const randomId = () => 'player-' + Math.random().toString(36).slice(2, 6);
+
+/* =========================================================================
+ * SUNUCU VERİSİ NORMALİZASYONU
+ * table_update gövdesinin kesin biçimi bu dosya yazılırken bilinmiyordu.
+ * Aşağıdaki katman yaygın alan adlarını kabul eder; farklıysa yalnızca
+ * bu bölümü (normalize / normSeat / parseCard / phaseKeyOf) uyarlamanız yeter.
+ * ========================================================================= */
+const SUITS = { S: '♠', H: '♥', D: '♦', C: '♣', SPADE: '♠', HEART: '♥', DIAMOND: '♦', CLUB: '♣', SPADES: '♠', HEARTS: '♥', DIAMONDS: '♦', CLUBS: '♣' };
+const RANK_MAP = { ACE: 'A', KING: 'K', QUEEN: 'Q', JACK: 'J', T: '10', 1: 'A', 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+const HIDDEN_STR = /^(\?\?|\?|xx|\*+|hidden|back|facedown)?$/i;
+
+function normSuit(v) {
+  if (v == null) return '';
+  const s = String(v).trim();
+  if (s && '♠♥♦♣'.includes(s)) return s;
+  return SUITS[s.toUpperCase()] || '';
+}
+function normRank(v) {
+  if (v == null) return '';
+  const s = String(v).trim().toUpperCase();
+  return RANK_MAP[s] || s;
+}
+/** Kart -> { hidden, rank, suit } */
+function parseCard(c) {
+  if (c == null) return { hidden: true, rank: '', suit: '' };
+  if (typeof c === 'string') {
+    const t = c.trim();
+    if (HIDDEN_STR.test(t)) return { hidden: true, rank: '', suit: '' };
+    const m = t.match(/^(10|[2-9AJQKT]|ace|king|queen|jack)\s*(?:of|[-_ ])?\s*([SHDC♠♥♦♣]|spades?|hearts?|diamonds?|clubs?)$/i);
+    return m ? { hidden: false, rank: normRank(m[1]), suit: normSuit(m[2]) } : { hidden: false, rank: t, suit: '' };
+  }
+  if (typeof c === 'object') {
+    const flagged = c.hidden === true || c.faceDown === true || c.isHidden === true || c.faceUp === false || c.visible === false;
+    const rank = c.rank ?? c.value ?? c.face ?? c.r;
+    const parsed = { rank: rank != null ? normRank(rank) : '', suit: normSuit(c.suit ?? c.s) };
+    return { hidden: flagged || rank == null, ...parsed };
+  }
+  return { hidden: true, rank: '', suit: '' };
+}
+function rankValue(r) {
+  if (r === 'A') return 11;
+  if (['K', 'Q', 'J', '10'].includes(r)) return 10;
+  const n = Number(r);
+  return Number.isFinite(n) ? n : 0;
+}
+function handTotal(cards) {
+  let t = 0, aces = 0;
+  for (const c of cards) {
+    if (c.hidden) return null;
+    t += rankValue(c.rank);
+    if (c.rank === 'A') aces += 1;
+  }
+  while (t > 21 && aces > 0) { t -= 10; aces -= 1; }
+  return t;
+}
+function normResult(v) {
+  if (v == null) return null;
+  const s = String(v).toLowerCase();
+  if (/blackjack|natural/.test(s)) return 'blackjack';
+  if (/\bwin|won|kazan/.test(s)) return 'win';
+  if (/lose|lost|loss|kaybet/.test(s)) return 'lose';
+  if (/push|tie|draw|bera/.test(s)) return 'push';
+  if (/bust|bat/.test(s)) return 'bust';
+  if (/stand|stood|durd/.test(s)) return 'stand';
+  return null;
+}
+const RESULT_LABEL = { win: 'Kazandı', lose: 'Kaybetti', push: 'Berabere', blackjack: 'Blackjack', bust: 'Battı', stand: 'Durdu' };
+
+function toActionSet(arr) {
+  if (!Array.isArray(arr)) return null;
+  const set = new Set();
+  for (const a of arr) {
+    const k = String(a).toLowerCase().replace(/[^a-z]/g, '');
+    if (k === 'doubledown') set.add('double');
+    else if (['hit', 'stand', 'double', 'split'].includes(k)) set.add(k);
+  }
+  return set;
+}
+function normHand(h) {
+  const o = h && !Array.isArray(h) && typeof h === 'object' ? h : {};
+  const cardsRaw = Array.isArray(h) ? h : (o.cards ?? o.hand ?? []);
+  const cards = (Array.isArray(cardsRaw) ? cardsRaw : []).map(parseCard);
+  const serverTotal = [o.value, o.total, o.score].map(num).find((x) => x !== null);
+  return {
+    cards,
+    bet: num(o.bet),
+    total: cards.some((c) => c.hidden) ? null : (serverTotal ?? handTotal(cards)),
+    result: normResult(o.result ?? o.outcome) ?? normResult(o.status),
+    active: !!(o.active || o.isActive || o.current),
+  };
+}
+function normSeat(s, index) {
+  if (s == null || typeof s !== 'object') return null;
+  const pid = s.playerId ?? s.player_id ?? s.player?.id ?? s.userId ?? (typeof s.player === 'string' ? s.player : null) ?? s.id;
+  if (pid == null || pid === '') return null;
+  const handsRaw = Array.isArray(s.hands) ? s.hands : (s.hand != null ? [s.hand] : (Array.isArray(s.cards) ? [s.cards] : []));
+  const hands = handsRaw.map(normHand);
+  const handsBet = hands.reduce((a, h) => a + (h.bet || 0), 0);
+  const bet = num(s.bet ?? s.currentBet) ?? handsBet;
+  hands.forEach((h) => { if (h.bet == null && hands.length === 1 && bet) h.bet = bet; });
+  const ah = num(s.activeHand ?? s.activeHandIndex ?? s.currentHand);
+  const activeHand = ah ?? Math.max(0, hands.findIndex((h) => h.active));
+  return {
+    index,
+    playerId: String(pid),
+    name: String(s.name ?? s.displayName ?? s.username ?? pid),
+    balance: num(s.balance ?? s.chips ?? s.bankroll),
+    bet,
+    hands,
+    activeHand,
+    result: normResult(s.result ?? s.outcome),
+    allowed: toActionSet(s.allowedActions ?? s.availableActions ?? s.actions),
+    flagTurn: !!(s.isTurn || s.isCurrent || s.isActive || s.current),
+  };
+}
+function phaseKeyOf(p) {
+  const s = String(p || '').toUpperCase();
+  if (/DEALER/.test(s)) return 'dealer';
+  if (/PLAYER|PLAYING|ACTION/.test(s)) return 'player';
+  if (/BET/.test(s)) return 'betting';
+  if (/DEAL|INITIAL/.test(s)) return 'dealing';
+  if (/PAYOUT|SETTL|RESULT|OVER|FINISH|COMPLETE|ROUND_END/.test(s)) return 'result';
+  return 'waiting';
+}
+function emptyState() {
+  return { empty: true, phase: '', phaseKey: 'waiting', seats: Array(SEAT_COUNT).fill(null), dealer: { cards: [], total: null }, activeSeat: null, isMyTurn: false, allowed: null, minBet: null, maxBet: null };
+}
+/** Ham table_update -> arayüzün kullandığı sabit biçim */
+function normalize(raw, me) {
+  let r = raw && typeof raw === 'object' ? raw : {};
+  if (r.table && typeof r.table === 'object') r = r.table;
+  if (r.state && typeof r.state === 'object') r = r.state;
+
+  const phase = [r.phase, r.stage, r.status, r.gamePhase, r.roundState, r.state].find((x) => typeof x === 'string') ?? '';
+  const phaseKey = phaseKeyOf(phase);
+
+  const seats = Array(SEAT_COUNT).fill(null);
+  const seatsRaw = r.seats ?? r.players ?? [];
+  const place = (s, i) => {
+    const idx = [s?.seatIndex, s?.index, s?.seat].map(num).find((x) => x !== null) ?? i;
+    if (Number.isInteger(idx) && idx >= 0 && idx < SEAT_COUNT) seats[idx] = normSeat(s, idx);
+  };
+  if (Array.isArray(seatsRaw)) seatsRaw.forEach(place);
+  else if (seatsRaw && typeof seatsRaw === 'object') Object.entries(seatsRaw).forEach(([k, s]) => place(s, Number(k)));
+
+  // Krupiye
+  const d = r.dealer && typeof r.dealer === 'object' ? r.dealer : {};
+  const dRaw = Array.isArray(r.dealer) ? r.dealer : (d.cards ?? d.hand ?? []);
+  let dCards = (Array.isArray(dRaw) ? dRaw : []).map(parseCard);
+  const revealPhase = phaseKey === 'dealer' || phaseKey === 'result';
+  const holeHidden = d.holeCardHidden ?? d.holeHidden ?? d.hiddenCard ?? d.hidden;
+  if (holeHidden === true && !revealPhase) {
+    if (dCards.length >= 2) dCards[1] = { hidden: true, rank: '', suit: '' };
+    else dCards = [...dCards, { hidden: true, rank: '', suit: '' }];
+  }
+  if (revealPhase) dCards = dCards.map((c) => (c.hidden && c.rank ? { ...c, hidden: false } : c));
+  const dServerTotal = [d.value, d.total, d.score].map(num).find((x) => x !== null);
+  const dealer = { cards: dCards, total: dCards.some((c) => c.hidden) ? null : (dServerTotal ?? (dCards.length ? handTotal(dCards) : null)) };
+
+  // Sıra kimde?
+  const rawActive = [r.currentSeat, r.activeSeat, r.currentSeatIndex, r.activeSeatIndex, r.turnSeat, r.turn?.seatIndex, r.turn?.seat, r.current?.seatIndex].map(num).find((x) => x !== null);
+  let activeSeat = rawActive ?? null;
+  const activePid = r.currentPlayerId ?? r.activePlayerId ?? r.turn?.playerId ?? r.currentPlayer?.id ?? (typeof r.currentPlayer === 'string' ? r.currentPlayer : null);
+  if (activeSeat == null && activePid != null) {
+    const s = seats.find((x) => x && x.playerId === String(activePid));
+    if (s) activeSeat = s.index;
+  }
+  if (activeSeat == null && phaseKey === 'player') {
+    const s = seats.find((x) => x && x.flagTurn);
+    if (s) activeSeat = s.index;
+  }
+  const mine = seats.find((x) => x && x.playerId === me) || null;
+  const isMyTurn = phaseKey === 'player' && !!mine && activeSeat === mine.index;
+
+  return {
+    empty: false, phase, phaseKey, seats, dealer, activeSeat, isMyTurn,
+    allowed: toActionSet(r.allowedActions ?? r.availableActions),
+    minBet: num(r.minBet ?? r.config?.minBet),
+    maxBet: num(r.maxBet ?? r.config?.maxBet),
+  };
+}
+
+/* =========================================================================
+ * Durum
+ * ========================================================================= */
+const els = {
+  banner: $('#banner'), toasts: $('#toasts'), tableLabel: $('#tableLabel'), connPill: $('#connPill'), connText: $('#connText'),
+  myBalance: $('#myBalance'), balanceDelta: $('#balanceDelta'), settingsBtn: $('#settingsBtn'),
+  connectCard: $('#connectCard'), serverUrl: $('#serverUrl'), playerId: $('#playerId'), tableId: $('#tableId'), randId: $('#randId'), connectBtn: $('#connectBtn'),
+  game: $('#game'), steps: $('#steps'), dealer: $('#dealer'), status: $('#status'), seats: $('#seats'),
+  betPanel: $('#betPanel'), chips: $('#chips'), betInput: $('#betInput'), betClear: $('#betClear'), betBtn: $('#betBtn'), betHint: $('#betHint'),
+  actionsPanel: $('#actionsPanel'), actBtns: [...document.querySelectorAll('.act')], leaveBtn: $('#leaveBtn'),
+};
+
+const S = {
+  socket: null, url: '', playerId: '', tableId: '',
+  connected: false, stale: false, wantJoined: false, settingsOpen: false,
+  state: null, busy: false, pendingStand: false, hadConnection: false,
+  joinTimer: null, busyTimer: null, lastBalance: null, lastTurn: false,
+};
+let animPrev = new Map(), animNext = new Map(), skipAnim = true;
+let lastToast = { key: '', t: 0 };
+
+/* =========================================================================
+ * Bildirimler (toast) ve üst şerit
+ * ========================================================================= */
+function removeToast(el) {
+  if (!el || el.classList.contains('out')) return;
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 320);
+}
+function toast(message, type = 'info', { title = '', ms = 4800 } = {}) {
+  const key = type + message;
+  const now = Date.now();
+  if (lastToast.key === key && now - lastToast.t < 1500) return;
+  lastToast = { key, t: now };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icon = { error: '!', info: 'i', success: '✓', warn: '!' }[type] || 'i';
+  el.innerHTML = `<div class="t-ico">${icon}</div><div class="t-body">${title ? `<b>${esc(title)}</b>` : ''}<span>${esc(message)}</span></div>`;
+  el.addEventListener('click', () => removeToast(el));
+  els.toasts.appendChild(el);
+  while (els.toasts.children.length > 3) removeToast(els.toasts.firstElementChild);
+  setTimeout(() => removeToast(el), ms);
+}
+function setBanner(text) {
+  if (text) { els.banner.textContent = text; els.banner.classList.add('show'); }
+  else els.banner.classList.remove('show');
+}
+function setConn(kind) {
+  els.connPill.className = `pill ${kind}`;
+  els.connText.textContent = { online: 'Bağlı', connecting: 'Bağlanıyor…', offline: 'Bağlı değil' }[kind];
+}
+
+/* =========================================================================
+ * Sayı animasyonu (bakiye vb.)
+ * ========================================================================= */
+const numState = new Map(), tweens = new Map();
+function startTween(key, st, to) {
+  const from = st.shown;
+  st.target = to;
+  const t0 = performance.now();
+  const ms = REDUCED ? 0 : 750;
+  cancelAnimationFrame(tweens.get(key));
+  const step = (now) => {
+    const p = ms ? Math.min(1, (now - t0) / ms) : 1;
+    const e = 1 - Math.pow(1 - p, 3);
+    st.shown = p >= 1 ? to : from + (to - from) * e;
+    const el = document.querySelector(`.num[data-key="${CSS.escape(key)}"]`);
+    if (el) el.textContent = fmt(p >= 1 ? to : Math.round(st.shown));
+    if (p < 1) tweens.set(key, requestAnimationFrame(step));
+  };
+  tweens.set(key, requestAnimationFrame(step));
+}
+function syncNums() {
+  document.querySelectorAll('.num[data-key]').forEach((el) => {
+    const key = el.dataset.key;
+    const val = Number(el.dataset.val);
+    if (!Number.isFinite(val)) return;
+    const st = numState.get(key);
+    if (!st) { numState.set(key, { shown: val, target: val }); return; }
+    if (st.target !== val) startTween(key, st, val);
+    else el.textContent = fmt(st.shown);
+  });
+}
+
+/* =========================================================================
+ * Render
+ * ========================================================================= */
+const view = () => S.state ?? emptyState();
+const mySeat = (st) => st.seats.find((s) => s && s.playerId === S.playerId) || null;
+const STEPS = [['betting', 'Bahis'], ['dealing', 'Dağıtım'], ['player', 'Oyuncular'], ['dealer', 'Krupiye'], ['result', 'Sonuç']];
+const AVATAR_COLORS = ['#6c8c68', '#b9805a', '#c99a3c', '#7a7396', '#4c8768', '#a8706a'];
+const avatarColor = (id) => AVATAR_COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_COLORS.length];
+
+function faceHtml(c, cls, d) {
+  const red = c.suit === '♥' || c.suit === '♦' ? ' red' : '';
+  const label = `${c.rank}${c.suit}`;
+  return `<div class="pc${red}${cls}" style="--d:${d}ms" aria-label="${esc(label)}"><span class="tl">${esc(c.rank)}<br>${esc(c.suit)}</span><span class="mid">${esc(c.suit || c.rank)}</span><span class="br">${esc(c.rank)}<br>${esc(c.suit)}</span></div>`;
+}
+function cardsHtml(cards, owner) {
+  let n = 0;
+  return cards.map((c, i) => {
+    const pos = `${owner}:${i}`;
+    const cur = c.hidden ? 'back' : `${c.rank}${c.suit}`;
+    const prev = animPrev.get(pos);
+    animNext.set(pos, cur);
+    let cls = '';
+    if (!skipAnim) {
+      if (prev === undefined) cls = ' deal';
+      else if (prev === 'back' && cur !== 'back') cls = ' reveal';
+    }
+    const d = cls === ' deal' ? (n++) * 90 : 0;
+    return c.hidden ? `<div class="pc back${cls}" style="--d:${d}ms" aria-label="Kapalı kart"></div>` : faceHtml(c, cls, d);
+  }).join('');
+}
+
+function renderHeader(st, mine) {
+  els.tableLabel.textContent = S.wantJoined ? `Masa · ${S.tableId}` : 'Masaya katılın';
+  const bal = mine ? mine.balance : null;
+  if (bal != null) {
+    els.myBalance.className = 'num';
+    els.myBalance.dataset.key = 'bal:me:' + S.playerId;
+    els.myBalance.dataset.val = String(bal);
+    if (!numState.has('bal:me:' + S.playerId)) els.myBalance.textContent = fmt(bal);
+  } else {
+    els.myBalance.className = '';
+    delete els.myBalance.dataset.key;
+    delete els.myBalance.dataset.val;
+    els.myBalance.textContent = '—';
+  }
+  if (bal != null && S.lastBalance != null && bal !== S.lastBalance) {
+    const diff = bal - S.lastBalance;
+    els.balanceDelta.textContent = (diff > 0 ? '+' : '−') + fmt(Math.abs(diff));
+    els.balanceDelta.className = `delta show ${diff > 0 ? 'up' : 'down'}`;
+    clearTimeout(renderHeader.t);
+    renderHeader.t = setTimeout(() => { els.balanceDelta.className = 'delta'; }, 2600);
+  }
+  S.lastBalance = bal;
+}
+
+function renderSteps(st) {
+  els.steps.innerHTML = STEPS.map(([k, label]) => `<li class="${st.phaseKey === k ? 'on' : ''}">${label}</li>`).join('');
+}
+
+function renderDealer(st) {
+  const total = st.dealer.total;
+  els.dealer.innerHTML =
+    `<span class="tag">Krupiye ${esc(dealerFor(S.tableId).name)}</span>` +
+    (st.dealer.cards.length
+      ? `<div class="cards">${cardsHtml(st.dealer.cards, 'd')}</div><div class="meta">${total != null ? `<span class="total ${total > 21 ? 'bust' : ''}">${total}</span>` : '<span class="total">?</span>'}</div>`
+      : `<div class="noh" style="color:rgba(251,246,232,.85)">Kart bekleniyor</div>`);
+}
+
+function handHtml(h, hi, seat, st) {
+  const active = st.phaseKey === 'player' && st.activeSeat === seat.index && seat.hands.length > 1 && seat.activeHand === hi;
+  const res = h.result ?? (h.total != null && h.total > 21 ? 'bust' : (seat.hands.length === 1 ? seat.result : null));
+  return `<div class="hand ${active ? 'active' : ''}">
+    <div class="cards">${cardsHtml(h.cards, `s${seat.index}h${hi}`)}</div>
+    <div class="meta">
+      ${h.total != null ? `<span class="total ${h.total > 21 ? 'bust' : ''}">${h.total}</span>` : ''}
+      ${h.bet ? `<span class="betchip">${fmt(h.bet)}</span>` : ''}
+      ${res ? `<span class="res ${res}">${RESULT_LABEL[res]}</span>` : ''}
+    </div></div>`;
+}
+
+function seatHtml(i, seat, st, mine) {
+  if (!seat) {
+    const canSit = S.connected && !S.stale && !mine && !S.busy && !st.empty;
+    return `<div class="seat empty" data-i="${i}"><div class="seat-no">Koltuk ${i + 1}</div><div class="muted">Boş</div>
+      <button class="btn small" type="button" data-act="sit" data-seat="${i}" ${canSit ? '' : 'disabled'}>Otur</button></div>`;
+  }
+  const isMine = seat.playerId === S.playerId;
+  const turn = st.phaseKey === 'player' && st.activeSeat === i;
+  const balKey = `bal:${i}:${seat.playerId}`;
+  const hands = seat.hands.length
+    ? seat.hands.map((h, hi) => handHtml(h, hi, seat, st)).join('')
+    : (seat.bet > 0 ? `<div class="meta" style="padding:30px 0"><span class="betchip">${fmt(seat.bet)}</span></div>` : '<div class="noh">Bahis bekleniyor</div>');
+  return `<div class="seat ${isMine ? 'mine' : ''} ${turn ? 'turn' : ''}" data-i="${i}">
+    <div class="seat-no">Koltuk ${i + 1}</div>
+    <div class="who"><span class="avatar" style="background:${avatarColor(seat.playerId)}">${esc(seat.name.slice(0, 1).toUpperCase())}</span>
+      <span class="name" title="${esc(seat.name)}">${esc(seat.name)}</span>${isMine ? '<span class="me-tag">Sen</span>' : ''}</div>
+    <div class="seat-bal">Bakiye <b ${seat.balance != null ? `class="num" data-key="${esc(balKey)}" data-val="${seat.balance}"` : ''}>${fmt(seat.balance)}</b></div>
+    <div class="hands">${hands}</div>
+    ${isMine ? `<button class="btn small" type="button" data-act="stand_up" ${S.connected && !S.stale && !S.busy ? '' : 'disabled'}>Kalk</button>` : ''}
+  </div>`;
+}
+function renderSeats(st, mine) {
+  els.seats.innerHTML = st.seats.map((s, i) => seatHtml(i, s, st, mine)).join('');
+}
+
+function statusText(st, mine) {
+  if (!S.connected) return 'Sunucu bekleniyor…';
+  if (st.empty) return 'Masa bilgisi bekleniyor…';
+  switch (st.phaseKey) {
+    case 'betting': return mine ? (mine.bet > 0 ? 'Bahsiniz alındı, diğer oyuncular bekleniyor' : 'Bahsinizi koyun') : 'Bahis aşaması · bir koltuğa oturun';
+    case 'dealing': return 'Kartlar dağıtılıyor…';
+    case 'player':
+      if (st.isMyTurn) return 'Sıra sizde';
+      return st.activeSeat != null ? `Sıra ${st.activeSeat + 1}. koltukta` : 'Oyuncular oynuyor';
+    case 'dealer': return 'Krupiye oynuyor…';
+    case 'result': return 'El tamamlandı';
+    default: return mine ? 'Yeni el için bahis koyun' : 'Bir koltuğa oturup bahis koyarak başlayın';
+  }
+}
+function renderStatus(st, mine) {
+  els.status.textContent = statusText(st, mine);
+  els.status.classList.toggle('turn', st.isMyTurn);
+}
+
+function myActions(st, mine) {
+  if (!mine || !st.isMyTurn) return new Set();
+  const explicit = mine.allowed ?? st.allowed;
+  if (explicit) return explicit;
+  const set = new Set(['hit', 'stand']);
+  const h = mine.hands[mine.activeHand] ?? mine.hands[0];
+  if (h && h.cards.length === 2) {
+    const afford = mine.balance == null || h.bet == null || mine.balance >= h.bet;
+    if (afford) set.add('double');
+    if (afford && !h.cards[0].hidden && !h.cards[1].hidden && rankValue(h.cards[0].rank) === rankValue(h.cards[1].rank)) set.add('split');
+  }
+  return set;
+}
+
+function updateControls(st, mine) {
+  const online = S.connected && !S.stale;
+  const canBet = online && !!mine && ['waiting', 'betting'].includes(st.phaseKey) && !(mine.bet > 0) && !S.busy;
+  els.betBtn.disabled = !canBet;
+  els.betInput.disabled = !canBet;
+  els.betClear.disabled = !canBet;
+  els.chips.querySelectorAll('.chip').forEach((b) => { b.disabled = !canBet; });
+  els.betPanel.classList.toggle('off', !canBet);
+
+  let hint = '';
+  if (!mine) hint = 'Bahis koymak için önce bir koltuğa oturun.';
+  else if (mine.bet > 0) hint = `Mevcut bahsiniz: ${fmt(mine.bet)}`;
+  else if (!canBet && online) hint = 'Bahis şu an kapalı; yeni el beklenir.';
+  else if (st.minBet != null || st.maxBet != null) hint = `Limit: ${st.minBet != null ? fmt(st.minBet) : '—'} – ${st.maxBet != null ? fmt(st.maxBet) : '—'}`;
+  els.betHint.textContent = hint;
+
+  const allowed = myActions(st, mine);
+  els.actBtns.forEach((b) => { b.disabled = !(online && !S.busy && allowed.has(b.dataset.a)); });
+  els.actionsPanel.classList.toggle('myturn', st.isMyTurn && online);
+}
+
+function layout() {
+  els.connectCard.hidden = S.wantJoined && !S.settingsOpen;
+  els.game.hidden = !S.wantJoined;
+  els.game.classList.toggle('stale', S.stale);
+}
+
+function render() {
+  layout();
+  applyDealerIdentity();
+  const st = view();
+  const mine = mySeat(st);
+  renderHeader(st, mine);
+  renderSteps(st);
+  renderDealer(st);
+  renderSeats(st, mine);
+  renderStatus(st, mine);
+  updateControls(st, mine);
+  syncNums();
+  animPrev = animNext;
+  animNext = new Map();
+  skipAnim = false;
+}
+
+/* =========================================================================
+ * Socket
+ * ========================================================================= */
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => { s.remove(); reject(new Error('yüklenemedi: ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+async function loadSocketClient(url) {
+  if (typeof window.io === 'function') return;
+  try { await loadScript(`${url}/socket.io/socket.io.js`); } // sunucu kendi istemcisini sunar (sürüm uyumu için ideal)
+  catch { await loadScript(CDN_FALLBACK); }
+}
+
+function send(event, payload = {}) {
+  if (!S.socket || !S.socket.connected) {
+    toast('Sunucuya bağlı değilsiniz. Bağlantı kurulunca tekrar deneyin.', 'warn', { title: EVENT_LABELS[event] });
+    return false;
+  }
+  S.socket.emit(event, payload);
+  return true;
+}
+function setBusy(on) {
+  S.busy = on;
+  clearTimeout(S.busyTimer);
+  if (on) S.busyTimer = setTimeout(() => { S.busy = false; render(); }, 1600);
+}
+
+/* =========================================================================
+ * Krupiye konuşmaları
+ * Cümleleri değiştirmek ya da eklemek için yalnızca LINES tablosunu düzenleyin.
+ * ========================================================================= */
+/* Masa -> krupiye eşlemesi. Burada yazmayan masalar için isim, masa ID'sinden
+ * her zaman aynı şekilde seçilir (aynı masadaki herkes aynı krupiyeyi görür). */
+const TABLE_DEALERS = { 'table-1': 'Kaan', 'table-2': 'Enes', 'table-3': 'Cenk' };
+const DEALERS = [
+  { name: 'Kaan', hair: '#4a3a2c' }, { name: 'Enes', hair: '#2f2a26' }, { name: 'Cenk', hair: '#6b4a2f' },
+  { name: 'Emre', hair: '#3b2f2a' }, { name: 'Burak', hair: '#7a5a3a' }, { name: 'Mert', hair: '#2a2622' },
+  { name: 'Arda', hair: '#5a4030' }, { name: 'Selim', hair: '#3f3a36' }, { name: 'Tolga', hair: '#6a4a34' },
+  { name: 'Barış', hair: '#4d3a2a' }, { name: 'Onur', hair: '#35302b' }, { name: 'Yiğit', hair: '#5e4632' },
+];
+function dealerFor(tableId) {
+  const id = String(tableId || '');
+  const fixed = TABLE_DEALERS[id];
+  if (fixed) return DEALERS.find((d) => d.name === fixed) || { name: fixed, hair: '#4a3a2c' };
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return DEALERS[h % DEALERS.length];
+}
+let lastDealerTable = null;
+/** Masa değişince avatarın saç rengini ve adını günceller. */
+function applyDealerIdentity() {
+  if (lastDealerTable === S.tableId) return;
+  lastDealerTable = S.tableId;
+  const d = dealerFor(S.tableId);
+  const av = $('#dealerAvatar');
+  av.style.setProperty('--hair', d.hair);
+  av.title = `Krupiye ${d.name}`;
+}
+
+const LINES = {
+  greet: ['Ben {ad}, bu masanın krupiyesiyim. Hoş geldiniz efendim.', 'Hoş geldiniz efendim, masamız emrinizde.', 'Kazanmanızı çok isterim efendim.', 'Buyurun efendim, bol şans.'],
+  seated: ['{ad} hizmetinizde efendim, buyurun.', 'Hoş geldiniz efendim, yeriniz hazır.', 'Oturdunuz efendim, kasa sizi bekliyordu.'],
+  betting: ['Bahislerinizi alalım efendim.', 'Bol şans efendim, kazanmanızı çok isterim.', 'Kasa bu sefer cömert olsun efendim.'],
+  betPlaced: ['Bahsiniz kaydedildi efendim, bol şans.', 'Cesur hamle efendim.', 'Kazanmanızı çok isterim efendim.'],
+  dealing: ['Kartlar geliyor efendim…', 'Karıştırdım, dağıtıyorum efendim.'],
+  myTurn: ['Sıra sizde efendim, buyurun.', 'Kararınız efendim?', 'Umarım kasa patlar efendim.'],
+  dealer: ['Umarım kasa patlar efendim…', 'Şimdi sıra bende efendim, dua edin.', 'Kartımı açıyorum efendim, kalbim çarpıyor.'],
+  dealerBustWin: ['Kasa patladı efendim! Tebrikler.', 'Patladım efendim, gönlünüz hoş olsun.'],
+  dealerBust: ['Kasa patladı efendim!', 'Patladım, bu el sizin efendim.'],
+  win: ['Tebrikler efendim, kazandınız!', 'Kasa sizi alkışlıyor efendim.'],
+  blackjack: ['Blackjack! Efendim, kasa titredi.', 'Mükemmel el efendim!'],
+  lose: ['Bu sefer şans kasada efendim, bir dahaki sefere.', 'Üzgünüm efendim, rövanş sizin olsun.'],
+  bust: ['Battınız efendim, geçmiş olsun.', 'Çok yaklaşmıştınız efendim, geçmiş olsun.'],
+  push: ['Berabere efendim, kimse kaybetmedi.', 'Berabere efendim, bir el daha?'],
+  roundOver: ['El tamamlandı efendim.', 'Yeni el için hazırım efendim.'],
+  offline: ['Bir saniye efendim, bağlantıya bakıyorum…'],
+  back: ['Döndüm efendim, devam edelim.'],
+};
+const sayState = { key: '', text: '', t: 0, timer: null };
+
+/** Krupiyenin konuşma balonunu günceller (aynı cümleyi art arda tekrarlamaz). */
+function say(key) {
+  const list = LINES[key];
+  const bubble = $('#bubble');
+  const avatar = $('#dealerAvatar');
+  if (!list || !bubble) return;
+  const now = Date.now();
+  if (sayState.key === key && now - sayState.t < 2500) return;
+  const choices = list.length > 1 ? list.filter((l) => l !== sayState.text) : list;
+  const raw = choices[Math.floor(Math.random() * choices.length)];
+  const text = raw.replaceAll('{ad}', dealerFor(S.tableId).name);
+  sayState.key = key; sayState.text = raw; sayState.t = now;
+  bubble.textContent = text;
+  bubble.classList.remove('pop');
+  void bubble.offsetWidth; // animasyonu yeniden başlat
+  bubble.classList.add('pop');
+  avatar.classList.add('speaking');
+  clearTimeout(sayState.timer);
+  sayState.timer = setTimeout(() => avatar.classList.remove('speaking'), Math.min(2200, 500 + text.length * 40));
+}
+
+/** El sonunda oyuncunun sonucuna göre konuşma anahtarını seçer. */
+function resultKey(mine, st) {
+  const dt = st.dealer.total;
+  const hand = mine && mine.hands[0];
+  if (!hand) return dt != null && dt > 21 ? 'dealerBust' : 'roundOver';
+  let res = hand.result ?? mine.result;
+  if (!['win', 'lose', 'push', 'blackjack', 'bust'].includes(res)) {
+    const pt = hand.total;
+    if (pt == null) return 'roundOver';
+    if (pt > 21) res = 'bust';
+    else if (dt != null && dt > 21) res = 'win';
+    else if (dt == null) return 'roundOver';
+    else if (pt > dt) res = 'win';
+    else if (pt < dt) res = 'lose';
+    else res = 'push';
+  }
+  if (res === 'win' && dt != null && dt > 21) return 'dealerBustWin';
+  return res;
+}
+
+/** Masa durumundaki değişikliğe göre krupiyenin ne diyeceğini belirler. */
+function dealerReact(prev, next) {
+  if (!prev) { say('greet'); return; }
+  const mine = mySeat(next);
+  const prevMine = mySeat(prev);
+  if (next.phaseKey !== prev.phaseKey) {
+    switch (next.phaseKey) {
+      case 'betting': say('betting'); break;
+      case 'dealing': say('dealing'); break;
+      case 'player': if (next.isMyTurn) say('myTurn'); break;
+      case 'dealer': say('dealer'); break;
+      case 'result': say(resultKey(mine, next)); break;
+      default: break;
+    }
+    return;
+  }
+  if (!prevMine && mine) { say('seated'); return; }
+  if (mine && prevMine && !(prevMine.bet > 0) && mine.bet > 0 && ['waiting', 'betting'].includes(next.phaseKey)) { say('betPlaced'); return; }
+  if (next.isMyTurn && !prev.isMyTurn) say('myTurn');
+}
+
+function handleUpdate(raw) {
+  if (raw && typeof raw === 'object' && typeof raw.tableId === 'string' && raw.tableId !== S.tableId) return;
+  clearTimeout(S.joinTimer);
+  const prev = S.state;
+  const next = normalize(raw, S.playerId);
+  skipAnim = prev === null;
+  S.state = next;
+  S.stale = false;
+  setBusy(false);
+  setBanner(null);
+
+  if (prev) {
+    const wasSeated = !!mySeat(prev);
+    if (wasSeated && !mySeat(next) && !S.pendingStand) {
+      toast('Koltuğunuz boşaldı. Masa sıfırlanmış veya oturumunuz sonlanmış olabilir.', 'warn', { title: 'Masa güncellendi' });
+    }
+    if (['dealing', 'player', 'dealer'].includes(prev.phaseKey) && next.phaseKey === 'waiting') {
+      toast('Masa sıfırlandı. Yeni bir el için bahis koyabilirsiniz.', 'info', { title: 'Masa' });
+    }
+  }
+  S.pendingStand = false;
+  if (next.isMyTurn && !S.lastTurn) toast('Sıra sizde.', 'info', { ms: 2200 });
+  S.lastTurn = next.isMyTurn;
+  dealerReact(prev, next);
+  render();
+}
+
+function bindSocket(socket) {
+  socket.on('connect', () => {
+    S.connected = true;
+    S.stale = false;
+    setConn('online');
+    setBanner(null);
+    if (S.hadConnection && S.wantJoined) {
+      toast('Bağlantı yeniden kuruldu. Masaya tekrar katılınıyor; koltuğunuza yeniden oturmanız gerekebilir.', 'success', { title: 'Bağlantı' });
+      say('back');
+    }
+    S.hadConnection = true;
+    if (S.wantJoined) joinTable();
+    render();
+  });
+  socket.on('disconnect', (reason) => {
+    S.connected = false;
+    S.stale = true;
+    setConn('offline');
+    setBanner('Sunucu bağlantısı kesildi · yeniden bağlanılıyor…');
+    say('offline');
+    toast('Sunucuyla bağlantı koptu. Koltuğunuz sunucu tarafından serbest bırakılmış olabilir.', 'warn', { title: 'Bağlantı' });
+    if (reason === 'io server disconnect') socket.connect();
+    render();
+  });
+  socket.on('connect_error', (err) => {
+    S.connected = false;
+    setConn(S.hadConnection ? 'offline' : 'connecting');
+    setBanner('Sunucuya ulaşılamıyor · tekrar denenecek…');
+    toast(`Sunucuya ulaşılamıyor (${err?.message || 'bağlantı hatası'}).`, 'error', { title: 'Bağlantı', ms: 6000 });
+    render();
+  });
+  socket.io.on('reconnect_attempt', (n) => setBanner(`Yeniden bağlanılıyor… (deneme ${n})`));
+  socket.on('table_update', handleUpdate);
+  socket.on('error_message', (err) => {
+    const e = err && typeof err === 'object' ? err : { message: String(err ?? '') };
+    setBusy(false);
+    S.pendingStand = false;
+    if (e.code === 'UNAUTHORIZED') { S.settingsOpen = true; }
+    toast(e.message || 'Bir sorun oluştu.', 'error', { title: EVENT_LABELS[e.event] || '' });
+    render();
+  });
+}
+
+function joinTable() {
+  S.state = null;
+  skipAnim = true;
+  if (!send('join_table', { tableId: S.tableId })) return;
+  clearTimeout(S.joinTimer);
+  S.joinTimer = setTimeout(() => {
+    if (S.wantJoined && S.connected && S.state === null) {
+      toast('Masa bilgisi alınamadı. Masa ID\'sini ve sunucuyu kontrol edin.', 'warn', { title: 'Masa' });
+    }
+  }, 6000);
+}
+
+async function connect() {
+  const url = els.serverUrl.value.trim().replace(/\/+$/, '');
+  const playerId = els.playerId.value.trim();
+  const tableId = els.tableId.value.trim();
+  if (!/^https?:\/\/.+/i.test(url)) return toast('Sunucu adresi http:// veya https:// ile başlamalı.', 'error', { title: 'Ayarlar' });
+  if (!PLAYER_ID_RE.test(playerId)) return toast('Oyuncu ID yalnızca harf, rakam ve _ : . @ - içerebilir.', 'error', { title: 'Ayarlar' });
+  if (!TABLE_ID_RE.test(tableId)) return toast('Masa ID yalnızca harf, rakam ve _ : . - içerebilir (en fazla 64).', 'error', { title: 'Ayarlar' });
+
+  store.set('bj_server', url);
+  store.set('bj_player', playerId, true);
+  store.set('bj_table', tableId);
+
+  const sameConn = S.socket && S.socket.connected && S.url === url && S.playerId === playerId;
+  S.url = url; S.playerId = playerId; S.tableId = tableId;
+  S.wantJoined = true;
+  S.settingsOpen = false;
+  S.hadConnection = sameConn ? S.hadConnection : false;
+  S.state = null;
+  S.lastBalance = null;
+
+  if (sameConn) { joinTable(); render(); return; }
+
+  setConn('connecting');
+  els.connectBtn.disabled = true;
+  try { await loadSocketClient(url); }
+  catch {
+    els.connectBtn.disabled = false;
+    S.wantJoined = false;
+    setConn('offline');
+    render();
+    return toast('socket.io istemcisi yüklenemedi. Sunucunun açık olduğundan ve adresin doğru olduğundan emin olun.', 'error', { title: 'Bağlantı', ms: 7000 });
+  }
+  els.connectBtn.disabled = false;
+
+  if (S.socket) { S.socket.removeAllListeners(); S.socket.io.removeAllListeners(); S.socket.disconnect(); }
+  S.connected = false;
+  S.stale = false;
+  S.socket = window.io(url, { auth: { playerId }, reconnectionDelayMax: 5000 });
+  bindSocket(S.socket);
+  render();
+}
+
+/* =========================================================================
+ * Kullanıcı eylemleri
+ * ========================================================================= */
+function placeBet() {
+  const amount = Number(els.betInput.value);
+  const mine = mySeat(view());
+  if (!Number.isSafeInteger(amount) || amount <= 0) return toast('Bahis pozitif bir tam sayı olmalı.', 'warn', { title: 'Bahis' });
+  if (mine && mine.balance != null && amount > mine.balance) return toast('Bahis bakiyenizi aşıyor.', 'warn', { title: 'Bahis' });
+  if (send('place_bet', { amount })) { setBusy(true); render(); }
+}
+function doAction(a) {
+  if (send('player_action', { action: a })) { setBusy(true); render(); }
+}
+function leaveTable() {
+  send('leave_table', {});
+  S.wantJoined = false;
+  S.state = null;
+  S.settingsOpen = false;
+  S.lastBalance = null;
+  clearTimeout(S.joinTimer);
+  skipAnim = true;
+  toast('Masadan ayrıldınız.', 'info');
+  render();
+}
+
+function init() {
+  const params = new URLSearchParams(location.search);
+  els.serverUrl.value = params.get('server') || store.get('bj_server') || DEFAULT_SERVER_URL;
+  els.playerId.value = store.get('bj_player', true) || randomId();
+  els.tableId.value = store.get('bj_table') || 'table-1';
+
+  els.chips.innerHTML = CHIPS.map((c) => `<button class="chip" type="button" data-chip="${c.v}" style="--c:${c.c}" aria-label="${c.v} ekle" disabled>${c.v}</button>`).join('');
+
+  els.randId.addEventListener('click', () => { els.playerId.value = randomId(); });
+  els.connectBtn.addEventListener('click', connect);
+  [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
+  els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; layout(); });
+  els.leaveBtn.addEventListener('click', leaveTable);
+
+  els.chips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chip]');
+    if (!b || b.disabled) return;
+    const mine = mySeat(view());
+    let v = (Number(els.betInput.value) || 0) + Number(b.dataset.chip);
+    if (mine && mine.balance != null) v = Math.min(v, mine.balance);
+    els.betInput.value = String(v);
+  });
+  els.betClear.addEventListener('click', () => { els.betInput.value = ''; els.betInput.focus(); });
+  els.betBtn.addEventListener('click', placeBet);
+  els.betInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !els.betBtn.disabled) placeBet(); });
+
+  els.actBtns.forEach((b) => b.addEventListener('click', () => { if (!b.disabled) doAction(b.dataset.a); }));
+
+  els.seats.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    if (b.dataset.act === 'sit') {
+      if (send('sit_down', { seatIndex: Number(b.dataset.seat) })) { setBusy(true); render(); }
+    } else if (b.dataset.act === 'stand_up') {
+      S.pendingStand = true;
+      if (send('stand_up', {})) { setBusy(true); render(); } else S.pendingStand = false;
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    const map = { h: 'hit', s: 'stand', d: 'double', p: 'split' };
+    const a = map[e.key.toLowerCase()];
+    if (!a) return;
+    const btn = els.actBtns.find((b) => b.dataset.a === a);
+    if (btn && !btn.disabled) { e.preventDefault(); doAction(a); }
+  });
+
+  render();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
