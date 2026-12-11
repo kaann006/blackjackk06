@@ -438,6 +438,8 @@ function createApp() {
   // Arayüzü aynı sunucudan yayınla (tek adres, CORS sorunu yok).
   // Bilerek yalnızca index.html sunulur; klasörün geri kalanı (.env dahil) dışarı açılmaz.
   app.get(['/', '/index.html'], (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+  // Gizlilik politikası sayfası (Google girişinin yayına alınması için gerekli).
+  app.get('/privacy', (_req, res) => res.sendFile(path.join(__dirname, 'privacy.html')));
 
   // Arayüzün giriş ekranı için herkese açık ayarlar. (anon anahtar gizli DEĞİLDİR;
   // gizli olan service_role anahtarı asla buradan verilmez.)
