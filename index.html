@@ -364,6 +364,28 @@
   }
   .chat-form input:disabled { opacity: .55; }
 
+  /* Sağ altta yüzen sohbet kutusu */
+  .chat {
+    position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 330px; max-width: calc(100vw - 24px);
+    margin: 0; padding: 0; overflow: hidden; border-radius: 20px; box-shadow: var(--shadow-lg);
+  }
+  .chat-head {
+    appearance: none; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; border: 0; cursor: pointer; text-align: left; font-weight: 700; font-size: .9rem; color: #4f3b0e;
+    background: linear-gradient(180deg, #fbf1d6, #f3e3b6); border-bottom: 1px solid #e3cf98;
+  }
+  .chat.collapsed .chat-head { border-bottom: 0; }
+  .chat-head .chev { transition: transform .3s var(--ease); font-size: .8rem; }
+  .chat.collapsed .chat-head .chev { transform: rotate(180deg); }
+  .chat-badge {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 8px; border-radius: 999px;
+    background: var(--rose); color: #fffaf0; font-size: .72rem; font-weight: 800;
+  }
+  .chat-body { padding: 12px; }
+  .chat.collapsed .chat-body { display: none; }
+  .chat .chat-log { height: 270px; border-radius: 14px; }
+  @media (max-width: 520px) { .chat { right: 12px; bottom: 12px; } .chat .chat-log { height: 220px; } }
+
   /* ---------- Toasts & banner ---------- */
   .toasts { position: fixed; top: 16px; right: 16px; z-index: 50; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
   .toast {
@@ -576,12 +598,16 @@
     </section>
 
     <section id="chatBox" class="panel chat">
-      <h3>Masa sohbeti</h3>
+      <button id="chatToggle" class="chat-head" type="button" aria-expanded="true">
+        <span>Masa sohbeti<span id="chatBadge" class="chat-badge" hidden>0</span></span><span class="chev">▼</span>
+      </button>
+      <div class="chat-body">
       <div id="chatLog" class="chat-log" aria-live="polite"></div>
       <form id="chatForm" class="chat-form" autocomplete="off">
         <input id="chatInput" type="text" maxlength="200" placeholder="Bir şey yaz…" aria-label="Sohbet mesajı" disabled>
         <button id="chatSend" class="btn primary" type="submit" disabled>Gönder</button>
       </form>
+      </div>
     </section>
 
     <div class="foot">
@@ -826,7 +852,7 @@ const els = {
   account: $('#account'), accAvatar: $('#accAvatar'), accName: $('#accName'), accKind: $('#accKind'), logoutBtn: $('#logoutBtn'),
   rewardBox: $('#rewardBox'), rewardDays: $('#rewardDays'), rewardSub: $('#rewardSub'), rewardNote: $('#rewardNote'), claimBtn: $('#claimBtn'),
   tableSelect: $('#tableSelect'),
-  chatLog: $('#chatLog'), chatForm: $('#chatForm'), chatInput: $('#chatInput'), chatSend: $('#chatSend'),
+  chatBox: $('#chatBox'), chatToggle: $('#chatToggle'), chatBadge: $('#chatBadge'), chatLog: $('#chatLog'), chatForm: $('#chatForm'), chatInput: $('#chatInput'), chatSend: $('#chatSend'),
 };
 
 const S = {
@@ -835,7 +861,7 @@ const S = {
   state: null, busy: false, pendingStand: false, hadConnection: false,
   joinTimer: null, busyTimer: null, lastBalance: null, lastTurn: false,
   // giriş sistemi
-  chat: [],
+  chat: [], chatOpen: window.innerWidth > 700, unread: 0,
   boot: 'pending', authMode: false, user: null, userId: null, sessionInfo: null, reward: null, authBusy: false, cfg: null,
 };
 let animPrev = new Map(), animNext = new Map(), skipAnim = true;
@@ -1084,6 +1110,14 @@ function renderChat() {
       }).join('')
     : '<div class="chat-empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
   if (nearBottom) log.scrollTop = log.scrollHeight;
+}
+function applyChatState() {
+  if (S.chatOpen) S.unread = 0;
+  els.chatBox.classList.toggle('collapsed', !S.chatOpen);
+  els.chatToggle.setAttribute('aria-expanded', String(S.chatOpen));
+  els.chatBadge.hidden = S.unread <= 0;
+  els.chatBadge.textContent = S.unread > 9 ? '9+' : String(S.unread);
+  if (S.chatOpen) els.chatLog.scrollTop = els.chatLog.scrollHeight;
 }
 function sendChat() {
   const text = els.chatInput.value.trim();
@@ -1340,7 +1374,9 @@ function bindSocket(socket) {
     if (!m || typeof m.text !== 'string') return;
     S.chat.push(m);
     if (S.chat.length > 50) S.chat.shift();
+    if (!S.chatOpen && m.playerId !== S.playerId) S.unread += 1;
     renderChat();
+    applyChatState();
   });
   socket.on('session', (info) => { S.sessionInfo = info; render(); });
   socket.on('daily_reward', handleReward);
@@ -1740,7 +1776,9 @@ function init() {
   els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; layout(); });
   els.leaveBtn.addEventListener('click', leaveTable);
   els.chatForm.addEventListener('submit', (e) => { e.preventDefault(); sendChat(); });
+  els.chatToggle.addEventListener('click', () => { S.chatOpen = !S.chatOpen; applyChatState(); });
   renderChat();
+  applyChatState();
 
   // giriş ve ödül
   els.googleBtn.addEventListener('click', doGoogle);
