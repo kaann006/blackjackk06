@@ -14,7 +14,25 @@
  * ile aynı gün iki kez ödül alınamaz.
  */
 
-const { getSupabase } = require('./supabase-payout');
+const { createClient } = require('@supabase/supabase-js');
+
+/** @type {import('@supabase/supabase-js').SupabaseClient | null} */
+let client = null;
+
+/**
+ * Bu modülün kendi Supabase istemcisi (supabase-payout.js'in sürümünden bağımsız).
+ * Gizli service_role anahtarıyla çalışır; yalnızca sunucuda kullanılır.
+ */
+function getSupabase() {
+  if (client) return client;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    throw new Error('Render ortam değişkenleri eksik: SUPABASE_URL veya SUPABASE_SERVICE_ROLE_KEY');
+  }
+  client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return client;
+}
 
 /**
  * @param {string} token Supabase access token (JWT)
