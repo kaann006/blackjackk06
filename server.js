@@ -20,9 +20,23 @@
  * sunucu bunu Supabase'e sorarak doğrular ve oyuncu kimliğini (uuid) token'dan alır.
  * Geliştirmede (REQUIRE_AUTH=false) token yoksa eski `auth.playerId` yöntemi kullanılır.
  *
- * Ek olaylar (istemci -> sunucu): get_session, get_daily_reward, claim_daily_reward
+ * Ek olaylar (istemci -> sunucu): get_session, get_daily_reward, claim_daily_reward,
+ *                                 chat_send { text },
+ *                                 dealer_change_request {}   (krupiye değiştirme oylaması başlat)
+ *                                 dealer_vote { accept: boolean }
  * Ek olaylar (sunucu -> istemci): session { playerId, name, isGuest, authed, balance },
- *                                 daily_reward { status, ... }
+ *                                 daily_reward { status, ... },
+ *                                 table_dealer { tableId, name },
+ *                                 chat_history [...], chat_message {...},
+ *                                 dealer_vote_update { tableId, requestedBy, yes, no, total, needed,
+ *                                                      endsAt, canVote, myVote }
+ *                                 dealer_vote_end { tableId, passed, reason, yes, no, total, from, to,
+ *                                                   animationMs }
+ *
+ * Krupiyeler: sunucu açılırken masalara rastgele (her masaya farklı) dağıtılır ve sunucu
+ * yeniden başlayana ya da oylama kabul edilene kadar sabit kalır. Oylama: masadaki herkes oy
+ * kullanabilir; "evet" oyu odadaki kişilerin yarısından fazlasına ulaşırsa krupiye değişir
+ * (tek kişi varsa anında). Oy vermeyen "hayır" sayılır.
  */
 
 require('dotenv').config();
@@ -61,13 +75,27 @@ const PLAYER_ID_PATTERN = /^[\w:.@-]{1,128}$/;
  * Böylece kimse rastgele masa ID'leriyle sunucu belleğini dolduramaz.
  */
 const ALLOWED_TABLES = (() => {
-  const raw = process.env.ALLOWED_TABLES || (process.env.NODE_ENV === 'production' ? 'table-1,table-2,table-3' : '');
+  const raw = process.env.ALLOWED_TABLES || (process.env.NODE_ENV === 'production' ? 'table-1,table-2,table-3,table-4,table-5' : '');
   const list = raw.split(',').map((s) => s.trim()).filter(Boolean);
   return list.length > 0 ? new Set(list) : null;
 })();
 
 /** Bir soketin saniyede gönderebileceği en çok olay sayısı. */
 const MAX_EVENTS_PER_SECOND = 15;
+
+/**
+ * Masalara rastgele atanan krupiyeler. Adlar index.html içindeki DEALERS listesiyle
+ * birebir aynı olmalıdır (görünüm ve konuşma tarzı orada tanımlı).
+ */
+const DEALER_NAMES = Object.freeze([
+  'Kaan', 'Enes', 'Cenk', 'Emre', 'Burak', 'Mert', 'Arda', 'Selim', 'Tolga', 'Barış', 'Onur', 'Yiğit',
+  'Gazanfer', 'Selma', 'Gürcan',
+]);
+
+/** Krupiye değiştirme oylaması. */
+const DEALER_VOTE_DURATION_MS = 20_000;   // oylama süresi
+const DEALER_VOTE_COOLDOWN_MS = 30_000;   // bir oylama bittikten sonra yenisi için bekleme
+const DEALER_CHANGE_ANIMATION_MS = 2600;  // istemcideki değişim animasyonu süresi
 
 /** Sohbet sınırları. */
 const CHAT_MAX_LENGTH = 200;       // karakter
@@ -530,6 +558,230 @@ function createApp() {
     return [...text].slice(0, CHAT_MAX_LENGTH).join('');
   }
 
+  /** masa kimliği -> o masanın krupiyesi (sunucu açılırken dağıtılır; oylamayla değişir). */
+  const tableDealers = new Map();
+  /** masa kimliği -> devam eden krupiye oylaması. */
+  const dealerVotes = new Map();
+  /** masa kimliği -> son oylamanın bittiği zaman (bekleme süresi için). */
+  const dealerVoteCooldown = new Map();
+
+  /** @template T @param {T[]} list @returns {T[]} */
+  function shuffle(list) {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /** Sunucu açılırken her masaya farklı bir krupiye rastgele atar. */
+  function distributeDealers() {
+    if (!ALLOWED_TABLES) return; // serbest masa modu: krupiye ilk katılımda seçilir
+    const shuffled = shuffle(DEALER_NAMES);
+    [...ALLOWED_TABLES].forEach((tableId, i) => tableDealers.set(tableId, shuffled[i % shuffled.length]));
+  }
+
+  /**
+   * Masa için (mevcut krupiye hariç, mümkünse başka masalarda olmayan) rastgele bir krupiye seçer.
+   * @param {string} tableId
+   * @returns {string}
+   */
+  function pickDealer(tableId) {
+    const current = tableDealers.get(tableId);
+    const usedElsewhere = new Set();
+    for (const [id, n] of tableDealers) if (id !== tableId) usedElsewhere.add(n);
+    let pool = DEALER_NAMES.filter((n) => n !== current && !usedElsewhere.has(n));
+    if (pool.length === 0) pool = DEALER_NAMES.filter((n) => n !== current);
+    if (pool.length === 0) pool = [...DEALER_NAMES];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  /**
+   * Masanın krupiyesini döndürür; yoksa rastgele seçip kaydeder.
+   * Aynı masadaki herkes aynı krupiyeyi görür.
+   * @param {string} tableId
+   * @returns {string}
+   */
+  function assignDealer(tableId) {
+    let name = tableDealers.get(tableId);
+    if (!name) {
+      name = pickDealer(tableId);
+      tableDealers.set(tableId, name);
+    }
+    return name;
+  }
+
+  /* ---- Krupiye değiştirme oylaması ---- */
+
+  /**
+   * Bir oyuncunun gördüğü oylama özeti.
+   * @param {string} tableId
+   * @param {string} pid
+   */
+  function dealerVoteSnapshot(tableId, pid) {
+    const v = dealerVotes.get(tableId);
+    if (!v) return null;
+    return {
+      tableId,
+      requestedBy: v.requestedBy,
+      yes: v.yes.size,
+      no: v.no.size,
+      total: v.eligible.size,
+      needed: Math.floor(v.eligible.size / 2) + 1,
+      endsAt: v.endsAt,
+      canVote: v.eligible.has(pid) && !v.yes.has(pid) && !v.no.has(pid),
+      myVote: v.yes.has(pid) ? 'yes' : v.no.has(pid) ? 'no' : null,
+    };
+  }
+
+  /** @param {string} tableId */
+  async function broadcastDealerVote(tableId) {
+    try {
+      const sockets = await io.in(roomName(tableId)).fetchSockets();
+      for (const s of sockets) {
+        const snap = dealerVoteSnapshot(tableId, s.data.playerId);
+        if (snap) s.emit('dealer_vote_update', snap);
+      }
+    } catch (err) {
+      console.error('[server] Oylama yayını başarısız:', err);
+    }
+  }
+
+  /**
+   * Oylamayı bitirir; kabul edildiyse yeni krupiyeyi seçer ve masaya bildirir.
+   * @param {string} tableId
+   * @param {boolean} passed
+   * @param {string} [reason]
+   */
+  function finishDealerVote(tableId, passed, reason) {
+    const v = dealerVotes.get(tableId);
+    if (!v) return;
+    clearTimeout(v.timer);
+    dealerVotes.delete(tableId);
+    dealerVoteCooldown.set(tableId, Date.now());
+
+    const from = tableDealers.get(tableId) ?? null;
+    let to = from;
+    if (passed) {
+      to = pickDealer(tableId);
+      tableDealers.set(tableId, to);
+    }
+    io.in(roomName(tableId)).emit('dealer_vote_end', {
+      tableId,
+      passed,
+      reason: passed ? 'accepted' : reason || 'rejected',
+      yes: v.yes.size,
+      no: v.no.size,
+      total: v.eligible.size,
+      from,
+      to,
+      animationMs: DEALER_CHANGE_ANIMATION_MS,
+    });
+
+    if (passed) {
+      // Animasyon bittikten sonra herkesi kesin olarak güncel krupiyeyle eşitle
+      // (animasyonu kaçıran / sonradan katılan istemciler için de güvenli).
+      const t = setTimeout(() => {
+        io.in(roomName(tableId)).emit('table_dealer', { tableId, name: tableDealers.get(tableId) });
+      }, DEALER_CHANGE_ANIMATION_MS);
+      t.unref?.();
+    }
+  }
+
+  /**
+   * Oylamanın sonucunu değerlendirir.
+   * Kabul: evet oyları odadaki kişilerin yarısından fazla. Ret: artık yeterli evet toplanamaz.
+   * @param {string} tableId
+   * @param {boolean} [final] süre doldu
+   */
+  async function evaluateDealerVote(tableId, final = false) {
+    const v = dealerVotes.get(tableId);
+    if (!v) return;
+    const total = v.eligible.size;
+    if (total === 0) {
+      clearTimeout(v.timer);
+      dealerVotes.delete(tableId);
+      return;
+    }
+    const needed = Math.floor(total / 2) + 1;
+    if (v.yes.size >= needed) return finishDealerVote(tableId, true);
+    if (final) return finishDealerVote(tableId, false, 'timeout');
+    if (total - v.no.size < needed) return finishDealerVote(tableId, false, 'rejected');
+    await broadcastDealerVote(tableId);
+  }
+
+  /**
+   * Masadaki bir oyuncu krupiye değiştirme oylaması başlatır (başlatan otomatik "evet" sayılır).
+   * @param {import('socket.io').Socket} socket
+   */
+  async function startDealerVote(socket) {
+    const tableId = socket.data.tableId;
+    const pid = socket.data.playerId;
+    if (dealerVotes.has(tableId)) {
+      throw new ClientError('VOTE_IN_PROGRESS', 'Zaten devam eden bir krupiye oylaması var.');
+    }
+    const wait = (dealerVoteCooldown.get(tableId) ?? 0) + DEALER_VOTE_COOLDOWN_MS - Date.now();
+    if (wait > 0) {
+      throw new ClientError('VOTE_COOLDOWN', `Krupiyeyi tekrar değiştirmek için ${Math.ceil(wait / 1000)} sn beklemelisiniz.`);
+    }
+
+    const sockets = await io.in(roomName(tableId)).fetchSockets();
+    if (dealerVotes.has(tableId)) {
+      throw new ClientError('VOTE_IN_PROGRESS', 'Zaten devam eden bir krupiye oylaması var.');
+    }
+    const vote = {
+      requestedBy: socket.data.name,
+      eligible: new Set(sockets.map((s) => s.data.playerId)),
+      yes: new Set([pid]),
+      no: new Set(),
+      endsAt: Date.now() + DEALER_VOTE_DURATION_MS,
+      timer: null,
+    };
+    vote.timer = setTimeout(() => void evaluateDealerVote(tableId, true), DEALER_VOTE_DURATION_MS);
+    vote.timer.unref?.();
+    dealerVotes.set(tableId, vote);
+    await evaluateDealerVote(tableId); // tek kişi varsa burada anında kabul edilir
+  }
+
+  /**
+   * Oylama sırasında masadan ayrılan oyuncuyu oy hakkından çıkarır.
+   * @param {string} tableId
+   * @param {string} pid
+   */
+  async function onVoterLeft(tableId, pid) {
+    const v = dealerVotes.get(tableId);
+    if (!v || !v.eligible.has(pid)) return;
+    v.eligible.delete(pid);
+    v.yes.delete(pid);
+    v.no.delete(pid);
+    await evaluateDealerVote(tableId);
+  }
+
+  /**
+   * Masada kimse kalmadıysa sohbeti ve açık oylamayı sıfırlar.
+   * Krupiye değişmez (sunucu açılırken atanan krupiye yeniden başlatmaya kadar masada kalır).
+   * @param {string} tableId
+   */
+  async function resetTableIfEmpty(tableId) {
+    try {
+      const sockets = await io.in(roomName(tableId)).fetchSockets();
+      if (sockets.length === 0) {
+        const v = dealerVotes.get(tableId);
+        if (v) {
+          clearTimeout(v.timer);
+          dealerVotes.delete(tableId);
+        }
+        chatHistory.delete(tableId);
+        if (!ALLOWED_TABLES) tableDealers.delete(tableId); // serbest modda bellek şişmesin
+      }
+    } catch (err) {
+      console.warn('[server] Masa boş mu kontrolü başarısız:', err.message);
+    }
+  }
+
+  distributeDealers();
+
   /**
    * İstemciye hesap özetini (ad, misafir mi, bakiye) gönderir.
    * @param {import('socket.io').Socket} socket
@@ -632,6 +884,7 @@ function createApp() {
     } finally {
       socket.leave(roomName(tableId));
       socket.data.tableId = null;
+      if (isOwner) void onVoterLeft(tableId, socket.data.playerId);
     }
     return isOwner ? tableId : null;
   }
@@ -700,13 +953,19 @@ function createApp() {
 
         if (socket.data.tableId && socket.data.tableId !== tableId) {
           const previous = await detachFromTable(socket);
-          if (previous) await broadcastTable(previous);
+          if (previous) {
+            await resetTableIfEmpty(previous);
+            await broadcastTable(previous);
+          }
         }
 
         await engine.join(tableId, pid, await readBalance(pid), socket.data.name);
         socket.join(roomName(tableId));
         socket.data.tableId = tableId;
+        socket.emit('table_dealer', { tableId, name: assignDealer(tableId) });
         socket.emit('chat_history', chatHistory.get(tableId) ?? []);
+        const voteSnap = dealerVoteSnapshot(tableId, pid);
+        if (voteSnap) socket.emit('dealer_vote_update', voteSnap);
         await broadcastTable(tableId);
       },
       { requireTable: false }
@@ -738,6 +997,22 @@ function createApp() {
       io.in(roomName(tableId)).emit('chat_message', msg);
     });
 
+    // Krupiye değiştirme oylaması (masadaki herkes oy kullanır).
+    on(socket, 'dealer_change_request', async () => {
+      await startDealerVote(socket);
+    });
+
+    on(socket, 'dealer_vote', async ({ playerId: pid, payload }) => {
+      const tableId = socket.data.tableId;
+      const v = dealerVotes.get(tableId);
+      if (!v) throw new ClientError('NO_VOTE', 'Şu an devam eden bir oylama yok.');
+      if (typeof payload.accept !== 'boolean') throw new ClientError('INVALID_PAYLOAD', 'Geçersiz oy.');
+      if (!v.eligible.has(pid)) throw new ClientError('NOT_ELIGIBLE', 'Bu oylamaya sonradan katıldığınız için oy kullanamazsınız.');
+      if (v.yes.has(pid) || v.no.has(pid)) throw new ClientError('ALREADY_VOTED', 'Zaten oy kullandınız.');
+      (payload.accept ? v.yes : v.no).add(pid);
+      await evaluateDealerVote(tableId);
+    });
+
     on(socket, 'sit_down', async ({ playerId: pid, payload }) => {
       const tableId = socket.data.tableId;
       const seatIndex = validate.seatIndex(payload.seatIndex);
@@ -767,7 +1042,10 @@ function createApp() {
 
     on(socket, 'leave_table', async () => {
       const tableId = await detachFromTable(socket);
-      if (tableId) await broadcastTable(tableId);
+      if (tableId) {
+        await resetTableIfEmpty(tableId);
+        await broadcastTable(tableId);
+      }
     });
 
     // --- Hesap özeti ve günlük ödül (masada olmak gerekmez) ---
@@ -801,7 +1079,10 @@ function createApp() {
       try {
         const tableId = await detachFromTable(socket);
         if (activeSockets.get(socket.data.playerId) === socket.id) activeSockets.delete(socket.data.playerId);
-        if (tableId) await broadcastTable(tableId);
+        if (tableId) {
+          await resetTableIfEmpty(tableId);
+          await broadcastTable(tableId);
+        }
       } catch (err) {
         console.error('[server] Bağlantı kopması temizliği başarısız:', err);
       }
