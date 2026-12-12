@@ -529,18 +529,32 @@ function createApp(overrides = {}) {
    * @returns {Promise<number>}
    */
   async function readBalance(pid) {
+    const withTimeout = (promise, ms, label) => {
+      let t;
+      return Promise.race([
+        promise,
+        new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`${label} ${ms} ms içinde yanıt vermedi`)), ms); }),
+      ]).finally(() => clearTimeout(t));
+    };
     if (typeof manager.flushPayouts === 'function') {
       try {
-        await manager.flushPayouts();
+        await withTimeout(manager.flushPayouts(), 5000, 'flushPayouts');
       } catch (err) {
         console.warn('[server] Bekleyen ödemeler yazılamadı:', err.message);
       }
     }
     try {
-      return authEnabled ? await account.ensureBalance(pid) : await getPlayerBalance(pid);
+      return await withTimeout(
+        authEnabled ? account.ensureBalance(pid) : getPlayerBalance(pid),
+        6000,
+        'Bakiye okuma'
+      );
     } catch (err) {
-      if (process.env.NODE_ENV === 'production') throw err;
-      console.warn('[server] Bakiye okunamadı, test bakiyesi 1000 kullanılıyor:', err.message);
+      console.error('[server] Bakiye okunamadı:', err.message);
+      if (process.env.NODE_ENV === 'production') {
+        throw new ClientError('BALANCE_UNAVAILABLE', 'Bakiye okunamadı. Supabase ayarlarını ve supabase-schema.sql kurulumunu kontrol edin.');
+      }
+      console.warn('[server] Test bakiyesi 1000 kullanılıyor.');
       return 1000;
     }
   }
