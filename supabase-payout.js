@@ -83,42 +83,10 @@ function getSupabase() {
     );
   }
 
-  console.log(`[supabase-payout] Bağlanılan proje: ${safeHost(url)} | Anahtar: ${describeKey(key)}`);
-
   client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   return client;
-}
-
-/**
- * Teşhis için: URL'nin yalnızca sunucu adını döndürür.
- * @param {string} url
- * @returns {string}
- */
-function safeHost(url) {
-  try {
-    return new URL(url).host;
-  } catch {
-    return 'geçersiz URL';
-  }
-}
-
-/**
- * Teşhis için: anahtarın TÜRÜNÜ söyler, anahtarın kendisini asla yazmaz.
- * @param {string} key
- * @returns {string}
- */
-function describeKey(key) {
-  if (key.startsWith('sb_secret_')) return 'sb_secret (gizli anahtar, doğru)';
-  if (key.startsWith('sb_publishable_')) return 'sb_publishable (HERKESE AÇIK anahtar, YANLIŞ: gizli anahtar girin)';
-  try {
-    const payload = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString('utf8'));
-    const ok = payload.role === 'service_role';
-    return `JWT rolü: ${payload.role}${ok ? ' (doğru)' : ' (YANLIŞ: service_role olmalı)'} | proje: ${payload.ref ?? '?'}`;
-  } catch {
-    return 'tanınmayan biçim (kopyalarken eksik/fazla karakter olabilir)';
-  }
 }
 
 /**
@@ -292,10 +260,7 @@ async function getPlayerBalance(playerId, options = {}) {
     .maybeSingle();
 
   if (error) {
-    const hint = /permission denied/i.test(error.message)
-      ? ' | İpucu: SUPABASE_SERVICE_ROLE_KEY yanlış olabilir (gizli service_role/secret anahtarı gerekir) ya da SUPABASE_URL başka bir projeyi gösteriyor.'
-      : '';
-    throw new Error(`[supabase-payout] Bakiye okunamadı (${playerId}): ${error.message}${hint}`);
+    throw new Error(`[supabase-payout] Bakiye okunamadı (${playerId}): ${error.message}`);
   }
 
   if (!data) {
@@ -313,6 +278,7 @@ async function getPlayerBalance(playerId, options = {}) {
 }
 
 module.exports = {
+  getSupabase,
   createPayoutHandler,
   getPlayerBalance,
   normalizeDeltas,

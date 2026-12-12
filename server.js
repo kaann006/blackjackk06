@@ -10,18 +10,24 @@
  *   stand_up      {}
  *   place_bet     { amount }
  *   player_action { action: 'hit' | 'stand' | 'double' | 'split' }
- *   chat_message  { text }   (en fazla 200 karakter)
+ *   chat_send     { text }   (en fazla 200 karakter)
+ *   get_session   {}         -> 'session'
+ *   get_daily_reward {}      -> 'daily_reward'
+ *   claim_daily_reward {}    -> 'daily_reward' (+ 'session')  (yalnızca masada değilken)
  *   leave_table   {}
  *
  * Sunucu -> istemci:
  *   chat_message  { id, tableId, playerId, name, text, ts }  (yalnızca o masanın odasına)
  *   chat_history  { tableId, messages: [...] }  (masaya katılan sokete, son 50 mesaj)
+ *   session       { name, isGuest, balance }
+ *   daily_reward  { status: available|wait|completed|guest|claimed, ... }
  *   table_update  masa durumu (odadaki her sokete, o oyuncunun görünümüyle)
  *   error_message { event, code, message } (yalnızca ilgili sokete)
  *
- * Kimlik: oyuncu kimliği `socket.handshake.auth.playerId` alanından okunur.
- * ÖNEMLİ: Üretimde bu değeri doğrulanmış bir token'dan (ör. Supabase JWT)
- * türetin; bkz. `resolvePlayerId`.
+ * Kimlik: SUPABASE_URL + SUPABASE_ANON_KEY tanımlıysa her bağlantı `handshake.auth.token`
+ * (Supabase erişim token'ı) ile doğrulanır; oyuncu kimliği token'daki kullanıcı kimliğidir.
+ * Tanımlı değilse yalnızca geliştirmede `handshake.auth.playerId` kabul edilir.
+ * Tarayıcı `GET /config` ile Supabase adresini ve anon anahtarı alıp giriş ekranını açar.
  */
 
 require('dotenv').config();
@@ -32,7 +38,8 @@ const express = require('express');
 const cors = require('cors');
 const { Server } = require('socket.io');
 
-const { createPayoutHandler, getPlayerBalance } = require('./supabase-payout');
+const { createPayoutHandler, getPlayerBalance, getSupabase } = require('./supabase-payout');
+const { AuthError, RewardError, createTokenVerifier, createAccountService } = require('./account');
 
 /* -------------------------------------------------------------------------- */
 /* Sabitler                                                                   */
@@ -301,7 +308,7 @@ function createEngineAdapter(manager) {
   // tableId yalnızca join ve getState için kullanılır.
   return {
     // joinTable(playerId, tableId, { name, wallet }): cüzdan = Supabase bakiyesi (tam sayıya indirilir)
-    join: async (tableId, playerId, balance = 1000) => {
+    join: async (tableId, playerId, balance = 1000, displayName = playerId) => {
       if (createTable) {
         try {
           await createTable(tableId);
@@ -312,7 +319,7 @@ function createEngineAdapter(manager) {
       }
       if (!resolved.join) return undefined;
       const wallet = Math.max(0, Math.floor(Number(balance) || 0));
-      const profile = { name: playerId, wallet, balance: wallet };
+      const profile = { name: displayName, wallet, balance: wallet };
       return callEngine(() => resolved.join(playerId, tableId, profile));
     },
 
@@ -353,10 +360,10 @@ function createEngineAdapter(manager) {
  * `TableManager`'ı oluşturur ve ödeme işleyicisini bağlar.
  * @returns {object}
  */
-function createTableManager() {
+function createTableManager(onPayoutBatch) {
   const mod = require('./table-manager');
   const TableManager = mod.TableManager ?? mod.default ?? mod;
-  return new TableManager({ onPayoutBatch: createPayoutHandler() });
+  return new TableManager({ onPayoutBatch: onPayoutBatch ?? createPayoutHandler() });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -405,14 +412,34 @@ function resolveCorsOrigin() {
 
 /**
  * Express + Socket.io uygulamasını kurar (dinlemeyi başlatmaz).
- * @returns {{ app: import('express').Express, server: import('http').Server, io: import('socket.io').Server, manager: object }}
+ * @param {{ verifyToken?: Function, rpc?: Function, onPayoutBatch?: Function }} [overrides] Testler için bağımlılık enjeksiyonu.
+ * @returns {{ app: import('express').Express, server: import('http').Server, io: import('socket.io').Server, manager: object, authEnabled: boolean }}
  */
-function createApp() {
+function createApp(overrides = {}) {
   const corsOrigin = resolveCorsOrigin();
+
+  // Giriş: Supabase adresi + anon anahtar varsa (ya da test doğrulayıcısı verildiyse) token zorunlu.
+  const authEnabled = !!(overrides.verifyToken || (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY));
+  const allowUnverified = process.env.ALLOW_UNVERIFIED_PLAYER_ID === '1';
+  // Üretimde giriş yapılandırılmamışsa bağlantılar reddedilir (ALLOW_UNVERIFIED_PLAYER_ID=1 ile geçici olarak açılabilir).
+  const authRequired = !allowUnverified && (authEnabled || process.env.NODE_ENV === 'production');
+  const verifyToken = overrides.verifyToken ?? (authEnabled ? createTokenVerifier(getSupabase) : null);
+  const account = createAccountService(overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args)));
 
   const app = express();
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json({ limit: '10kb' }));
+
+  // Tarayıcının giriş ekranını açması için gerekli herkese açık ayarlar (anon anahtar gizli değildir).
+  app.get('/config', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      authRequired,
+      supabaseUrl: authEnabled ? process.env.SUPABASE_URL || null : null,
+      supabaseAnonKey: authEnabled ? process.env.SUPABASE_ANON_KEY || null : null,
+      tables: ALLOWED_TABLES ? [...ALLOWED_TABLES] : undefined,
+    });
+  });
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', uptime: Math.round(process.uptime()), timestamp: new Date().toISOString() });
@@ -428,7 +455,7 @@ function createApp() {
     cors: { origin: corsOrigin, methods: ['GET', 'POST'] },
   });
 
-  const manager = createTableManager();
+  const manager = createTableManager(overrides.onPayoutBatch);
   const engine = createEngineAdapter(manager);
 
   /* ----------------------------- Masa sohbeti ----------------------------- */
@@ -457,8 +484,9 @@ function createApp() {
    * @param {string} tableId
    * @param {string} playerId
    * @param {string} text
+   * @param {string} [name] Görünen ad
    */
-  function pushChat(tableId, playerId, text) {
+  function pushChat(tableId, playerId, text, name = playerId) {
     let list = chatHistory.get(tableId);
     if (!list) {
       if (chatHistory.size >= CHAT_MAX_TABLES) chatHistory.delete(chatHistory.keys().next().value);
@@ -466,7 +494,7 @@ function createApp() {
       chatHistory.set(tableId, list);
     }
     chatSeq += 1;
-    const message = { id: `${Date.now().toString(36)}-${chatSeq}`, tableId, playerId, name: playerId, text, ts: Date.now() };
+    const message = { id: `${Date.now().toString(36)}-${chatSeq}`, tableId, playerId, name, text, ts: Date.now() };
     list.push(message);
     if (list.length > CHAT_HISTORY_SIZE) list.shift();
     return message;
@@ -509,7 +537,7 @@ function createApp() {
       }
     }
     try {
-      return await getPlayerBalance(pid);
+      return authEnabled ? await account.ensureBalance(pid) : await getPlayerBalance(pid);
     } catch (err) {
       if (process.env.NODE_ENV === 'production') throw err;
       console.warn('[server] Bakiye okunamadı, test bakiyesi 1000 kullanılıyor:', err.message);
@@ -556,6 +584,8 @@ function createApp() {
       try {
         const playerId = socket.data.playerId;
         if (!playerId) throw new ClientError('UNAUTHORIZED', 'Kimlik doğrulaması gerekli.');
+        if (socket.data.ready) await socket.data.ready; // eski oturum temizlenene kadar bekle
+        if (socket.data.replaced) throw new ClientError('SESSION_REPLACED', 'Bu hesap başka bir yerde açıldı. Bu sekmeyi yenileyin.');
 
         // Basit hız sınırı: saniyede en çok MAX_EVENTS_PER_SECOND olay.
         const now = Date.now();
@@ -600,10 +630,72 @@ function createApp() {
     return tableId;
   }
 
+  // Giriş: token'ı doğrula. Başarısızsa istemcinin beklediği koddan (message) bağlantı hatası verilir.
+  io.use(async (socket, next) => {
+    if (!verifyToken) return authRequired ? next(new Error('AUTH_REQUIRED')) : next();
+    try {
+      socket.data.user = await verifyToken(socket.handshake?.auth?.token);
+      next();
+    } catch (err) {
+      if (!(err instanceof AuthError)) console.error('[server] Token doğrulama hatası:', err);
+      next(new Error(err instanceof AuthError ? err.code : 'AUTH_UNAVAILABLE'));
+    }
+  });
+
+  /** playerId -> aktif soket (yalnızca girişli hesaplar: bir hesap = tek oturum). */
+  const activeSessions = new Map();
+
+  /** Aynı hesabın eski oturumunu masadan alır ve bilgilendirir (bağlantıyı kapatmaz: istemci yeniden bağlanıp döngüye girmesin). */
+  async function replaceOldSession(old) {
+    old.data.replaced = true;
+    old.emit('error_message', { event: 'connection', code: 'SESSION_REPLACED', message: 'Bu hesap başka bir sekmede ya da cihazda açıldı.' });
+    try {
+      const tableId = await detachFromTable(old);
+      if (tableId) await broadcastTable(tableId);
+    } catch (err) {
+      console.error('[server] Eski oturum temizlenemedi:', err);
+    }
+  }
+
+  /** Oturum bilgisini (ad, misafir mi, güncel bakiye) gönderir. */
+  async function sendSession(socket) {
+    const user = socket.data.user;
+    if (!user) return;
+    let balance = null;
+    try {
+      balance = await readBalance(user.id);
+    } catch (err) {
+      console.error('[server] Oturum bakiyesi okunamadı:', err.message);
+    }
+    socket.emit('session', { name: user.name, isGuest: user.isGuest, balance });
+  }
+
+  /** Veritabanı hatalarını istemciye ham göstermeden ClientError'a çevirir. */
+  async function rewardCall(fn) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (err instanceof RewardError) {
+        console.error('[server] Ödül işlemi başarısız:', err.message);
+        throw new ClientError('REWARD_UNAVAILABLE', 'Ödül şu an kullanılamıyor, lütfen sonra tekrar deneyin.');
+      }
+      throw err;
+    }
+  }
+
   io.on('connection', (socket) => {
-    const playerId = resolvePlayerId(socket);
+    const user = socket.data.user ?? null;
+    const playerId = user ? user.id : resolvePlayerId(socket);
     socket.data.playerId = playerId;
+    socket.data.name = user ? user.name : playerId;
     socket.data.tableId = null;
+
+    if (user) {
+      const old = activeSessions.get(playerId);
+      activeSessions.set(playerId, socket);
+      socket.data.ready = old && old.id !== socket.id ? replaceOldSession(old) : Promise.resolve();
+      socket.data.ready.then(() => sendSession(socket));
+    }
 
     if (!playerId) {
       socket.emit('error_message', {
@@ -624,7 +716,7 @@ function createApp() {
           if (previous) await broadcastTable(previous);
         }
 
-        await engine.join(tableId, pid, await readBalance(pid));
+        await engine.join(tableId, pid, await readBalance(pid), socket.data.name);
         socket.join(roomName(tableId));
         socket.data.tableId = tableId;
         // Yalnızca bu masanın geçmişi, yalnızca katılan sokete (masalar karışmaz).
@@ -634,7 +726,27 @@ function createApp() {
       { requireTable: false }
     );
 
-    on(socket, 'chat_message', async ({ playerId: pid, payload }) => {
+    on(socket, 'get_session', async () => { await sendSession(socket); }, { requireTable: false });
+
+    on(socket, 'get_daily_reward', async ({ playerId: pid }) => {
+      const u = socket.data.user;
+      if (!u) return void socket.emit('daily_reward', { status: 'unknown_user' });
+      if (u.isGuest) return void socket.emit('daily_reward', { status: 'guest' });
+      socket.emit('daily_reward', await rewardCall(() => account.rewardStatus(pid)));
+    }, { requireTable: false });
+
+    on(socket, 'claim_daily_reward', async ({ playerId: pid }) => {
+      const u = socket.data.user;
+      if (!u) return void socket.emit('daily_reward', { status: 'unknown_user' });
+      if (u.isGuest) return void socket.emit('daily_reward', { status: 'guest' });
+      // Masadaki bakiye bellekte tutulur; ödül yalnızca masa dışındayken cüzdana eklenir.
+      if (socket.data.tableId) throw new ClientError('LEAVE_TABLE_FIRST', 'Ödülü almak için önce masadan ayrılın.');
+      const result = await rewardCall(() => account.claimReward(pid));
+      socket.emit('daily_reward', result);
+      if (result.status === 'claimed') await sendSession(socket);
+    }, { requireTable: false });
+
+    on(socket, 'chat_send', async ({ playerId: pid, payload }) => {
       const tableId = socket.data.tableId;
       const text = sanitizeChatText(payload.text);
 
@@ -645,7 +757,7 @@ function createApp() {
       socket.data.lastChatAt = now;
 
       // Yalnızca gönderenin masa odasına yayınlanır; gönderen de kendi mesajını buradan alır.
-      io.to(roomName(tableId)).emit('chat_message', pushChat(tableId, pid, text));
+      io.to(roomName(tableId)).emit('chat_message', pushChat(tableId, pid, text, socket.data.name));
     });
 
     on(socket, 'sit_down', async ({ playerId: pid, payload }) => {
@@ -681,6 +793,7 @@ function createApp() {
     });
 
     socket.on('disconnect', async () => {
+      if (activeSessions.get(playerId) === socket) activeSessions.delete(playerId);
       try {
         const tableId = await detachFromTable(socket);
         if (tableId) await broadcastTable(tableId);
@@ -690,7 +803,7 @@ function createApp() {
     });
   });
 
-  return { app, server, io, manager };
+  return { app, server, io, manager, authEnabled };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -699,15 +812,16 @@ function createApp() {
 
 /** Sunucuyu başlatır ve kapanış sinyallerini bağlar. */
 function start() {
-  const { server, io, manager } = createApp();
+  const { server, io, manager, authEnabled } = createApp();
   const port = Number(process.env.PORT) || 3000;
 
   server.listen(port, () => {
     console.log(`[server] ${port} portunda dinleniyor.`);
-    if (process.env.NODE_ENV === 'production') {
+    if (!authEnabled && process.env.NODE_ENV === 'production') {
       console.warn(
-        '[server] UYARI: Oyuncu kimliği (playerId) istemciden geldiği gibi kabul ediliyor, ' +
-          'doğrulanmıyor. Herkese açık yayından önce giriş (örn. Supabase Auth) ekleyin.'
+        process.env.ALLOW_UNVERIFIED_PLAYER_ID === '1'
+          ? '[server] UYARI: ALLOW_UNVERIFIED_PLAYER_ID=1 — oyuncu kimliği doğrulanmıyor. SUPABASE_URL ve SUPABASE_ANON_KEY tanımlayın.'
+          : '[server] UYARI: SUPABASE_URL / SUPABASE_ANON_KEY tanımlı değil; giriş yapılandırılana kadar bağlantılar reddedilir.'
       );
     }
   });
