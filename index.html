@@ -343,6 +343,7 @@
   .foot { gap: 10px; flex-wrap: wrap; }
 
   /* ---------- Giriş ekranı ---------- */
+  body.on-auth .topright { display: none; }
   .au { position: relative; min-height: calc(100vh - 120px); display: grid; place-items: center; padding: 24px 12px 40px; overflow: hidden; }
   .au[hidden] { display: none; }
   .au-bg { position: absolute; inset: 0; pointer-events: none; }
@@ -1148,6 +1149,7 @@ function renderVote() {
 
 function layout() {
   els.authCard.hidden = !AUTH.on || !!AUTH.session;
+  document.body.classList.toggle('on-auth', !els.authCard.hidden);
   els.connectCard.hidden = (AUTH.on && !AUTH.session) || (S.wantJoined && !S.settingsOpen);
   els.logoutBtn.hidden = !(AUTH.on && AUTH.session);
   chatEl('chat').hidden = !S.wantJoined;
@@ -1234,7 +1236,7 @@ const DEALERS = [
     lose: ['Olur yeğenim, kasa bazen amcasına çeker.'], bust: ['Battın yeğenim, üzülme, geçmiş olsun.'],
     push: ['Berabere yeğenim, kimse küsmesin.'], roundOver: ['El bitti yeğenim.'],
     dealerBust: ['Amcan patladı yeğenim!'], dealerBustWin: ['Patladım yeğenim, tebrikler, amcandan hediye.'] } },
-  { id: 'selma', name: 'Selma', hair: '#3a1f1a', f: true, lips: '#c0455a', top: '#8b2f45', deep: 104, lines: {
+  { id: 'selma', name: 'Selma', hair: '#efcf80', glam: true, brow: '#b3853f', f: true, lips: '#d6455d', top: '#8c1d3f', deep: 100, lines: {
     greet: ['Ben {ad}, hoş geldin tatlım. Masamız emrinde.', 'Hoş geldin, seni görmek güzel.'],
     seated: ['Yerin hazır tatlım, rahatına bak.'], betting: ['Bahisleri alalım, bana şans getir.'],
     betPlaced: ['Cesur bahis, beğendim.'], dealing: ['Kartları senin için karıştırdım.'],
@@ -1250,26 +1252,34 @@ const DEALERS = [
 const currentDealer = () => DEALERS.find((d) => d.id === S.dealerId) || { id: S.dealerId, name: S.dealerName || 'Krupiye', hair: '#4a3a2c', stache: true };
 
 function avatarSvg(d) {
-  const f = !!d.f;
+  const f = !!d.f, g = !!d.glam;
+  const GLAM_BACK = '<path class="hair" d="M26 52 C16 16 44 5 60 5 C82 5 104 16 94 52 C101 70 99 92 110 110 C94 114 84 106 80 96 L40 96 C36 106 26 114 10 110 C21 92 19 70 26 52 Z"/><path d="M22 72 C19 86 21 98 12 108 M98 72 C101 86 99 98 108 108 M30 58 C26 76 28 92 22 102 M90 58 C94 76 92 92 98 102" stroke="#fbe9ad" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/><path d="M17 84 C16 94 17 102 10 109 M103 84 C104 94 103 102 110 109" stroke="#c99a3c" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/>';
+  const GLAM_FRONT = '<path class="hair" d="M30 74 C24 88 26 100 16 110 C30 112 40 102 42 90 Z"/><path class="hair" d="M90 74 C96 88 94 100 104 110 C90 112 80 102 78 90 Z"/><path d="M28 86 C27 94 24 101 20 106 M92 86 C93 94 96 101 100 106" stroke="#fbe9ad" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/><path d="M47 93 Q60 103 73 93" stroke="#c99a3c" stroke-width="1.4" fill="none"/><circle cx="60" cy="100" r="2.2" fill="#fff4cf" stroke="#c99a3c" stroke-width="1"/>';
+  const GLAM_FRINGE = '<path class="hair" d="M29 56 C20 20 46 7 62 8 C86 9 98 28 91 56 C89 42 82 31 72 27 C60 24 46 30 38 42 C34 47 31 52 29 56 Z"/><path d="M42 21 C54 14 70 14 82 23 M36 32 C40 26 46 22 52 20" stroke="#fbe9ad" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>';
+  const GLAM_EYES = '<path d="M42.5 48.8 Q49 41.5 55.5 48.8 Q49 45.8 42.5 48.8 Z" fill="#d9a066" opacity=".65"/><path d="M64.5 48.8 Q71 41.5 77.5 48.8 Q71 45.8 64.5 48.8 Z" fill="#d9a066" opacity=".65"/><ellipse cx="49" cy="52" rx="3.6" ry="4" fill="#5d93ad"/><ellipse cx="49" cy="52" rx="1.9" ry="2.3" fill="#1d2a31"/><ellipse cx="71" cy="52" rx="3.6" ry="4" fill="#5d93ad"/><ellipse cx="71" cy="52" rx="1.9" ry="2.3" fill="#1d2a31"/>';
+  const GLAM_LINER = '<path d="M43.5 50 Q49 46.8 54.5 49.8 M44.5 50.4 L40.5 47.6 M66 49.8 Q71 46.8 76.5 50 M75.5 50.4 L79.5 47.6" stroke="#2a211c" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+  const GLAM_LIPS = '<path class="mouth-smile" d="M50 76 Q55 72.5 60 74.8 Q65 72.5 70 76 Q60 85 50 76 Z" fill="#d6455d" stroke="#bf3a52" stroke-width="1" stroke-linejoin="round"/><path class="mouth-smile" d="M55 79.5 Q60 81.5 65 79.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="67" cy="70" r="0.9" fill="#5a3a2c"/>';
+  const GLAM_EARS = '<path d="M33 59 L33 63 M87 59 L87 63" stroke="#c99a3c" stroke-width="1"/><circle cx="33" cy="65" r="2.6" fill="#fffaf0" stroke="#d9cfae" stroke-width=".7"/><circle cx="87" cy="65" r="2.6" fill="#fffaf0" stroke="#d9cfae" stroke-width=".7"/>';
+  const skinN = g ? '#ecc3a0' : '#dcb18a', skinE = g ? '#f2cfb0' : '#e8bf9a', bs = d.brow ? ` style="stroke:${d.brow}"` : '';
   const tux = `<path d="M8 120 C10 100 28 92 46 90 L74 90 C92 92 110 100 112 120 Z" fill="#33353c"/><path d="M46 90 L74 90 L62 120 L58 120 Z" fill="#fbf6ea"/><path d="M46 90 L58 118 L48 120 L34 120 C36 104 40 95 46 90 Z" fill="#4a4c57"/><path d="M74 90 L62 118 L72 120 L86 120 C84 104 80 95 74 90 Z" fill="#4a4c57"/><circle cx="60" cy="107" r="1.3" fill="#c99a3c"/><circle cx="60" cy="113" r="1.3" fill="#c99a3c"/><path d="M85 104 L94 102.5 L93 108 L86 109.5 Z" fill="#c99a3c"/><path d="M60 95 L47 89 L47 101 Z" fill="#1f2025"/><path d="M60 95 L73 89 L73 101 Z" fill="#1f2025"/><rect x="56" y="91.5" width="8" height="7.5" rx="2.5" fill="#2b2c33"/>`;
-  const dress = `<path class="hair" d="M27 54 C23 20 46 9 60 9 C80 9 97 21 93 54 C94 76 99 92 92 106 L28 106 C21 92 26 76 27 54 Z"/><path d="M8 120 C10 102 28 94 46 92 L74 92 C92 94 110 102 112 120 Z" fill="${d.top}"/><path d="M46 92 L60 ${d.deep} L74 92 Z" fill="#dcb18a"/><circle cx="60" cy="${d.deep - 3}" r="1.6" fill="#c99a3c"/>`;
-  const face = d.old ? '#e9c29c' : '#f0cba6';
-  const fringe = f
+  const dress = `${g ? GLAM_BACK : '<path class="hair" d="M27 54 C23 20 46 9 60 9 C80 9 97 21 93 54 C94 76 99 92 92 106 L28 106 C21 92 26 76 27 54 Z"/>'}<path d="M8 120 C10 102 28 94 46 92 L74 92 C92 94 110 102 112 120 Z" fill="${d.top}"/><path d="M46 92 L60 ${d.deep} L74 92 Z" fill="${skinN}"/>${g ? GLAM_FRONT : `<circle cx="60" cy="${d.deep - 3}" r="1.6" fill="#c99a3c"/>`}`;
+  const face = d.old ? '#e9c29c' : g ? '#f7dbc0' : '#f0cba6';
+  const fringe = g ? GLAM_FRINGE : f
     ? '<path class="hair" d="M31 52 C26 22 48 11 62 12 C82 12 94 28 89 52 C86 38 78 30 66 28 C58 36 42 38 31 52 Z"/>'
     : '<path class="hair" d="M32 48 C28 22 50 12 62 13 C82 13 92 28 88 48 C85 37 76 31 60 31 C46 31 36 37 32 48 Z"/>';
   const lashes = f ? '<path d="M44.5 49.5 L41.5 46.5 M47.5 47.6 L46 44 M75.5 49.5 L78.5 46.5 M72.5 47.6 L74 44" stroke="#2f2a22" stroke-width="1.4" stroke-linecap="round"/>' : '';
   const stache = d.stache ? `<path class="hair" d="M${d.old ? '42 70 Q52 61 60 68 Q68 61 78 70 Q70 75 60 73 Q50 75 42 70' : '44 69 Q52 63 60 68 Q68 63 76 69 Q68 70 60 71 Q52 70 44 69'} Z"/>` : '';
   const old = d.old ? '<path d="M42 38 Q60 34 78 38 M36 58 l-4 2 M84 58 l4 2 M45 70 q-3 4 -1 8 M75 70 q3 4 1 8" stroke="#b98d6a" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="49" cy="52" r="8.5" fill="none" stroke="#6b5a3e" stroke-width="1.6"/><circle cx="71" cy="52" r="8.5" fill="none" stroke="#6b5a3e" stroke-width="1.6"/><path d="M57.5 52 H62.5" stroke="#6b5a3e" stroke-width="1.6"/>' : '';
-  const ear = f ? '<circle cx="33" cy="61" r="2.2" fill="#c99a3c"/><circle cx="87" cy="61" r="2.2" fill="#c99a3c"/>' : '';
-  const smile = f ? `<path class="mouth-smile" d="M51 76 Q60 83 69 76 Q60 79 51 76 Z" fill="${d.lips}" stroke="${d.lips}" stroke-width="2" stroke-linejoin="round"/>`
+  const ear = g ? GLAM_EARS : f ? '<circle cx="33" cy="61" r="2.2" fill="#c99a3c"/><circle cx="87" cy="61" r="2.2" fill="#c99a3c"/>' : '';
+  const smile = g ? GLAM_LIPS : f ? `<path class="mouth-smile" d="M51 76 Q60 83 69 76 Q60 79 51 76 Z" fill="${d.lips}" stroke="${d.lips}" stroke-width="2" stroke-linejoin="round"/>`
     : '<path class="mouth-smile" d="M52 77 Q60 82 68 77" stroke="#9c5a4c" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${f ? dress : tux}
-<rect x="51" y="74" width="18" height="18" rx="6" fill="#dcb18a"/><circle cx="33" cy="54" r="5.5" fill="#e8bf9a"/><circle cx="87" cy="54" r="5.5" fill="#e8bf9a"/>${ear}
+<rect x="51" y="74" width="18" height="18" rx="6" fill="${skinN}"/><circle cx="33" cy="54" r="5.5" fill="${skinE}"/><circle cx="87" cy="54" r="5.5" fill="${skinE}"/>${ear}
 <ellipse cx="60" cy="52" rx="27" ry="31" fill="${face}"/>${fringe}
-<path class="hair-s" d="M40 43 Q49 38 56 42" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="hair-s" d="M64 42 Q71 38 80 43" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-<ellipse cx="49" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/><ellipse cx="71" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/><circle cx="50.2" cy="50.6" r="1" fill="#fffaf0"/><circle cx="72.2" cy="50.6" r="1" fill="#fffaf0"/>
-<ellipse class="eye-lid" cx="49" cy="48.6" rx="4.4" ry="5.4" fill="${face}"/><ellipse class="eye-lid" cx="71" cy="48.6" rx="4.4" ry="5.4" fill="${face}"/>${lashes}
-<circle cx="42" cy="62" r="5" fill="#e59a86" opacity=".28"/><circle cx="78" cy="62" r="5" fill="#e59a86" opacity=".28"/>
+<path class="hair-s"${bs} d="M40 43 Q49 38 56 42" stroke-width="${g ? 2 : 2.6}" fill="none" stroke-linecap="round"/><path class="hair-s"${bs} d="M64 42 Q71 38 80 43" stroke-width="${g ? 2 : 2.6}" fill="none" stroke-linecap="round"/>
+${g ? GLAM_EYES : '<ellipse cx="49" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/><ellipse cx="71" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/>'}<circle cx="50.2" cy="50.6" r="1" fill="#fffaf0"/><circle cx="72.2" cy="50.6" r="1" fill="#fffaf0"/>
+<ellipse class="eye-lid" cx="49" cy="48.6" rx="4.4" ry="5.4" fill="${face}"/><ellipse class="eye-lid" cx="71" cy="48.6" rx="4.4" ry="5.4" fill="${face}"/>${lashes}${g ? GLAM_LINER : ''}
+<circle cx="42" cy="62" r="5.5" fill="${g ? '#e88a8f' : '#e59a86'}" opacity="${g ? .4 : .28}"/><circle cx="78" cy="62" r="5.5" fill="${g ? '#e88a8f' : '#e59a86'}" opacity="${g ? .4 : .28}"/>
 <path d="M58 56 Q56 64 60 65 Q64 64 62 56" stroke="#d3a07c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${old}${stache}${smile}
 <ellipse class="mouth-open" cx="60" cy="76" rx="6.5" ry="5" fill="#8a4a40"/></svg>`;
 }
