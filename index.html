@@ -1292,16 +1292,21 @@ async function probeDealers(base) {
       const info = await new Promise((resolve) => {
         const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 3500);
         const on = (raw) => {
-          if (!raw || raw.tableId !== id) return;
+          if (!raw || typeof raw !== 'object') return;
+          const r = raw.table && typeof raw.table === 'object' ? raw.table : raw;
+          const tid = raw.tableId ?? r.tableId;
+          if (typeof tid === 'string' && tid !== id) return; // önceki masadan kalan güncelleme
           clearTimeout(t); sock.off('table_update', on);
-          const d = raw.activeDealer || raw.dealer || null;
-          const seated = Array.isArray(raw.seats) ? raw.seats.filter(Boolean).length : null;
-          resolve({ tableId: id, dealer: d && typeof d === 'object' ? { id: d.id, name: d.name } : null, players: seated });
+          const d = [raw.activeDealer, r.activeDealer, raw.dealerProfile, raw.dealer, r.dealer].find((x) => x && typeof x === 'object' && (x.id || x.name)) || null;
+          const sr = r.seats ?? r.players;
+          const seated = Array.isArray(sr) ? sr.filter(Boolean).length : null;
+          resolve({ tableId: id, dealer: d ? { id: d.id, name: d.name } : null, players: seated });
         };
         sock.on('table_update', on);
         sock.emit('join_table', { tableId: id });
       });
       sock.emit('leave_table', {});
+      await new Promise((r) => setTimeout(r, 200));
       if (info) { found.push(info); S.lobby = [...found, ...LOBBY_TABLES.filter((x) => !found.some((f) => f.tableId === x)).map((x) => ({ tableId: x }))]; renderLobby(); }
     }
     sock.disconnect();
@@ -1595,7 +1600,7 @@ function handleUpdate(raw) {
   if (!S.timer) {
     const alone = next.seats.filter(Boolean).length < 2; // tek başına oynarken süre yok
     const act = next.activeSeat != null ? next.seats[next.activeSeat] : null;
-    const sig = alone && next.phaseKey === 'player' ? '' : next.phaseKey === 'player'
+    const sig = alone ? '' : next.phaseKey === 'player'
       ? `t|${next.activeSeat}|${act ? act.activeHand + ':' + act.hands.map((h) => h.cards.length).join(',') : ''}`
       : next.phaseKey === 'betting' ? 'b' : '';
     if (sig && sig !== S.timerSig) S.localTimer = { kind: sig[0] === 't' ? 'turn' : 'betting', durationMs: sig[0] === 't' ? TURN_MS : BET_MS, endsLocal: Date.now() + (sig[0] === 't' ? TURN_MS : BET_MS) };

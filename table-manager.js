@@ -296,8 +296,10 @@ class TableManager extends EventEmitter {
 
     engine.on('stateChanged', ({ reason, state }) => {
       this.emit('tableState', { tableId, reason, state });
+      // Oyuncu sayısı değişince (ikinci oyuncu oturdu / biri kalktı) bahis sayacını uyumlu tut.
+      if (state.phase === PHASES.BETTING) this.#syncBettingTimer(table);
       if (state.phase === PHASES.PLAYER_TURNS) {
-        if (reason === 'TURN_START' || reason === 'PLAYER_ACTION') this.#armTurnTimer(table);
+        if (reason === 'TURN_START' || reason === 'PLAYER_ACTION' || !table.timers.turn) this.#armTurnTimer(table);
       } else {
         this.#clearTimer(table, 'turn');
       }
@@ -305,9 +307,7 @@ class TableManager extends EventEmitter {
 
     engine.on('phaseChanged', ({ phase }) => {
       if (phase === PHASES.BETTING) {
-        this.#startTimer(table, 'betting', this.#opts.bettingTimeMs, () => {
-          if (engine.phase === PHASES.BETTING) engine.closeBetting();
-        });
+        this.#syncBettingTimer(table);
       } else {
         this.#clearTimer(table, 'betting');
       }
@@ -347,6 +347,28 @@ class TableManager extends EventEmitter {
     if (this.#opts.autoCloseBetting && engine.phase === PHASES.BETTING && engine.allBetsPlaced()) {
       engine.closeBetting();
     }
+  }
+
+  /** Masada oturan oyuncu sayısı. */
+  #seatedCount(table) {
+    return table.engine.getPublicState().seats.filter(Boolean).length;
+  }
+
+  /**
+   * Bahis süresi yalnızca 2+ oyuncu oturuyorsa işler. Tek oyuncu varken süre yok:
+   * tüm bahisler alınınca el zaten başlar (autoCloseBetting).
+   */
+  #syncBettingTimer(table) {
+    const { engine } = table;
+    if (engine.phase !== PHASES.BETTING) return;
+    if (this.#seatedCount(table) < 2) {
+      this.#clearTimer(table, 'betting');
+      return;
+    }
+    if (table.timers.betting) return; // zaten işliyor
+    this.#startTimer(table, 'betting', this.#opts.bettingTimeMs, () => {
+      if (engine.phase === PHASES.BETTING) engine.closeBetting();
+    });
   }
 
   /**
