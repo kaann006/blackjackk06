@@ -382,6 +382,24 @@
     </div>
   </header>
 
+  <section id="authCard" class="panel connect" hidden>
+    <h2>Giriş yap</h2>
+    <div class="fields">
+      <label>E-posta
+        <input id="authEmail" type="email" autocomplete="email" spellcheck="false" placeholder="ornek@mail.com">
+      </label>
+      <label>Şifre
+        <input id="authPass" type="password" autocomplete="current-password" placeholder="En az 6 karakter">
+      </label>
+    </div>
+    <div class="actions">
+      <button id="authLogin" class="btn primary" type="button">Giriş yap</button>
+      <button id="authSignup" class="btn" type="button">Kayıt ol</button>
+      <button id="authGoogle" class="btn" type="button">Google ile devam et</button>
+      <button id="authGuest" class="btn ghost" type="button">Misafir olarak gir</button>
+    </div>
+  </section>
+
   <section id="connectCard" class="panel connect">
     <h2>Bağlantı</h2>
     <div class="fields">
@@ -400,6 +418,7 @@
     </div>
     <div class="actions">
       <button id="connectBtn" class="btn primary" type="button">Bağlan ve masaya katıl</button>
+      <button id="logoutBtn" class="btn ghost" type="button" hidden>Çıkış yap</button>
     </div>
     <p class="hint">Oyuncu ID her sekmede ayrı tutulur; aynı masayı farklı ID'lerle birden çok sekmede deneyebilirsiniz. Sunucu adresi <code>?server=http://...</code> ile de verilebilir.</p>
   </section>
@@ -686,7 +705,7 @@ function normalize(raw, me) {
 const els = {
   banner: $('#banner'), toasts: $('#toasts'), tableLabel: $('#tableLabel'), connPill: $('#connPill'), connText: $('#connText'),
   myBalance: $('#myBalance'), balanceDelta: $('#balanceDelta'), settingsBtn: $('#settingsBtn'),
-  connectCard: $('#connectCard'), serverUrl: $('#serverUrl'), playerId: $('#playerId'), tableId: $('#tableId'), randId: $('#randId'), connectBtn: $('#connectBtn'),
+  connectCard: $('#connectCard'), authCard: $('#authCard'), authEmail: $('#authEmail'), authPass: $('#authPass'), logoutBtn: $('#logoutBtn'), serverUrl: $('#serverUrl'), playerId: $('#playerId'), tableId: $('#tableId'), randId: $('#randId'), connectBtn: $('#connectBtn'),
   game: $('#game'), steps: $('#steps'), dealer: $('#dealer'), status: $('#status'), seats: $('#seats'),
   betPanel: $('#betPanel'), chips: $('#chips'), betInput: $('#betInput'), betClear: $('#betClear'), betBtn: $('#betBtn'), betHint: $('#betHint'),
   actionsPanel: $('#actionsPanel'), voteBox: $('#voteBox'), voteYes: $('#voteYes'), voteNo: $('#voteNo'), dealerBtn: $('#dealerBtn'), actBtns: [...document.querySelectorAll('.act')], leaveBtn: $('#leaveBtn'),
@@ -697,7 +716,7 @@ const S = {
   connected: false, stale: false, wantJoined: false, settingsOpen: false,
   state: null, busy: false, pendingStand: false, hadConnection: false,
   joinTimer: null, busyTimer: null, lastBalance: null, lastTurn: false,
-  dealerId: null, dealerName: null, pending: null, vote: null, voteEnd: 0, voteTick: null, swapping: false, swapTimer: null,
+  wallet: null, dealerId: null, dealerName: null, pending: null, vote: null, voteEnd: 0, voteTick: null, swapping: false, swapTimer: null,
 };
 let animPrev = new Map(), animNext = new Map(), skipAnim = true;
 let lastToast = { key: '', t: 0 };
@@ -808,7 +827,7 @@ function renderHeader(st, mine) {
     els.myBalance.className = '';
     delete els.myBalance.dataset.key;
     delete els.myBalance.dataset.val;
-    els.myBalance.textContent = '—';
+    els.myBalance.textContent = S.wallet != null ? fmt(S.wallet) : '—';
   }
   if (bal != null && S.lastBalance != null && bal !== S.lastBalance) {
     const diff = bal - S.lastBalance;
@@ -987,7 +1006,10 @@ function renderVote() {
 }
 
 function layout() {
-  els.connectCard.hidden = S.wantJoined && !S.settingsOpen;
+  els.authCard.hidden = !AUTH.on || !!AUTH.session;
+  els.connectCard.hidden = (AUTH.on && !AUTH.session) || (S.wantJoined && !S.settingsOpen);
+  els.logoutBtn.hidden = !(AUTH.on && AUTH.session);
+  for (const el of [els.serverUrl, els.playerId]) el.closest('label').hidden = AUTH.on;
   els.game.hidden = !S.wantJoined;
   els.game.classList.toggle('stale', S.stale);
 }
@@ -1265,6 +1287,7 @@ function bindSocket(socket) {
   });
   socket.io.on('reconnect_attempt', (n) => setBanner(`Yeniden bağlanılıyor… (deneme ${n})`));
   socket.on('table_update', handleUpdate);
+  socket.on('session', (m) => { if (m && Number.isFinite(m.balance)) { S.wallet = m.balance; renderHeader(S.state || { seats: [] }, S.state ? mySeat(S.state) : null); } });
   socket.on('dealer_vote_started', setVote);
   socket.on('dealer_vote_update', setVote);
   socket.on('dealer_vote_result', (r) => {
@@ -1303,16 +1326,58 @@ function joinTable() {
   }, 6000);
 }
 
+/* =========================================================================
+ * Giriş (Supabase). Sunucu /config ile authRequired=true derse token ile bağlanılır.
+ * ========================================================================= */
+const AUTH = { on: false, sb: null, session: null };
+
+function setSession(sess) {
+  AUTH.session = sess || null;
+  if (!sess && S.socket) { S.wantJoined = false; S.socket.disconnect(); S.socket = null; S.connected = false; S.state = null; setConn('offline'); }
+  render();
+}
+
+async function initAuth() {
+  let cfg = null;
+  try { cfg = await (await fetch(`${els.serverUrl.value.trim().replace(/\/+$/, '')}/config`, { cache: 'no-store' })).json(); } catch { /* sunucu yoksa eski mod */ }
+  if (!cfg || !cfg.authRequired) return;
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+    toast('Sunucuda SUPABASE_URL / SUPABASE_ANON_KEY tanımlı değil; giriş yapılamaz.', 'error', { title: 'Giriş', ms: 8000 });
+    return;
+  }
+  try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'); }
+  catch { return toast('Giriş kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.', 'error', { title: 'Giriş' }); }
+  AUTH.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  AUTH.on = true;
+  if (Array.isArray(cfg.tables) && cfg.tables.length && !cfg.tables.includes(els.tableId.value.trim())) els.tableId.value = cfg.tables[0];
+  const { data } = await AUTH.sb.auth.getSession();
+  AUTH.session = data.session;
+  AUTH.sb.auth.onAuthStateChange((_e, sess) => setSession(sess));
+  render();
+}
+
+async function authDo(fn, okMsg) {
+  const email = els.authEmail.value.trim(), password = els.authPass.value;
+  try {
+    const { data, error } = await fn(email, password);
+    if (error) throw error;
+    if (okMsg && !data?.session) toast(okMsg, 'info', { title: 'Giriş', ms: 7000 });
+  } catch (err) {
+    toast(err?.message || 'İşlem başarısız.', 'error', { title: 'Giriş', ms: 6000 });
+  }
+}
+
 async function connect() {
   const url = els.serverUrl.value.trim().replace(/\/+$/, '');
-  const playerId = els.playerId.value.trim();
+  if (AUTH.on && !AUTH.session) return toast('Önce giriş yapın.', 'error', { title: 'Giriş' });
+  const playerId = AUTH.on ? AUTH.session.user.id : els.playerId.value.trim();
   const tableId = els.tableId.value.trim();
   if (!/^https?:\/\/.+/i.test(url)) return toast('Sunucu adresi http:// veya https:// ile başlamalı.', 'error', { title: 'Ayarlar' });
   if (!PLAYER_ID_RE.test(playerId)) return toast('Oyuncu ID yalnızca harf, rakam ve _ : . @ - içerebilir.', 'error', { title: 'Ayarlar' });
   if (!TABLE_ID_RE.test(tableId)) return toast('Masa ID yalnızca harf, rakam ve _ : . - içerebilir (en fazla 64).', 'error', { title: 'Ayarlar' });
 
   store.set('bj_server', url);
-  store.set('bj_player', playerId, true);
+  if (!AUTH.on) store.set('bj_player', playerId, true);
   store.set('bj_table', tableId);
 
   const sameConn = S.socket && S.socket.connected && S.url === url && S.playerId === playerId;
@@ -1340,7 +1405,8 @@ async function connect() {
   if (S.socket) { S.socket.removeAllListeners(); S.socket.io.removeAllListeners(); S.socket.disconnect(); }
   S.connected = false;
   S.stale = false;
-  S.socket = window.io(url, { auth: { playerId }, reconnectionDelayMax: 5000 });
+  // Giriş modunda token her (yeniden) bağlanmada güncel haliyle okunur.
+  S.socket = window.io(url, { auth: (cb) => cb(AUTH.on ? { token: AUTH.session?.access_token } : { playerId }), reconnectionDelayMax: 5000 });
   bindSocket(S.socket);
   render();
 }
@@ -1381,6 +1447,13 @@ function init() {
 
   els.randId.addEventListener('click', () => { els.playerId.value = randomId(); });
   els.connectBtn.addEventListener('click', connect);
+  $('#authLogin').addEventListener('click', () => authDo((email, password) => AUTH.sb.auth.signInWithPassword({ email, password })));
+  $('#authSignup').addEventListener('click', () => authDo((email, password) => AUTH.sb.auth.signUp({ email, password }), 'Kayıt alındı. E-postanıza gelen bağlantıyla hesabınızı doğrulayın, sonra giriş yapın.'));
+  $('#authGoogle').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } })));
+  $('#authGuest').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInAnonymously()));
+  els.logoutBtn.addEventListener('click', () => AUTH.sb.auth.signOut());
+  [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#authLogin').click(); }));
+  void initAuth();
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
   els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; layout(); });
   els.leaveBtn.addEventListener('click', leaveTable);
