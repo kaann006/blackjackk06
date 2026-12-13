@@ -1473,8 +1473,9 @@ function handleUpdate(raw) {
   const next = normalize(raw, S.playerId);
   // Sunucu süre göndermiyorsa (eski sunucu) sayaç, el/sıra değişiminden itibaren yerelde başlatılır.
   if (!S.timer) {
+    const alone = next.seats.filter(Boolean).length < 2; // tek başına oynarken süre yok
     const act = next.activeSeat != null ? next.seats[next.activeSeat] : null;
-    const sig = next.phaseKey === 'player'
+    const sig = alone && next.phaseKey === 'player' ? '' : next.phaseKey === 'player'
       ? `t|${next.activeSeat}|${act ? act.activeHand + ':' + act.hands.map((h) => h.cards.length).join(',') : ''}`
       : next.phaseKey === 'betting' ? 'b' : '';
     if (sig && sig !== S.timerSig) S.localTimer = { kind: sig[0] === 't' ? 'turn' : 'betting', durationMs: sig[0] === 't' ? TURN_MS : BET_MS, endsLocal: Date.now() + (sig[0] === 't' ? TURN_MS : BET_MS) };

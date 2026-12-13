@@ -355,7 +355,9 @@ class TableManager extends EventEmitter {
    */
   #armTurnTimer(table) {
     const active = table.engine.getActiveTurn();
-    if (!active) {
+    // Masada tek oyuncu varsa süre işletilmez: kimseyi bekletmiyor, otomatik Stand da yapılmaz.
+    const seated = table.engine.getPublicState().seats.filter(Boolean).length;
+    if (!active || seated < 2) {
       this.#clearTimer(table, 'turn');
       return;
     }
