@@ -342,6 +342,56 @@
   .votebox .v-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-d)); transform-origin: left; transition: transform .25s linear; }
   .foot { gap: 10px; flex-wrap: wrap; }
 
+  /* ---------- Giriş ekranı ---------- */
+  .au { position: relative; min-height: calc(100vh - 120px); display: grid; place-items: center; padding: 24px 12px 40px; overflow: hidden; }
+  .au[hidden] { display: none; }
+  .au-bg { position: absolute; inset: 0; pointer-events: none; }
+  .au-bg i { position: absolute; font-style: normal; font-size: 5rem; color: var(--olive); opacity: .1; animation: auFloat 9s ease-in-out infinite; }
+  .au-bg i:nth-child(1) { left: 6%; top: 10%; } .au-bg i:nth-child(2) { right: 8%; top: 16%; color: var(--rose); animation-delay: -2s; }
+  .au-bg i:nth-child(3) { left: 12%; bottom: 12%; animation-delay: -4s; } .au-bg i:nth-child(4) { right: 14%; bottom: 10%; color: var(--rose); animation-delay: -6s; }
+  .au-bg i:nth-child(5) { left: 44%; top: 3%; font-size: 3rem; animation-delay: -1s; } .au-bg i:nth-child(6) { right: 40%; bottom: 3%; font-size: 3rem; color: var(--rose); animation-delay: -5s; }
+  @keyframes auFloat { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-16px) rotate(6deg); } }
+  .au-box { position: relative; width: min(420px, 100%); padding: 30px 28px 24px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); animation: fadeUp .6s var(--ease) both; transition: opacity .2s; }
+  .au-box::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; border-radius: 28px 28px 0 0; background: linear-gradient(90deg, var(--olive), var(--gold), var(--olive)); }
+  .au.busy .au-box { opacity: .75; pointer-events: none; }
+  .au-hero { position: relative; height: 112px; display: flex; justify-content: center; margin-bottom: 4px; }
+  .au-pcard { position: absolute; top: 6px; width: 70px; height: 98px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-md); padding: 7px 8px; display: flex; flex-direction: column; align-items: flex-start; font-family: Georgia, serif; }
+  .au-pcard b { font-size: 1.25rem; line-height: 1; } .au-pcard span { font-size: 1rem; line-height: 1; }
+  .au-pcard em { position: absolute; right: 8px; bottom: 6px; font-style: normal; font-size: 2.1rem; line-height: 1; }
+  .au-pcard.a { transform: translateX(-30px) rotate(-11deg); color: var(--ink); animation: cardInL .8s var(--ease) both; }
+  .au-pcard.k { transform: translateX(30px) rotate(11deg); color: var(--rose); animation: cardInR .8s var(--ease) .1s both; }
+  @keyframes cardInL { from { opacity: 0; transform: translate(-90px, -20px) rotate(-40deg); } }
+  @keyframes cardInR { from { opacity: 0; transform: translate(90px, -20px) rotate(40deg); } }
+  .au-21 { position: absolute; bottom: -4px; padding: 3px 14px; border-radius: 999px; background: linear-gradient(145deg, #d8ad4c, var(--gold-d)); color: #fff; font-weight: 800; letter-spacing: .04em; box-shadow: var(--shadow-md); animation: pulse21 2.4s ease-in-out infinite; }
+  @keyframes pulse21 { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  .au-title { margin: 8px 0 0; text-align: center; font-size: 1.85rem; letter-spacing: -.02em; }
+  .au-emoji { display: inline-block; animation: auFloat 4s ease-in-out infinite; }
+  .au-sub { margin: 4px 0 18px; text-align: center; color: var(--muted); font-size: .92rem; }
+  .au-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-2); margin-bottom: 14px; }
+  .au-tab { border: 0; padding: 9px; border-radius: 10px; background: transparent; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; transition: all .2s; }
+  .au-tab.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .au-social { display: grid; gap: 10px; }
+  .au-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s, border-color .2s; }
+  .au-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--gold); }
+  .au-btn svg { width: 20px; height: 20px; flex: none; }
+  .au-or { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; color: var(--muted); font-size: .8rem; }
+  .au-or::before, .au-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .au-field { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); transition: border-color .2s, box-shadow .2s; }
+  .au-field:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-l); }
+  .au-field svg { width: 19px; height: 19px; color: var(--muted); flex: none; }
+  .au-field input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 13px 0; font: inherit; color: var(--ink); outline: none; }
+  .au-eye { border: 0; background: transparent; cursor: pointer; font-size: 1rem; opacity: .6; padding: 4px; }
+  .au-eye:hover { opacity: 1; }
+  .au-msg { min-height: 20px; margin: 2px 2px 8px; font-size: .85rem; }
+  .au-msg.err { color: var(--rose); } .au-msg.ok { color: var(--olive-d); }
+  .au-go { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--gold-d); background: linear-gradient(145deg, #d8ad4c, var(--gold-d)); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: var(--shadow-md); transition: transform .2s var(--ease), filter .2s; }
+  .au-go[hidden] { display: none; }
+  .au-go:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .au-foot { margin: 14px 0 0; text-align: center; color: var(--muted); font-size: .76rem; }
+  .au-foot a { color: var(--olive-d); }
+  @media (max-width: 520px) { .au-box { padding: 26px 18px 20px; } .au-bg i { font-size: 3.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .au *, .au { animation: none !important; transition: none !important; } }
+
   /* ---------- Masa sohbeti ---------- */
   .chat { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
   .chat[hidden] { display: none; }
@@ -446,21 +496,48 @@
     </div>
   </header>
 
-  <section id="authCard" class="panel connect" hidden>
-    <h2>Giriş yap</h2>
-    <div class="fields">
-      <label>E-posta
-        <input id="authEmail" type="email" autocomplete="email" spellcheck="false" placeholder="ornek@mail.com">
+  <section id="authCard" class="au" hidden>
+    <div class="au-bg" aria-hidden="true"><i>♠</i><i>♥</i><i>♣</i><i>♦</i><i>♠</i><i>♦</i></div>
+    <div class="au-box">
+      <div class="au-hero" aria-hidden="true">
+        <div class="au-pcard a"><b>A</b><span>♠</span><em>♠</em></div>
+        <div class="au-pcard k"><b>K</b><span>♥</span><em>♥</em></div>
+        <div class="au-21">21</div>
+      </div>
+      <h1 class="au-title"><span class="au-emoji">♠️</span> Blackjack</h1>
+      <p class="au-sub">21'e en yakın sen ol <span>🃏</span></p>
+
+      <div class="au-tabs" role="tablist">
+        <button type="button" class="au-tab on" data-tab="login" role="tab" aria-selected="true">Giriş yap</button>
+        <button type="button" class="au-tab" data-tab="signup" role="tab" aria-selected="false">Kayıt ol</button>
+      </div>
+
+      <div class="au-social">
+        <button id="authGoogle" class="au-btn" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <span>Google ile devam et</span>
+        </button>
+        <button id="authGuest" class="au-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          <span>Misafir olarak oyna</span>
+        </button>
+      </div>
+
+      <div class="au-or"><span>veya e-posta ile</span></div>
+
+      <label class="au-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+        <input id="authEmail" type="email" autocomplete="email" spellcheck="false" placeholder="E-posta adresi" aria-label="E-posta">
       </label>
-      <label>Şifre
-        <input id="authPass" type="password" autocomplete="current-password" placeholder="En az 6 karakter">
+      <label class="au-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <input id="authPass" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)" aria-label="Şifre">
+        <button id="authEye" class="au-eye" type="button" aria-label="Şifreyi göster">👁</button>
       </label>
-    </div>
-    <div class="actions">
-      <button id="authLogin" class="btn primary" type="button">Giriş yap</button>
-      <button id="authSignup" class="btn" type="button">Kayıt ol</button>
-      <button id="authGoogle" class="btn" type="button">Google ile devam et</button>
-      <button id="authGuest" class="btn ghost" type="button">Misafir olarak gir</button>
+      <div id="authMsg" class="au-msg" role="alert"></div>
+      <button id="authLogin" class="au-go" type="button">Giriş yap</button>
+      <button id="authSignup" class="au-go" type="button" hidden>Hesap oluştur</button>
+      <p class="au-foot">Devam ederek <a href="/privacy" target="_blank" rel="noopener">gizlilik politikasını</a> kabul etmiş olursun.</p>
     </div>
   </section>
 
@@ -1505,15 +1582,42 @@ async function initAuth() {
   render();
 }
 
-async function authDo(fn, okMsg) {
+const AUTH_ERRORS = [
+  [/invalid login/i, 'E-posta veya şifre hatalı.'], [/not confirmed/i, 'E-postanı doğrulaman gerekiyor. Gelen kutunu kontrol et.'],
+  [/already registered|already been registered/i, 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.'], [/at least 6/i, 'Şifre en az 6 karakter olmalı.'],
+  [/valid email|invalid format|unable to validate email/i, 'Geçerli bir e-posta adresi gir.'], [/anonymous.*disabled|anonymous sign-ins/i, 'Misafir girişi şu an kapalı.'],
+  [/provider.*not enabled|unsupported provider/i, 'Bu giriş yöntemi şu an kapalı.'], [/rate limit|too many/i, 'Çok fazla deneme yaptın, biraz bekleyip tekrar dene.'],
+  [/network|failed to fetch/i, 'Bağlantı hatası. İnternetini kontrol et.'],
+];
+function authMsg(text, kind) { const m = $('#authMsg'); m.textContent = text || ''; m.className = 'au-msg' + (text ? ` ${kind}` : ''); }
+
+/** @param {boolean} [needsForm] e-posta/şifre alanları doğrulansın mı */
+async function authDo(fn, okMsg, needsForm) {
   const email = els.authEmail.value.trim(), password = els.authPass.value;
+  if (needsForm) {
+    if (!/^\S+@\S+\.\S+$/.test(email)) return authMsg('Geçerli bir e-posta adresi gir.', 'err');
+    if (password.length < 6) return authMsg('Şifre en az 6 karakter olmalı.', 'err');
+  }
+  authMsg('');
+  els.authCard.classList.add('busy');
   try {
     const { data, error } = await fn(email, password);
     if (error) throw error;
-    if (okMsg && !data?.session) toast(okMsg, 'info', { title: 'Giriş', ms: 7000 });
+    if (okMsg && !data?.session) authMsg(okMsg, 'ok');
   } catch (err) {
-    toast(err?.message || 'İşlem başarısız.', 'error', { title: 'Giriş', ms: 6000 });
+    const raw = String(err?.message || '');
+    authMsg((AUTH_ERRORS.find(([re]) => re.test(raw)) || [0, 'İşlem başarısız. Tekrar dene.'])[1], 'err');
+  } finally {
+    els.authCard.classList.remove('busy');
   }
+}
+
+function setAuthTab(mode) {
+  const signup = mode === 'signup';
+  document.querySelectorAll('.au-tab').forEach((t) => { const on = t.dataset.tab === mode; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+  $('#authLogin').hidden = signup; $('#authSignup').hidden = !signup;
+  els.authPass.autocomplete = signup ? 'new-password' : 'current-password';
+  authMsg('');
 }
 
 async function connect() {
@@ -1597,12 +1701,14 @@ function init() {
 
   els.randId.addEventListener('click', () => { els.playerId.value = randomId(); });
   els.connectBtn.addEventListener('click', connect);
-  $('#authLogin').addEventListener('click', () => authDo((email, password) => AUTH.sb.auth.signInWithPassword({ email, password })));
-  $('#authSignup').addEventListener('click', () => authDo((email, password) => AUTH.sb.auth.signUp({ email, password }), 'Kayıt alındı. E-postanıza gelen bağlantıyla hesabınızı doğrulayın, sonra giriş yapın.'));
+  $('#authLogin').addEventListener('click', () => authDo((email, password) => AUTH.sb.auth.signInWithPassword({ email, password }), null, true));
+  $('#authSignup').addEventListener('click', () => authDo((email, password) => AUTH.sb.auth.signUp({ email, password }), 'Kayıt alındı! E-postana gelen bağlantıyla hesabını doğrula, sonra giriş yap.', true));
   $('#authGoogle').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } })));
   $('#authGuest').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInAnonymously()));
   els.logoutBtn.addEventListener('click', () => AUTH.sb.auth.signOut());
-  [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#authLogin').click(); }));
+  document.querySelectorAll('.au-tab').forEach((t) => t.addEventListener('click', () => setAuthTab(t.dataset.tab)));
+  $('#authEye').addEventListener('click', () => { const show = els.authPass.type === 'password'; els.authPass.type = show ? 'text' : 'password'; $('#authEye').setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); });
+  [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ($('#authLogin').hidden ? $('#authSignup') : $('#authLogin')).click(); }));
   initChat();
   void initAuth();
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
