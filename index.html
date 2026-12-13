@@ -110,6 +110,21 @@
   .panel {
     background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: var(--shadow-md);
   }
+  /* Günlük ödül */
+  .reward { margin-bottom: 16px; padding: 14px; border-radius: 18px; border: 1px solid #e3cf98; background: linear-gradient(180deg, #fbf3da, #f6e9c4); box-shadow: var(--shadow-sm); }
+  .reward[hidden] { display: none; }
+  .reward-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .reward-head h3 { margin: 0; font-size: .95rem; color: #5b430c; }
+  .reward-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .rday { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px; background: rgba(255, 250, 240, .75); border: 1px solid #e7dbb8; color: #7a6a45; font-size: .72rem; transition: background .5s var(--ease), border-color .4s, transform .4s var(--ease), box-shadow .4s; }
+  .rday b { font-size: .86rem; color: #4b3a12; font-variant-numeric: tabular-nums; }
+  .rday.done { background: #dcebdc; border-color: #b4d4bc; color: #3f6a4c; }
+  .rday.done b { color: #2f5a3d; }
+  .rday .rk { position: absolute; top: -6px; right: -4px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--emerald); color: #fffaf0; font-size: .65rem; font-weight: 800; }
+  .rday.next { background: #fff6d8; border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 0 0 2px rgba(201, 154, 60, .35), var(--shadow-md); color: #5b430c; }
+  .reward-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .reward-foot .muted { font-size: .82rem; font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) { .reward-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   /* Masa seçim ekranı */
   .lobby-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .lobby-head h2 { margin: 0; font-size: 1.25rem; }
@@ -618,6 +633,14 @@
         <p class="lobby-sub">Katılmak istediğiniz masaya dokunun. Yeşil nokta, masada krupiyenin görevde olduğunu gösterir.</p>
       </div>
       <button id="logoutBtn" class="btn small ghost" type="button">Çıkış yap</button>
+    </div>
+    <div id="rewardBox" class="reward" hidden>
+      <div class="reward-head"><h3>Günlük giriş ödülü</h3><span id="rewardSub" class="muted"></span></div>
+      <div id="rewardDays" class="reward-days"></div>
+      <div class="reward-foot">
+        <button id="claimBtn" class="btn primary" type="button" disabled>Bugünkü ödülü al</button>
+        <span id="rewardNote" class="muted"></span>
+      </div>
     </div>
     <div id="tableGrid" class="table-grid" role="list"></div>
     <div id="devFields" class="dev-fields">
@@ -1278,6 +1301,7 @@ S.lobby = null;
 async function fetchTables() {
   const base = (els.serverUrl.value || S.url || '').trim().replace(/\/+$/, '');
   if (!/^https?:\/\//i.test(base)) return;
+  if (AUTH.on && AUTH.session && !S.socket && !S.wantJoined) void ensureLobbySock(base); // ödül için lobi bağlantısı
   try {
     const r = await fetch(`${base}/tables`, { cache: 'no-store' });
     if (!r.ok) throw new Error(String(r.status));
@@ -1287,36 +1311,138 @@ async function fetchTables() {
       const have = new Map(list.map((t) => [t.tableId ?? t.id, t]));
       S.lobby = [...new Set([...LOBBY_TABLES, ...have.keys()])].map((id) => have.get(id) || { tableId: id });
       // Henüz kimsenin girmediği masaların krupiyesini sunucu bilmiyorsa bir kez yoklayıp ısıt.
-      if (!S.wantJoined && !S.socket && !probeSock && S.lobby.some((t) => !t.dealer)) probeDealers(base);
+      if (!S.wantJoined && !S.socket && !probing && S.lobby.some((t) => !t.dealer)) probeDealers(base);
     }
     renderLobby();
     return;
   } catch { /* sunucuda /tables yok: krupiyeleri soketle öğren */ }
-  if (!S.wantJoined && !probeSock) probeDealers(base);
+  if (!S.wantJoined && !probing) probeDealers(base);
   renderLobby();
 }
 
+/* ---------- Günlük ödül ---------- */
+const pad2 = (n) => String(n).padStart(2, '0');
+const hmsText = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); return `${pad2(Math.floor(t / 3600))}:${pad2(Math.floor((t % 3600) / 60))}:${pad2(t % 60)}`; };
+S.reward = null;
+let lobbyBusyUntil = 0;
+function rewardCountdownText(r) {
+  const ms = r && r.reset_at ? Date.parse(r.reset_at) - Date.now() : NaN;
+  if (!Number.isFinite(ms)) return 'Yarın tekrar gelin.';
+  return ms <= 0 ? 'Yeni ödül hazırlanıyor…' : `Sonraki ödül: ${hmsText(ms)} sonra`;
+}
+function handleReward(r) {
+  if (!r || typeof r !== 'object') return;
+  const wasClaim = r.status === 'claimed';
+  if (wasClaim) {
+    toast(`Gün ${r.day} ödülü hesabınıza eklendi: +${fmt(r.amount)}`, 'success', { title: 'Günlük ödül', ms: 6000 });
+    S.wallet = Number.isFinite(S.wallet) ? S.wallet + Number(r.amount) : S.wallet;
+    S.reward = r.completed ? { status: 'completed', claims: 7 }
+      : { status: 'wait', claims: r.day, next_day: r.day + 1, next_amount: 500 * (r.day + 1), reset_at: r.reset_at };
+  } else if (r.status === 'wait') {
+    S.reward = { ...(S.reward || {}), ...r, claims: r.claims ?? S.reward?.claims ?? 0 };
+  } else {
+    S.reward = r;
+  }
+  renderReward();
+}
+function renderReward() {
+  const box = $('#rewardBox');
+  if (!box) return;
+  const show = AUTH.on && !!AUTH.session && !els.connectCard.hidden;
+  box.hidden = !show;
+  if (!show) return;
+  const r = S.reward;
+  const status = r ? r.status : 'loading';
+  let claims = Number((r && r.claims) || 0);
+  if (status === 'completed') claims = 7;
+  claims = Math.max(0, Math.min(7, claims));
+  $('#rewardDays').innerHTML = Array.from({ length: 7 }, (_, k) => {
+    const i = k + 1;
+    const cls = i <= claims ? 'done' : (i === claims + 1 && (status === 'available' || status === 'wait') ? 'next' : '');
+    return `<div class="rday ${cls}"><span>Gün ${i}</span><b>${fmt(500 * i)}</b>${i <= claims ? '<span class="rk">✓</span>' : ''}</div>`;
+  }).join('');
+  $('#rewardSub').textContent = status === 'guest' ? '' : `${claims}/7 gün`;
+  const sock = rewardSock();
+  const online = !!(sock && sock.connected);
+  const btn = $('#claimBtn');
+  btn.dataset.mode = 'claim';
+  let label = 'Bugünkü ödülü al', note = 'Ödül durumu yükleniyor…', enabled = false;
+  switch (status) {
+    case 'available':
+      note = S.wantJoined ? 'Ödülü almak için önce masadan ayrılın.' : `Bugünkü ödül: ${fmt(r.next_amount)}`;
+      enabled = online && !S.wantJoined; break;
+    case 'wait': label = 'Bugünkü ödül alındı'; note = rewardCountdownText(r); break;
+    case 'completed': label = 'Tamamlandı'; note = 'Tüm günlük ödülleri aldınız.'; break;
+    case 'guest': label = 'Kayıt ol'; note = 'Misafir hesaplar ödül alamaz. Çıkış yapıp e-posta veya Google ile kayıt olun.'; btn.dataset.mode = 'signup'; enabled = true; break;
+    case 'unknown_user': note = 'Ödül şu an kullanılamıyor.'; break;
+    default: break;
+  }
+  btn.textContent = label; btn.disabled = !enabled;
+  $('#rewardNote').textContent = note;
+}
+/** Ödül için kullanılacak bağlantı: masadaysa oyun soketi, lobideyse lobi soketi. */
+function rewardSock() { return S.socket && S.socket.connected && !S.wantJoined ? S.socket : lobbySock && lobbySock.connected ? lobbySock : (S.socket && S.socket.connected ? S.socket : null); }
+function askReward() { const sk = rewardSock(); if (sk) sk.emit('get_daily_reward'); }
+function claimReward() {
+  const btn = $('#claimBtn');
+  if (btn.dataset.mode === 'signup') { try { AUTH.sb.auth.signOut(); } catch { /* yok say */ } return; }
+  const sk = rewardSock();
+  if (!sk) return toast('Sunucuya bağlı değilsiniz. Bağlantı kurulunca tekrar deneyin.', 'warn', { title: 'Günlük ödül' });
+  btn.disabled = true;
+  if (sk === lobbySock) { lobbyBusyUntil = Date.now() + 2500; sk.emit('leave_table', {}); setTimeout(() => sk.emit('claim_daily_reward'), 150); }
+  else sk.emit('claim_daily_reward');
+}
+setInterval(() => {
+  const r = S.reward;
+  if (!r || r.status !== 'wait' || $('#rewardBox').hidden) return;
+  $('#rewardNote').textContent = rewardCountdownText(r);
+  if (r.reset_at && Date.parse(r.reset_at) - Date.now() <= 0 && !S.rewardPoll) {
+    S.rewardPoll = true; askReward(); setTimeout(() => { S.rewardPoll = false; }, 5000);
+  }
+}, 1000);
+
 /* /tables yoksa: masalara sırayla izleyici olarak girip aktif krupiyeyi okur, hemen çıkar (oyuncu koltuğa oturmaz). */
-let probeAt = 0, probeSock = null;
-function abortProbe() { try { probeSock?.disconnect(); } catch { /* yok say */ } probeSock = null; }
-async function probeDealers(base) {
-  if (probeSock || S.socket || S.wantJoined || (AUTH.on && !AUTH.session?.access_token)) return;
-  probeAt = Date.now();
-  try {
+let probeAt = 0, probing = false;
+let lobbySock = null, lobbyPending = null;
+function abortProbe() { try { lobbySock?.disconnect(); } catch { /* yok say */ } lobbySock = null; lobbyPending = null; probing = false; }
+/** Lobi soketi: ödül ve (gerekirse) krupiye yoklaması için tek bağlantı. Masaya girilince kapatılır. */
+async function ensureLobbySock(base) {
+  if (lobbySock) return lobbySock;
+  if (lobbyPending) return lobbyPending;
+  if (S.socket || S.wantJoined || (AUTH.on && !AUTH.session?.access_token)) return null;
+  lobbyPending = (async () => {
     await loadSocketClient(base);
     const auth = AUTH.on ? { token: AUTH.session.access_token } : { playerId: els.playerId.value.trim() };
-    const sock = probeSock = window.io(base, { auth, reconnection: false, forceNew: true });
+    const sock = window.io(base, { auth, reconnection: false, forceNew: true });
+    lobbySock = sock;
     await new Promise((res, rej) => { sock.once('connect', res); sock.once('connect_error', rej); setTimeout(() => rej(new Error('zaman aşımı')), 6000); });
     sock.on('lobby_update', onLobbyUpdate);
+    sock.on('daily_reward', handleReward);
+    sock.on('error_message', (e) => { if (e && e.message && lobbySock === sock && Date.now() < lobbyBusyUntil) toast(e.message, 'error', { title: 'Günlük ödül' }); });
+    sock.on('disconnect', () => { if (lobbySock === sock) { lobbySock = null; lobbyPending = null; renderReward(); } });
+    if (AUTH.on) sock.emit('get_daily_reward');
+    renderReward();
+    return sock;
+  })().catch(() => { lobbyPending = null; try { lobbySock?.disconnect(); } catch { /* yok say */ } lobbySock = null; return null; });
+  return lobbyPending;
+}
+async function probeDealers(base) {
+  if (probing || S.socket || S.wantJoined || (AUTH.on && !AUTH.session?.access_token)) return;
+  probing = true;
+  probeAt = Date.now();
+  try {
+    const sock = await ensureLobbySock(base);
+    if (!sock) return;
     // Ekran açık kaldığı sürece her ~15 sn'de bir yeniden okunur; sunucu 'lobby_update' yollarsa anında güncellenir.
-    while (probeSock === sock && !S.wantJoined && !els.connectCard.hidden) {
+    while (lobbySock === sock && !S.wantJoined && !els.connectCard.hidden) {
     // Hiç bilgi yokken (ilk açılış) kartlar tek tek değil, hepsi birden belirir.
     const firstPass = !(S.lobby || []).some((t) => t.dealer);
     let acc = [];
     const order = [...LOBBY_TABLES];
     for (let oi = 0; oi < order.length; oi++) {
       const id = order[oi];
-      if (probeSock !== sock || S.wantJoined) break;
+      if (lobbySock !== sock || S.wantJoined) break;
+      while (Date.now() < lobbyBusyUntil) await new Promise((r) => setTimeout(r, 200)); // ödül talebi sürerken masaya girme
       const info = await new Promise((resolve) => {
         const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 4000);
         const on = (raw) => {
@@ -1346,11 +1472,11 @@ async function probeDealers(base) {
       S.lobby = LOBBY_TABLES.map((x) => acc.find((t) => t.tableId === x) || { tableId: x });
       renderLobby();
     }
-    for (let w = 0; w < 30 && probeSock === sock && !S.wantJoined; w++) await new Promise((r) => setTimeout(r, 500));
+    for (let w = 0; w < 30 && lobbySock === sock && !S.wantJoined; w++) await new Promise((r) => setTimeout(r, 500));
     }
-    sock.disconnect();
+    // Yoklama bitti; soket ödül için lobi açık kaldığı sürece canlı kalır.
   } catch { /* bağlantı kurulamadı: kartlar krupiyesiz kalır */ }
-  finally { probeSock = null; }
+  finally { probing = false; }
 }
 /** Tek bir masanın krupiyesini (ya da sunucudan gelen tüm listeyi) anında günceller. */
 function patchLobby(tableId, dealer) {
@@ -1422,6 +1548,7 @@ function layout() {
   const showing = !els.connectCard.hidden;
   if (showing !== !!lobbyTimer) { lobbyPoll(showing); if (!showing) lobbyTimer = null; }
   if (showing) renderLobby();
+  renderReward();
   chatEl('chat').hidden = !S.wantJoined;
   chatEl('chatTable').textContent = S.tableId || '';
   chatEl('chatInput').disabled = chatEl('chatSend').disabled = !S.connected;
@@ -1712,6 +1839,7 @@ function handleUpdate(raw) {
 
 function bindSocket(socket) {
   socket.on('connect', () => {
+    if (AUTH.on) socket.emit('get_daily_reward');
     S.connected = true;
     S.stale = false;
     setConn('online');
@@ -1757,6 +1885,7 @@ function bindSocket(socket) {
     renderVote();
   });
   socket.on('lobby_update', onLobbyUpdate);
+  socket.on('daily_reward', handleReward);
   socket.on('dealer_changed', (m) => { if (m && m.tableId && m.dealer) patchLobby(m.tableId, m.dealer); });
   socket.on('dealer_changed', (m) => {
     if (!m || m.tableId !== S.tableId || !m.dealer) return;
@@ -2021,6 +2150,7 @@ function init() {
   $('#authGoogle').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } })));
   $('#authGuest').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInAnonymously()));
   els.logoutBtn.addEventListener('click', () => AUTH.sb.auth.signOut());
+  $('#claimBtn').addEventListener('click', claimReward);
   $('#tableGrid').addEventListener('click', (e) => {
     const b = e.target.closest('.tgo');
     if (!b) return;
