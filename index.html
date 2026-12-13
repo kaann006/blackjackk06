@@ -143,6 +143,10 @@
   .tocc.full { background: rgba(180, 82, 74, .12); }
   .tocc.full .pips i.on { background: var(--rose); }
   .tocc.full b { color: var(--rose); }
+  .tcard .sk { opacity: .55; }
+  .tcard .skb { width: 74px; height: 14px; border-radius: 7px; background: linear-gradient(90deg, rgba(90,74,44,.1), rgba(90,74,44,.22), rgba(90,74,44,.1)); background-size: 200% 100%; animation: skim 1.2s linear infinite; }
+  @keyframes skim { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .tcard .skb { animation: none; } }
   .tcard .tmeta { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .tcard .tgo { margin-top: 2px; width: 100%; padding: 8px; border-radius: 12px; font-weight: 800; font-size: .88rem; color: #4a3508; background: linear-gradient(180deg, #e8c46a, #cf9f3c); border: 1px solid #b8892d; }
   @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(63, 191, 106, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 191, 106, 0); } }
@@ -1302,23 +1306,22 @@ async function probeDealers(base) {
     for (const id of LOBBY_TABLES) {
       if (probeSock !== sock || S.wantJoined) break;
       const info = await new Promise((resolve) => {
-        const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 3500);
+        const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 2500);
         const on = (raw) => {
           if (!raw || typeof raw !== 'object') return;
           const r = raw.table && typeof raw.table === 'object' ? raw.table : raw;
           const tid = raw.tableId ?? r.tableId;
           if (typeof tid === 'string' && tid !== id) return; // önceki masadan kalan güncelleme
           clearTimeout(t); sock.off('table_update', on);
-          const d = [raw.activeDealer, r.activeDealer, raw.dealerProfile, raw.dealer, r.dealer].find((x) => x && typeof x === 'object' && (x.id || x.name)) || null;
-          const sr = r.seats ?? r.players;
-          const seated = Array.isArray(sr) ? sr.filter(Boolean).length : null;
-          resolve({ tableId: id, dealer: d ? { id: d.id, name: d.name } : null, players: seated });
+          const d = [raw.activeDealer, r.activeDealer, raw.dealerProfile].find((x) => x && typeof x === 'object' && (x.id || x.name)) || null;
+          let seated = 0;
+          try { seated = normalize(raw, null).seats.filter(Boolean).length; } catch { seated = 0; }
+          resolve({ tableId: id, dealer: d ? { id: d.id, name: d.name } : null, players: seated, seated });
         };
         sock.on('table_update', on);
         sock.emit('join_table', { tableId: id });
       });
       sock.emit('leave_table', {});
-      await new Promise((r) => setTimeout(r, 200));
       if (info) {
         const cur = S.lobby && S.lobby.length ? [...S.lobby] : LOBBY_TABLES.map((x) => ({ tableId: x }));
         const k = cur.findIndex((t) => (t.tableId ?? t.id) === id);
@@ -1347,7 +1350,12 @@ function onLobbyUpdate(m) {
   else if (m && typeof m === 'object') patchLobby(m.tableId, m.dealer || m.activeDealer);
 }
 
+function saveLobbyCache() { try { localStorage.setItem('bj_lobby', JSON.stringify(S.lobby)); } catch { /* yok say */ } }
+function loadLobbyCache() { try { const j = JSON.parse(localStorage.getItem('bj_lobby') || 'null'); if (Array.isArray(j)) S.lobby = j; } catch { /* yok say */ } }
+let lobbyCacheLoaded = false;
 function renderLobby() {
+  if (!lobbyCacheLoaded) { lobbyCacheLoaded = true; if (!S.lobby) loadLobbyCache(); }
+  if (S.lobby) saveLobbyCache();
   const grid = $('#tableGrid');
   if (!grid || els.connectCard.hidden) return;
   const byId = new Map((S.lobby || []).map((t) => [t.tableId ?? t.id, t]));
@@ -1361,10 +1369,10 @@ function renderLobby() {
     const face = full ? `<div class="tface">${avatarSvg(full)}</div>` : '<div class="tface none">♠</div>';
     const who = dn
       ? `<div class="tdealer"><span class="live" title="Aktif"></span>${esc(dn.name)}</div><span class="tstate">Aktif krupiye</span>`
-      : '<div class="tdealer">Krupiye hazırlanıyor</div>';
+      : '<div class="tdealer sk"><span class="skb"></span></div><span class="tstate sk">Yükleniyor…</span>';
     const cap = typeof SEAT_COUNT === 'number' ? SEAT_COUNT : 5;
     const taken = players == null ? null : Math.max(0, Math.min(cap, players));
-    const meta = taken == null ? '' : `<div class="tocc${taken >= cap ? ' full' : ''}" title="${taken} / ${cap} koltuk dolu">
+    const meta = taken == null ? '<div class="tocc sk"><span class="pips" aria-hidden="true">' + '<i></i>'.repeat(cap) + '</span><b>–/' + cap + '</b></div>' : `<div class="tocc${taken >= cap ? ' full' : ''}" title="${taken} / ${cap} koltuk dolu">
         <span class="pips" aria-hidden="true">${Array.from({ length: cap }, (_, k) => `<i${k < taken ? ' class="on"' : ''}></i>`).join('')}</span>
         <b>${taken}/${cap}</b><span class="olabel">${taken >= cap ? 'Dolu' : taken === 0 ? 'Boş' : 'Oyuncu'}</span></div>`;
     return `<button class="tcard${S.wantJoined && S.tableId === id ? ' here' : ''}" type="button" role="listitem" data-table="${esc(id)}" style="--i:${i}" aria-label="Masa ${esc(n)}${dn ? ', krupiye ' + esc(dn.name) + ', aktif' : ''}">
