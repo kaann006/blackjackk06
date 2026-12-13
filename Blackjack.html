@@ -1091,6 +1091,7 @@ function statusText(st, mine) {
     default: return mine ? 'Yeni el için bahis koyun' : 'Bir koltuğa oturup bahis koyarak başlayın';
   }
 }
+const TURN_MS = 20000, BET_MS = 15000; // sunucu süre göndermezse varsayılan (table-manager.js ile aynı)
 let timerRaf = 0;
 function renderTimer(st) {
   const box = $('#timer');
@@ -1458,9 +1459,20 @@ function handleUpdate(raw) {
   // Sunucu süre bilgisi gönderirse (timer.endsAt/serverNow) yerel saate çevrilir; saat farkı etkilemez.
   const tm = raw && typeof raw === 'object' ? raw.timer : null;
   S.timer = tm && Number.isFinite(tm.endsAt) && Number.isFinite(tm.serverNow) && Number.isFinite(tm.durationMs)
-    ? { kind: tm.kind, durationMs: tm.durationMs, endsLocal: Date.now() + (tm.endsAt - tm.serverNow) } : null;
+    ? { kind: tm.kind, durationMs: tm.durationMs, endsLocal: Date.now() + (tm.endsAt - tm.serverNow), server: true } : null;
   const prev = S.state;
   const next = normalize(raw, S.playerId);
+  // Sunucu süre göndermiyorsa (eski sunucu) sayaç, el/sıra değişiminden itibaren yerelde başlatılır.
+  if (!S.timer) {
+    const act = next.activeSeat != null ? next.seats[next.activeSeat] : null;
+    const sig = next.phaseKey === 'player'
+      ? `t|${next.activeSeat}|${act ? act.activeHand + ':' + act.hands.map((h) => h.cards.length).join(',') : ''}`
+      : next.phaseKey === 'betting' ? 'b' : '';
+    if (sig && sig !== S.timerSig) S.localTimer = { kind: sig[0] === 't' ? 'turn' : 'betting', durationMs: sig[0] === 't' ? TURN_MS : BET_MS, endsLocal: Date.now() + (sig[0] === 't' ? TURN_MS : BET_MS) };
+    if (!sig) S.localTimer = null;
+    S.timerSig = sig;
+    S.timer = S.localTimer;
+  } else { S.timerSig = ''; S.localTimer = null; }
   skipAnim = prev === null;
   S.state = next;
   S.stale = false;
