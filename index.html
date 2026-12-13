@@ -185,50 +185,6 @@
   @keyframes dealIn { from { opacity: 0; transform: translate(26px, -34px) rotate(7deg) scale(.94); } to { opacity: 1; transform: none; } }
   @keyframes reveal { 0% { transform: perspective(500px) rotateY(88deg); } 100% { transform: perspective(500px) rotateY(0); } }
 
-  /* ---------- Giriş, lobi ve ödül ---------- */
-  .btn.wide { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .g-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #4285f4; font-weight: 800; font-size: .85rem; box-shadow: var(--shadow-sm); }
-  .divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: .8rem; }
-  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  .auth { max-width: 460px; margin: 20px auto 0; }
-  .auth h2 { margin: 0 0 6px; font-size: 1.15rem; }
-  .auth .fields { grid-template-columns: 1fr; }
-  .auth .actions { margin-top: 14px; display: flex; gap: 10px; }
-  .auth .actions .btn { flex: 1; }
-  select {
-    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffcf4; color: var(--ink);
-    font: inherit; width: 100%; transition: border-color .25s, box-shadow .25s;
-  }
-  select:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(201, 154, 60, .38); }
-  .connect.authed .dev-only { display: none; }
-  .connect.authed { max-width: 640px; margin: 20px auto 0; }
-  .account { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  .acc-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .acc-who .avatar { width: 40px; height: 40px; font-size: 1rem; }
-  .acc-text { display: flex; flex-direction: column; min-width: 0; }
-  .acc-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .acc-text span { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .reward {
-    margin-bottom: 16px; padding: 14px; border-radius: 18px; border: 1px solid #e3cf98;
-    background: linear-gradient(180deg, #fbf3da, #f6e9c4); box-shadow: var(--shadow-sm);
-  }
-  .reward-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
-  .reward-head h3 { margin: 0; font-size: .95rem; color: #5b430c; }
-  .reward-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  .rday {
-    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px;
-    background: rgba(255, 250, 240, .75); border: 1px solid #e7dbb8; color: #7a6a45; font-size: .72rem;
-    transition: background .5s var(--ease), border-color .4s, transform .4s var(--ease), box-shadow .4s;
-  }
-  .rday b { font-size: .86rem; color: #4b3a12; font-variant-numeric: tabular-nums; }
-  .rday.done { background: #dcebdc; border-color: #b4d4bc; color: #3f6a4c; }
-  .rday.done b { color: #2f5a3d; }
-  .rday .rk { position: absolute; top: -6px; right: -4px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--emerald); color: #fffaf0; font-size: .65rem; font-weight: 800; }
-  .rday.next { background: #fff6d8; border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 0 0 2px rgba(201, 154, 60, .35), var(--shadow-md); color: #5b430c; }
-  .reward-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-  .reward-foot .muted { font-size: .82rem; font-variant-numeric: tabular-nums; }
-  @media (max-width: 520px) { .reward-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
   /* ---------- Dealer person ---------- */
   .dealer-stage { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .dealer-person { display: flex; align-items: center; justify-content: center; gap: 16px; max-width: 100%; }
@@ -345,47 +301,6 @@
   .actions-panel.myturn { box-shadow: 0 0 0 2px rgba(201, 154, 60, .55), var(--shadow-md); }
   .foot { display: flex; justify-content: center; margin-top: 16px; }
 
-  /* ---------- Sohbet ---------- */
-  .chat { margin-top: 14px; }
-  .chat h3 { margin: 0 0 10px; font-size: .86rem; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; font-weight: 600; }
-  .chat-log {
-    height: 190px; overflow-y: auto; padding: 10px 12px; border-radius: 16px; background: #fffcf4; border: 1px solid var(--line);
-    display: flex; flex-direction: column; gap: 6px; scroll-behavior: smooth;
-  }
-  .chat-empty { margin: auto; font-size: .82rem; color: var(--muted); }
-  .cmsg { font-size: .9rem; line-height: 1.35; word-break: break-word; animation: fadeUp .35s var(--ease) both; }
-  .cmsg .cn { font-weight: 700; margin-right: 6px; }
-  .cmsg .ct { font-size: .68rem; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
-  .cmsg.mine .cn { color: var(--gold-d); }
-  .chat-form { display: flex; gap: 8px; margin-top: 10px; }
-  .chat-form input {
-    flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffcf4;
-    transition: border-color .25s, box-shadow .25s;
-  }
-  .chat-form input:disabled { opacity: .55; }
-
-  /* Sağ altta yüzen sohbet kutusu */
-  .chat {
-    position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 330px; max-width: calc(100vw - 24px);
-    margin: 0; padding: 0; overflow: hidden; border-radius: 20px; box-shadow: var(--shadow-lg);
-  }
-  .chat-head {
-    appearance: none; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 16px; border: 0; cursor: pointer; text-align: left; font-weight: 700; font-size: .9rem; color: #4f3b0e;
-    background: linear-gradient(180deg, #fbf1d6, #f3e3b6); border-bottom: 1px solid #e3cf98;
-  }
-  .chat.collapsed .chat-head { border-bottom: 0; }
-  .chat-head .chev { transition: transform .3s var(--ease); font-size: .8rem; }
-  .chat.collapsed .chat-head .chev { transform: rotate(180deg); }
-  .chat-badge {
-    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 8px; border-radius: 999px;
-    background: var(--rose); color: #fffaf0; font-size: .72rem; font-weight: 800;
-  }
-  .chat-body { padding: 12px; }
-  .chat.collapsed .chat-body { display: none; }
-  .chat .chat-log { height: 270px; border-radius: 14px; }
-  @media (max-width: 520px) { .chat { right: 12px; bottom: 12px; } .chat .chat-log { height: 220px; } }
-
   /* ---------- Toasts & banner ---------- */
   .toasts { position: fixed; top: 16px; right: 16px; z-index: 50; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
   .toast {
@@ -412,19 +327,20 @@
   }
   .banner.show { transform: translate(-50%, 0); }
 
-  /* ---------- Gazanfer Amca: avatar ayrıntıları ---------- */
-  .d-avatar .uncle-only { display: none; }
-  .d-avatar[data-dealer="Gazanfer"] .uncle-only { display: inline; }
-  .d-avatar[data-dealer="Gazanfer"] .moustache { transform: scale(1.14, 1.3); transform-box: fill-box; transform-origin: 50% 40%; }
-
-  /* ---------- Okunmamış mesaj rozeti (krem / yeşil / altın temaya uyumlu) ---------- */
-  .chat-head { position: relative; }
-  .chat-badge {
-    background: linear-gradient(180deg, #f1cf7a, #d6a844); color: #3d2d07; border: 2px solid var(--surface);
-    box-shadow: 0 2px 6px rgba(86, 66, 30, .3); font-variant-numeric: tabular-nums; line-height: 1;
-  }
-  .chat-badge.bump { animation: badgePop .5s var(--ease) both; }
-  @keyframes badgePop { 0% { transform: scale(.3); opacity: 0; } 55% { transform: scale(1.22); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  /* ---------- Krupiye değişimi ve oylama ---------- */
+  .dealer-stage.leaving { animation: dealerOut .95s var(--ease) both; }
+  .dealer-stage.entering { animation: dealerNew 1.05s var(--ease) both; }
+  .dealer-stage.entering .d-avatar { animation: bob 5s ease-in-out infinite, flash 1.3s ease-out 1; }
+  @keyframes dealerOut { 0% { opacity: 1; transform: none; filter: none; } 100% { opacity: 0; transform: translateY(22px) scale(.86) rotate(-3deg); filter: blur(3px); } }
+  @keyframes dealerNew { 0% { opacity: 0; transform: translateY(-30px) scale(.88) rotate(3deg); } 60% { opacity: 1; transform: translateY(5px) scale(1.03); } 100% { opacity: 1; transform: none; } }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(240,222,174,.95), var(--shadow-md); } 100% { box-shadow: 0 0 0 26px rgba(240,222,174,0), var(--shadow-md); } }
+  .votebox { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; position: relative; overflow: hidden; animation: fadeUp .5s var(--ease) both; }
+  .votebox .v-info { flex: 1 1 240px; display: flex; flex-direction: column; gap: 3px; }
+  .votebox .v-info b { font-size: .95rem; }
+  .votebox .v-info span { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .votebox .v-btns { display: flex; gap: 8px; }
+  .votebox .v-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-d)); transform-origin: left; transition: transform .25s linear; }
+  .foot { gap: 10px; flex-wrap: wrap; }
 
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
@@ -466,69 +382,26 @@
     </div>
   </header>
 
-  <!-- Giriş ekranı (e-posta / Google / misafir) -->
-  <section id="authCard" class="panel auth" hidden>
-    <h2>Hoş geldiniz</h2>
-    <p class="hint" style="margin-top:0">Oynamak için giriş yapın. Kayıtlı hesaplar 7 günlük hoş geldin ödülü kazanır.</p>
-    <button id="googleBtn" class="btn wide" type="button"><span class="g-ico">G</span> Google ile devam et</button>
-    <div class="divider"><span>veya e-posta ile</span></div>
-    <div class="fields">
-      <label>E-posta
-        <input id="authEmail" type="email" autocomplete="email" spellcheck="false" placeholder="ornek@mail.com">
-      </label>
-      <label>Şifre
-        <input id="authPass" type="password" autocomplete="current-password" placeholder="en az 6 karakter">
-      </label>
-    </div>
-    <div class="actions">
-      <button id="loginBtn" class="btn primary" type="button">Giriş yap</button>
-      <button id="signupBtn" class="btn" type="button">Kayıt ol</button>
-    </div>
-    <div class="divider"><span>ya da</span></div>
-    <button id="guestBtn" class="btn ghost wide" type="button">Misafir olarak devam et</button>
-    <p class="hint">Misafir hesapta ödüller yoktur ve ilerlemeniz bu tarayıcıya bağlıdır. Ödüller için e-posta veya Google ile kayıt olun.</p>
-    <p id="authNote" class="hint"></p>
-  </section>
-
-  <!-- Lobi: hesap, ödül, masa seçimi (geliştirici modunda eski bağlantı formu) -->
   <section id="connectCard" class="panel connect">
-    <div id="account" class="account" hidden>
-      <div class="acc-who">
-        <span id="accAvatar" class="avatar">?</span>
-        <div class="acc-text"><strong id="accName">—</strong><span id="accKind" class="muted"></span></div>
-      </div>
-      <button id="logoutBtn" class="btn small ghost" type="button">Çıkış yap</button>
-    </div>
-
-    <div id="rewardBox" class="reward" hidden>
-      <div class="reward-head"><h3>Hoş geldin ödülü</h3><span id="rewardSub" class="muted"></span></div>
-      <div id="rewardDays" class="reward-days"></div>
-      <div class="reward-foot">
-        <button id="claimBtn" class="btn primary" type="button" disabled>Bugünkü ödülü al</button>
-        <span id="rewardNote" class="muted"></span>
-      </div>
-    </div>
-
-    <h2 class="dev-only">Bağlantı</h2>
+    <h2>Bağlantı</h2>
     <div class="fields">
-      <label class="dev-only">Sunucu adresi
+      <label>Sunucu adresi
         <input id="serverUrl" type="text" spellcheck="false" autocomplete="off" placeholder="http://localhost:3000">
       </label>
-      <label class="dev-only">Oyuncu ID
+      <label>Oyuncu ID
         <div class="inline">
           <input id="playerId" type="text" spellcheck="false" autocomplete="off" maxlength="128" placeholder="player-1234">
           <button id="randId" class="btn small" type="button" title="Rastgele ID üret">Yeni</button>
         </div>
       </label>
-      <label id="tableIdLabel">Masa
+      <label>Masa ID
         <input id="tableId" type="text" spellcheck="false" autocomplete="off" maxlength="64" placeholder="table-1">
-        <select id="tableSelect" hidden></select>
       </label>
     </div>
     <div class="actions">
       <button id="connectBtn" class="btn primary" type="button">Bağlan ve masaya katıl</button>
     </div>
-    <p class="hint dev-only">Oyuncu ID her sekmede ayrı tutulur; aynı masayı farklı ID'lerle birden çok sekmede deneyebilirsiniz. Sunucu adresi <code>?server=http://...</code> ile de verilebilir.</p>
+    <p class="hint">Oyuncu ID her sekmede ayrı tutulur; aynı masayı farklı ID'lerle birden çok sekmede deneyebilirsiniz. Sunucu adresi <code>?server=http://...</code> ile de verilebilir.</p>
   </section>
 
   <main id="game" hidden>
@@ -537,56 +410,7 @@
     <section class="felt">
       <div class="dealer-stage">
         <div class="dealer-person">
-          <div id="dealerAvatar" class="d-avatar" aria-hidden="true">
-            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-              <!-- smokin: ceket, saten yakalar, gömlek -->
-              <path d="M8 120 C10 100 28 92 46 90 L74 90 C92 92 110 100 112 120 Z" fill="#33353c"/>
-              <path d="M46 90 L74 90 L62 120 L58 120 Z" fill="#fbf6ea"/>
-              <path d="M46 90 L58 118 L48 120 L34 120 C36 104 40 95 46 90 Z" fill="#4a4c57"/>
-              <path d="M74 90 L62 118 L72 120 L86 120 C84 104 80 95 74 90 Z" fill="#4a4c57"/>
-              <circle cx="60" cy="107" r="1.3" fill="#c99a3c"/>
-              <circle cx="60" cy="113" r="1.3" fill="#c99a3c"/>
-              <!-- cep mendili -->
-              <path d="M85 104 L94 102.5 L93 108 L86 109.5 Z" fill="#c99a3c"/>
-              <!-- papyon -->
-              <path d="M60 95 L47 89 L47 101 Z" fill="#1f2025"/>
-              <path d="M60 95 L73 89 L73 101 Z" fill="#1f2025"/>
-              <rect x="56" y="91.5" width="8" height="7.5" rx="2.5" fill="#2b2c33"/>
-              <!-- boyun ve kulaklar -->
-              <rect x="51" y="74" width="18" height="18" rx="6" fill="#dcb18a"/>
-              <circle cx="33" cy="54" r="5.5" fill="#e8bf9a"/>
-              <circle cx="87" cy="54" r="5.5" fill="#e8bf9a"/>
-              <!-- yüz -->
-              <ellipse cx="60" cy="52" rx="27" ry="31" fill="#f0cba6"/>
-              <!-- saç -->
-              <path class="hair" d="M32 48 C28 22 50 12 62 13 C82 13 92 28 88 48 C85 37 76 31 60 31 C46 31 36 37 32 48 Z"/>
-              <!-- kaşlar -->
-              <path class="hair-s" d="M40 43 Q49 38 56 42" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-              <path class="hair-s" d="M64 42 Q71 38 80 43" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-              <!-- gözler -->
-              <ellipse cx="49" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/>
-              <ellipse cx="71" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/>
-              <circle cx="50.2" cy="50.6" r="1" fill="#fffaf0"/>
-              <circle cx="72.2" cy="50.6" r="1" fill="#fffaf0"/>
-              <ellipse class="eye-lid" cx="49" cy="48.6" rx="4.4" ry="5.4" fill="#f0cba6"/>
-              <ellipse class="eye-lid" cx="71" cy="48.6" rx="4.4" ry="5.4" fill="#f0cba6"/>
-              <!-- yanaklar ve burun -->
-              <circle cx="42" cy="62" r="5" fill="#e59a86" opacity=".28"/>
-              <circle cx="78" cy="62" r="5" fill="#e59a86" opacity=".28"/>
-              <path d="M58 56 Q56 64 60 65 Q64 64 62 56" stroke="#d3a07c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-              <!-- bıyık ve ağız -->
-              <path class="hair moustache" d="M44 69 Q52 63 60 68 Q68 63 76 69 Q68 70 60 71 Q52 70 44 69 Z"/>
-              <!-- Gazanfer Amca'ya özel: gözlük ve yüz çizgileri (yalnızca o krupiyeyken görünür) -->
-              <g class="uncle-only" fill="none" stroke="#6b5a45" stroke-width="1.7">
-                <circle cx="49" cy="52" r="8.6"/><circle cx="71" cy="52" r="8.6"/><path d="M57.6 51 Q60 49.4 62.4 51"/>
-              </g>
-              <g class="uncle-only" fill="none" stroke="#c79f7c" stroke-width="1.2" stroke-linecap="round">
-                <path d="M36 60 Q38 63 36.5 66"/><path d="M84 60 Q82 63 83.5 66"/><path d="M48 33 Q60 29 72 33"/>
-              </g>
-              <path class="mouth-smile" d="M52 77 Q60 82 68 77" stroke="#9c5a4c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-              <ellipse class="mouth-open" cx="60" cy="76" rx="6.5" ry="5" fill="#8a4a40"/>
-            </svg>
-          </div>
+          <div id="dealerAvatar" class="d-avatar" aria-hidden="true"></div>
           <div id="bubble" class="bubble pop" role="status" aria-live="polite">Hoş geldiniz efendim.</div>
         </div>
         <div id="dealer" class="dealer"></div>
@@ -618,20 +442,17 @@
       </div>
     </section>
 
-    <section id="chatBox" class="panel chat">
-      <button id="chatToggle" class="chat-head" type="button" aria-expanded="true">
-        <span>Masa sohbeti<span id="chatBadge" class="chat-badge" hidden>0</span></span><span class="chev">▼</span>
-      </button>
-      <div class="chat-body">
-      <div id="chatLog" class="chat-log" aria-live="polite"></div>
-      <form id="chatForm" class="chat-form" autocomplete="off">
-        <input id="chatInput" type="text" maxlength="200" placeholder="Bir şey yaz…" aria-label="Sohbet mesajı" disabled>
-        <button id="chatSend" class="btn primary" type="submit" disabled>Gönder</button>
-      </form>
+    <section id="voteBox" class="panel votebox" hidden>
+      <div class="v-info"><b id="voteText"></b><span id="voteCount"></span></div>
+      <div class="v-btns">
+        <button id="voteYes" class="btn primary small" type="button">Değişsin</button>
+        <button id="voteNo" class="btn small" type="button">Kalsın</button>
       </div>
+      <div id="voteBar" class="v-bar"></div>
     </section>
 
     <div class="foot">
+      <button id="dealerBtn" class="btn" type="button">Krupiyeyi değiştir</button>
       <button id="leaveBtn" class="btn ghost" type="button">Masadan ayrıl</button>
     </div>
   </main>
@@ -662,7 +483,8 @@ const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce
 
 const EVENT_LABELS = {
   join_table: 'Masaya katılım', sit_down: 'Oturma', stand_up: 'Kalkma',
-  place_bet: 'Bahis', player_action: 'Hamle', leave_table: 'Ayrılma', connection: 'Bağlantı', chat_send: 'Sohbet',
+  place_bet: 'Bahis', player_action: 'Hamle', leave_table: 'Ayrılma', connection: 'Bağlantı',
+  dealer_vote_start: 'Krupiye oylaması', dealer_vote_cast: 'Oy',
 };
 
 /* ---------- küçük yardımcılar ---------- */
@@ -793,7 +615,6 @@ function normSeat(s, index) {
 }
 function phaseKeyOf(p) {
   const s = String(p || '').toUpperCase();
-  if (/WAIT/.test(s)) return 'waiting'; // WAITING_FOR_PLAYERS, "PLAYER" ile karışmasın
   if (/DEALER/.test(s)) return 'dealer';
   if (/PLAYER|PLAYING|ACTION/.test(s)) return 'player';
   if (/BET/.test(s)) return 'betting';
@@ -868,13 +689,7 @@ const els = {
   connectCard: $('#connectCard'), serverUrl: $('#serverUrl'), playerId: $('#playerId'), tableId: $('#tableId'), randId: $('#randId'), connectBtn: $('#connectBtn'),
   game: $('#game'), steps: $('#steps'), dealer: $('#dealer'), status: $('#status'), seats: $('#seats'),
   betPanel: $('#betPanel'), chips: $('#chips'), betInput: $('#betInput'), betClear: $('#betClear'), betBtn: $('#betBtn'), betHint: $('#betHint'),
-  actionsPanel: $('#actionsPanel'), actBtns: [...document.querySelectorAll('.act')], leaveBtn: $('#leaveBtn'),
-  authCard: $('#authCard'), googleBtn: $('#googleBtn'), authEmail: $('#authEmail'), authPass: $('#authPass'),
-  loginBtn: $('#loginBtn'), signupBtn: $('#signupBtn'), guestBtn: $('#guestBtn'), authNote: $('#authNote'),
-  account: $('#account'), accAvatar: $('#accAvatar'), accName: $('#accName'), accKind: $('#accKind'), logoutBtn: $('#logoutBtn'),
-  rewardBox: $('#rewardBox'), rewardDays: $('#rewardDays'), rewardSub: $('#rewardSub'), rewardNote: $('#rewardNote'), claimBtn: $('#claimBtn'),
-  tableSelect: $('#tableSelect'),
-  chatBox: $('#chatBox'), chatToggle: $('#chatToggle'), chatBadge: $('#chatBadge'), chatLog: $('#chatLog'), chatForm: $('#chatForm'), chatInput: $('#chatInput'), chatSend: $('#chatSend'),
+  actionsPanel: $('#actionsPanel'), voteBox: $('#voteBox'), voteYes: $('#voteYes'), voteNo: $('#voteNo'), dealerBtn: $('#dealerBtn'), actBtns: [...document.querySelectorAll('.act')], leaveBtn: $('#leaveBtn'),
 };
 
 const S = {
@@ -882,9 +697,7 @@ const S = {
   connected: false, stale: false, wantJoined: false, settingsOpen: false,
   state: null, busy: false, pendingStand: false, hadConnection: false,
   joinTimer: null, busyTimer: null, lastBalance: null, lastTurn: false,
-  // giriş sistemi
-  chat: [], chatOpen: window.innerWidth > 700, unread: 0,
-  boot: 'pending', authMode: false, user: null, userId: null, sessionInfo: null, reward: null, authBusy: false, cfg: null,
+  dealerId: null, dealerName: null, pending: null, vote: null, voteEnd: 0, voteTick: null, swapping: false, swapTimer: null,
 };
 let animPrev = new Map(), animNext = new Map(), skipAnim = true;
 let lastToast = { key: '', t: 0 };
@@ -985,8 +798,7 @@ function cardsHtml(cards, owner) {
 
 function renderHeader(st, mine) {
   els.tableLabel.textContent = S.wantJoined ? `Masa · ${S.tableId}` : 'Masaya katılın';
-  // Masada oturuyorsa masadaki çip, lobideyse hesaptaki bakiye gösterilir.
-  const bal = mine ? mine.balance : (!S.wantJoined && S.sessionInfo ? S.sessionInfo.balance : null);
+  const bal = mine ? mine.balance : null;
   if (bal != null) {
     els.myBalance.className = 'num';
     els.myBalance.dataset.key = 'bal:me:' + S.playerId;
@@ -1015,7 +827,7 @@ function renderSteps(st) {
 function renderDealer(st) {
   const total = st.dealer.total;
   els.dealer.innerHTML =
-    `<span class="tag">Krupiye ${esc(dealerFor(S.tableId).name)}</span>` +
+    `<span class="tag">Krupiye${S.dealerId ? ' ' + esc(currentDealer().name) : ''}</span>` +
     (st.dealer.cards.length
       ? `<div class="cards">${cardsHtml(st.dealer.cards, 'd')}</div><div class="meta">${total != null ? `<span class="total ${total > 21 ? 'bust' : ''}">${total}</span>` : '<span class="total">?</span>'}</div>`
       : `<div class="noh" style="color:rgba(251,246,232,.85)">Kart bekleniyor</div>`);
@@ -1110,70 +922,78 @@ function updateControls(st, mine) {
   const allowed = myActions(st, mine);
   els.actBtns.forEach((b) => { b.disabled = !(online && !S.busy && allowed.has(b.dataset.a)); });
   els.actionsPanel.classList.toggle('myturn', st.isMyTurn && online);
-
-  els.chatInput.disabled = !online;
-  els.chatSend.disabled = !online;
 }
 
-/* =========================================================================
- * Masa sohbeti
- * ========================================================================= */
-const timeHm = (ts) => {
-  const d = new Date(ts);
-  return Number.isNaN(d.getTime()) ? '' : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-};
-function renderChat() {
-  const log = els.chatLog;
-  const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-  log.innerHTML = S.chat.length
-    ? S.chat.map((m) => {
-        const mine = m.playerId === S.playerId;
-        return `<div class="cmsg ${mine ? 'mine' : ''}"><span class="cn" style="${mine ? '' : `color:${avatarColor(m.playerId)}`}">${esc(m.name)}</span>${esc(m.text)}<span class="ct">${esc(timeHm(m.ts))}</span></div>`;
-      }).join('')
-    : '<div class="chat-empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
-  if (nearBottom) log.scrollTop = log.scrollHeight;
+/** Sunucunun masa anlık görüntüsündeki krupiye ve oylama bilgisini istemciye işler. */
+function syncDealerSnapshot(raw) {
+  if (!raw || typeof raw !== 'object') return;
+  const ad = raw.activeDealer;
+  if (ad && typeof ad.id === 'string' && !S.swapping && ad.id !== S.dealerId) { S.dealerId = ad.id; S.dealerName = ad.name; }
+  if ('pendingDealer' in raw) S.pending = raw.pendingDealer || null;
+  if ('dealerVote' in raw) setVote(raw.dealerVote, true);
 }
-function applyChatState() {
-  if (S.chatOpen) S.unread = 0;
-  els.chatBox.classList.toggle('collapsed', !S.chatOpen);
-  els.chatToggle.setAttribute('aria-expanded', String(S.chatOpen));
-  els.chatBadge.hidden = S.unread <= 0;
-  const label = S.unread > 99 ? '99+' : String(S.unread);
-  els.chatBadge.textContent = label;
-  els.chatToggle.setAttribute('aria-label', S.unread > 0 ? `Masa sohbeti, ${label} okunmamış mesaj` : 'Masa sohbeti');
-  if (S.chatOpen) els.chatLog.scrollTop = els.chatLog.scrollHeight;
+function setVote(v, silent) {
+  if (!v) { if (S.vote) { S.vote = null; if (!silent) renderVote(); } return; }
+  if (v.tableId && v.tableId !== S.tableId) return;
+  S.vote = v;
+  S.voteEnd = Date.now() + (v.remainingMs ?? 0);
+  if (!silent) renderVote();
 }
-/** Rozeti hafif animasyonla belirtir (yeni okunmamış mesajda). */
-function bumpBadge() {
-  els.chatBadge.classList.remove('bump');
-  void els.chatBadge.offsetWidth; // animasyonu yeniden başlat
-  els.chatBadge.classList.add('bump');
+
+/** Krupiye değişim animasyonu: eskisi çıkar, yenisi gelir ve kendini tanıtır. */
+function playDealerSwap(next, ms) {
+  clearTimeout(S.swapTimer);
+  const stage = $('.dealer-stage');
+  const done = () => { S.swapping = false; stage.classList.remove('leaving', 'entering'); render(); };
+  const apply = () => { S.dealerId = next.id; S.dealerName = next.name; sayState.key = ''; applyDealerIdentity(); };
+  S.swapping = true;
+  if (REDUCED) { apply(); done(); say('greet'); return; }
+  stage.classList.remove('entering');
+  stage.classList.add('leaving');
+  S.swapTimer = setTimeout(() => {
+    apply();
+    renderDealer(view());
+    stage.classList.remove('leaving');
+    void stage.offsetWidth;
+    stage.classList.add('entering');
+    say('greet');
+    S.swapTimer = setTimeout(done, 1100);
+  }, Math.min(1000, Math.max(600, ms * 0.4)));
 }
-/** Sohbeti ve okunmamış sayısını sıfırlar (masa değişince / masadan ayrılınca). */
-function resetChat() {
-  S.chat = [];
-  S.unread = 0;
-  renderChat();
-  applyChatState();
-}
-function sendChat() {
-  const text = els.chatInput.value.trim();
-  if (!text) return;
-  if (send('chat_send', { text })) els.chatInput.value = '';
+
+function renderVote() {
+  const v = S.vote;
+  const seated = !!(S.state && mySeat(S.state) !== null && mySeat(S.state) !== undefined);
+  els.dealerBtn.disabled = !S.connected || S.stale || !!v || !!S.pending || S.swapping || !seated;
+  els.dealerBtn.title = seated ? '' : 'Krupiye oylaması için koltuğa oturmalısınız';
+  clearInterval(S.voteTick);
+  const hasBtns = !!v;
+  els.voteYes.parentElement.hidden = !hasBtns;
+  $('#voteBar').hidden = !hasBtns;
+  if (!v) {
+    els.voteBox.hidden = !S.pending;
+    if (S.pending) { $('#voteText').textContent = 'Krupiye değişimi kabul edildi'; $('#voteCount').textContent = 'Yeni krupiye el bitince masaya geçecek.'; }
+    return;
+  }
+  els.voteBox.hidden = false;
+  $('#voteText').textContent = `${v.requestedBy} krupiyeyi değiştirmek istiyor`;
+  $('#voteCount').textContent = `Evet ${v.yesCount} · Hayır ${v.noCount} · Kabul için ${v.requiredYes} evet gerekli (${v.eligibleCount} oy hakkı)` +
+    (v.myVote ? ` · Oyunuz: ${v.myVote === 'yes' ? 'Değişsin' : 'Kalsın'}` : v.canVote ? '' : ' · Oy hakkınız yok (yalnızca oturanlar)');
+  els.voteYes.disabled = els.voteNo.disabled = !v.canVote || !S.connected;
+  const total = v.durationMs || 15000;
+  const tick = () => { $('#voteBar').style.transform = `scaleX(${Math.max(0, S.voteEnd - Date.now()) / total})`; };
+  tick();
+  S.voteTick = setInterval(tick, 250);
 }
 
 function layout() {
-  const needLogin = S.authMode && !S.user;
-  els.authCard.hidden = S.boot === 'pending' || !needLogin;
-  els.connectCard.hidden = S.boot === 'pending' || needLogin || (S.wantJoined && !S.settingsOpen);
-  els.game.hidden = !S.wantJoined || needLogin;
+  els.connectCard.hidden = S.wantJoined && !S.settingsOpen;
+  els.game.hidden = !S.wantJoined;
   els.game.classList.toggle('stale', S.stale);
 }
 
 function render() {
   layout();
-  renderLobby();
-  renderReward();
   applyDealerIdentity();
   const st = view();
   const mine = mySeat(st);
@@ -1183,6 +1003,7 @@ function render() {
   renderSeats(st, mine);
   renderStatus(st, mine);
   updateControls(st, mine);
+  renderVote();
   syncNums();
   animPrev = animNext;
   animNext = new Map();
@@ -1225,39 +1046,76 @@ function setBusy(on) {
  * Krupiye konuşmaları
  * Cümleleri değiştirmek ya da eklemek için yalnızca LINES tablosunu düzenleyin.
  * ========================================================================= */
-/* Masa -> krupiye eşlemesi. Burada yazmayan masalar için isim, masa ID'sinden
- * her zaman aynı şekilde seçilir (aynı masadaki herkes aynı krupiyeyi görür). */
-const TABLE_DEALERS = { 'table-1': 'Kaan', 'table-2': 'Enes', 'table-3': 'Cenk', 'table-4': 'Gazanfer' };
-/* Rastgele (karma) atamaya girmeyen özel krupiyeler: DEALERS havuzu değişmez,
- * böylece bilinmeyen masaların eski krupiye eşlemesi bozulmaz. */
-const SPECIAL_DEALERS = [{ name: 'Gazanfer', hair: '#c4beb3' }];
-/* Sunucu masa durumunda krupiye adı gönderirse (dealers.js) o kullanılır. */
-const serverDealer = { tableId: '', name: '' };
+/* Krupiyeyi sunucu seçer (id'ler dealers.js ile aynı) (açılışta rastgele dağıtır, oylamayla değişir); burada yalnızca görünüm ve
+ * konuşma tarzı tanımlıdır. f: kadın · old: yaşlı · stache: bıyık · h: hitap · lines: o krupiyeye özel cümleler. */
 const DEALERS = [
-  { name: 'Kaan', hair: '#4a3a2c' }, { name: 'Enes', hair: '#2f2a26' }, { name: 'Cenk', hair: '#6b4a2f' },
-  { name: 'Emre', hair: '#3b2f2a' }, { name: 'Burak', hair: '#7a5a3a' }, { name: 'Mert', hair: '#2a2622' },
-  { name: 'Arda', hair: '#5a4030' }, { name: 'Selim', hair: '#3f3a36' }, { name: 'Tolga', hair: '#6a4a34' },
-  { name: 'Barış', hair: '#4d3a2a' }, { name: 'Onur', hair: '#35302b' }, { name: 'Yiğit', hair: '#5e4632' },
+  { id: 'kaan', name: 'Kaan', hair: '#4a3a2c', stache: true }, { id: 'enes', name: 'Enes', hair: '#2f2a26', stache: true },
+  { id: 'cenk', name: 'Cenk', hair: '#6b4a2f', stache: false, h: 'abi', lines: {
+    greet: ['Ben {ad}, hoş geldin abi, masa emrinde.', 'Hoş geldin abi, bol şans.'],
+    seated: ['Buyur abi, yerin hazır.', 'Hoş geldin abi, kasa seni bekliyordu.'],
+    betting: ['Bahisleri alalım abi.', 'Bol şans abi, kasa bu sefer cömert olsun.'],
+    betPlaced: ['Bahsin tamam abi, bol şans.', 'Cesur hamle abi.'],
+    myTurn: ['Sıra sende abi, buyur.', 'Karar senin abi?'],
+    win: ['Helal olsun abi, kazandın!', 'Tebrikler abi, kasa seni alkışlıyor.'],
+    blackjack: ['Blackjack abi! Kasa titredi.'], lose: ['Bu sefer kasada abi, rövanş senin.'],
+    bust: ['Battın abi, geçmiş olsun.'], push: ['Berabere abi, bir el daha?'] } },
+  { id: 'gazanfer', name: 'Gazanfer', hair: '#d9d4c8', stache: true, old: true, h: 'yeğenim', lines: {
+    greet: ['Ben {ad}, hoş geldin yeğenim, otur bakalım.', 'Gel yeğenim gel, amcan seni bekliyordu.'],
+    seated: ['Otur yeğenim, rahatına bak.'], betting: ['Bahsini koy yeğenim, amcan burada.'],
+    betPlaced: ['Aferin yeğenim, bol şans.'], dealing: ['Kartları dağıtıyorum yeğenim, eller eskidi ama usta.'],
+    myTurn: ['Sıra sende yeğenim, acele etme.'], dealer: ['Amcan oynuyor yeğenim, dua et.'],
+    win: ['Maşallah yeğenim, kazandın!'], blackjack: ['Blackjack! Yeğenim, bu amca bile şaşırdı.'],
+    lose: ['Olur yeğenim, kasa bazen amcasına çeker.'], bust: ['Battın yeğenim, üzülme, geçmiş olsun.'],
+    push: ['Berabere yeğenim, kimse küsmesin.'], roundOver: ['El bitti yeğenim.'],
+    dealerBust: ['Amcan patladı yeğenim!'], dealerBustWin: ['Patladım yeğenim, tebrikler, amcandan hediye.'] } },
+  { id: 'selma', name: 'Selma', hair: '#3a1f1a', f: true, lips: '#c0455a', top: '#8b2f45', deep: 104, lines: {
+    greet: ['Ben {ad}, hoş geldin tatlım. Masamız emrinde.', 'Hoş geldin, seni görmek güzel.'],
+    seated: ['Yerin hazır tatlım, rahatına bak.'], betting: ['Bahisleri alalım, bana şans getir.'],
+    betPlaced: ['Cesur bahis, beğendim.'], dealing: ['Kartları senin için karıştırdım.'],
+    myTurn: ['Sıra sende, kararını bekliyorum.'], win: ['Tebrikler, kazandın! Gözlerin parlıyor.'],
+    blackjack: ['Blackjack! Seni kutlarım tatlım.'], lose: ['Bu sefer kasa kazandı, rövanş bana yakışır.'],
+    bust: ['Battın, geçmiş olsun canım.'], push: ['Berabere, bir el daha?'] } },
+  { id: 'gurcan', name: 'Gürcan', hair: '#6b4a2f', f: true, lips: '#a8505a', top: '#2f4f5a', deep: 106, lines: {
+    greet: ['Ben {ad}, hoş geldiniz efendim. Masamız hizmetinizde.'],
+    seated: ['Buyurun efendim, yeriniz hazır.'], betting: ['Bahislerinizi alalım efendim.'],
+    myTurn: ['Sıra sizde efendim, kararınızı bekliyorum.'], win: ['Tebrikler efendim, güzel el.'],
+    lose: ['Bu el kasada efendim, bir sonrakine bakalım.'], push: ['Berabere efendim, bahsiniz iade.'] } },
 ];
-function dealerFor(tableId) {
-  const id = String(tableId || '');
-  const fixed = (serverDealer.tableId === id && serverDealer.name) || TABLE_DEALERS[id];
-  if (fixed) return [...DEALERS, ...SPECIAL_DEALERS].find((d) => d.name === fixed) || { name: fixed, hair: '#4a3a2c' };
-  let h = 0;
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return DEALERS[h % DEALERS.length];
+const currentDealer = () => DEALERS.find((d) => d.id === S.dealerId) || { id: S.dealerId, name: S.dealerName || 'Krupiye', hair: '#4a3a2c', stache: true };
+
+function avatarSvg(d) {
+  const f = !!d.f;
+  const tux = `<path d="M8 120 C10 100 28 92 46 90 L74 90 C92 92 110 100 112 120 Z" fill="#33353c"/><path d="M46 90 L74 90 L62 120 L58 120 Z" fill="#fbf6ea"/><path d="M46 90 L58 118 L48 120 L34 120 C36 104 40 95 46 90 Z" fill="#4a4c57"/><path d="M74 90 L62 118 L72 120 L86 120 C84 104 80 95 74 90 Z" fill="#4a4c57"/><circle cx="60" cy="107" r="1.3" fill="#c99a3c"/><circle cx="60" cy="113" r="1.3" fill="#c99a3c"/><path d="M85 104 L94 102.5 L93 108 L86 109.5 Z" fill="#c99a3c"/><path d="M60 95 L47 89 L47 101 Z" fill="#1f2025"/><path d="M60 95 L73 89 L73 101 Z" fill="#1f2025"/><rect x="56" y="91.5" width="8" height="7.5" rx="2.5" fill="#2b2c33"/>`;
+  const dress = `<path class="hair" d="M27 54 C23 20 46 9 60 9 C80 9 97 21 93 54 C94 76 99 92 92 106 L28 106 C21 92 26 76 27 54 Z"/><path d="M8 120 C10 102 28 94 46 92 L74 92 C92 94 110 102 112 120 Z" fill="${d.top}"/><path d="M46 92 L60 ${d.deep} L74 92 Z" fill="#dcb18a"/><circle cx="60" cy="${d.deep - 3}" r="1.6" fill="#c99a3c"/>`;
+  const face = d.old ? '#e9c29c' : '#f0cba6';
+  const fringe = f
+    ? '<path class="hair" d="M31 52 C26 22 48 11 62 12 C82 12 94 28 89 52 C86 38 78 30 66 28 C58 36 42 38 31 52 Z"/>'
+    : '<path class="hair" d="M32 48 C28 22 50 12 62 13 C82 13 92 28 88 48 C85 37 76 31 60 31 C46 31 36 37 32 48 Z"/>';
+  const lashes = f ? '<path d="M44.5 49.5 L41.5 46.5 M47.5 47.6 L46 44 M75.5 49.5 L78.5 46.5 M72.5 47.6 L74 44" stroke="#2f2a22" stroke-width="1.4" stroke-linecap="round"/>' : '';
+  const stache = d.stache ? `<path class="hair" d="M${d.old ? '42 70 Q52 61 60 68 Q68 61 78 70 Q70 75 60 73 Q50 75 42 70' : '44 69 Q52 63 60 68 Q68 63 76 69 Q68 70 60 71 Q52 70 44 69'} Z"/>` : '';
+  const old = d.old ? '<path d="M42 38 Q60 34 78 38 M36 58 l-4 2 M84 58 l4 2 M45 70 q-3 4 -1 8 M75 70 q3 4 1 8" stroke="#b98d6a" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="49" cy="52" r="8.5" fill="none" stroke="#6b5a3e" stroke-width="1.6"/><circle cx="71" cy="52" r="8.5" fill="none" stroke="#6b5a3e" stroke-width="1.6"/><path d="M57.5 52 H62.5" stroke="#6b5a3e" stroke-width="1.6"/>' : '';
+  const ear = f ? '<circle cx="33" cy="61" r="2.2" fill="#c99a3c"/><circle cx="87" cy="61" r="2.2" fill="#c99a3c"/>' : '';
+  const smile = f ? `<path class="mouth-smile" d="M51 76 Q60 83 69 76 Q60 79 51 76 Z" fill="${d.lips}" stroke="${d.lips}" stroke-width="2" stroke-linejoin="round"/>`
+    : '<path class="mouth-smile" d="M52 77 Q60 82 68 77" stroke="#9c5a4c" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${f ? dress : tux}
+<rect x="51" y="74" width="18" height="18" rx="6" fill="#dcb18a"/><circle cx="33" cy="54" r="5.5" fill="#e8bf9a"/><circle cx="87" cy="54" r="5.5" fill="#e8bf9a"/>${ear}
+<ellipse cx="60" cy="52" rx="27" ry="31" fill="${face}"/>${fringe}
+<path class="hair-s" d="M40 43 Q49 38 56 42" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="hair-s" d="M64 42 Q71 38 80 43" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="49" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/><ellipse cx="71" cy="52" rx="3.2" ry="3.8" fill="#2f2a22"/><circle cx="50.2" cy="50.6" r="1" fill="#fffaf0"/><circle cx="72.2" cy="50.6" r="1" fill="#fffaf0"/>
+<ellipse class="eye-lid" cx="49" cy="48.6" rx="4.4" ry="5.4" fill="${face}"/><ellipse class="eye-lid" cx="71" cy="48.6" rx="4.4" ry="5.4" fill="${face}"/>${lashes}
+<circle cx="42" cy="62" r="5" fill="#e59a86" opacity=".28"/><circle cx="78" cy="62" r="5" fill="#e59a86" opacity=".28"/>
+<path d="M58 56 Q56 64 60 65 Q64 64 62 56" stroke="#d3a07c" stroke-width="1.6" fill="none" stroke-linecap="round"/>${old}${stache}${smile}
+<ellipse class="mouth-open" cx="60" cy="76" rx="6.5" ry="5" fill="#8a4a40"/></svg>`;
 }
-let lastDealerKey = null;
-/** Masa ya da krupiye değişince avatarın saç rengini ve adını günceller. */
+let lastDealerName = null;
+/** Krupiye değişince avatarı (yüz, saç rengi) ve adı günceller. */
 function applyDealerIdentity() {
-  const d = dealerFor(S.tableId);
-  const key = `${S.tableId}|${d.name}`;
-  if (lastDealerKey === key) return;
-  lastDealerKey = key;
-  sayState.recent = {};
+  const d = currentDealer();
+  if (!S.dealerId || lastDealerName === S.dealerId) return;
+  lastDealerName = S.dealerId;
   const av = $('#dealerAvatar');
+  av.innerHTML = avatarSvg(d);
   av.style.setProperty('--hair', d.hair);
-  av.dataset.dealer = d.name;
   av.title = `Krupiye ${d.name}`;
 }
 
@@ -1280,49 +1138,21 @@ const LINES = {
   offline: ['Bir saniye efendim, bağlantıya bakıyorum…'],
   back: ['Döndüm efendim, devam edelim.'],
 };
-/* Krupiyeye özel replikler: burada tanımlı krupiye, LINES yerine bunları kullanır.
- * Gazanfer: yaşlı, sıcak kanlı, muzip bir amca; herkese "yeğenim" der. */
-const DEALER_LINES = {
-  Gazanfer: {
-    greet: ['Hoş geldin yeğenim, ben Gazanfer. Gel otur, bir çay söyleyelim mi?', 'Ooo, kimleri görüyorum! Gel bakalım yeğenim, masa senin.', 'Ben Gazanfer Amca, bu masa bana emanet. Hoş geldin yeğenim.', 'Gel gel, çekinme yeğenim. Kasa da ben de hazırız.'],
-    seated: ['Buyur otur yeğenim, sandalye sıcak.', 'Hah, geldin mi? Bol şans yeğenim, kasa seni bekliyordu.', 'Otur otur, ayakta durma. Bakalım bugün şansın nasıl.'],
-    betting: ['Hadi bakalım yeğenim, bahisleri alalım.', 'Koyun bakalım paraları, Gazanfer Amca burada.', 'Cesur olan kazanır yeğenim, hadi bahsini koy.'],
-    betPlaced: ['Aman be, cesaretine hayranım yeğenim.', 'Bahsini aldım yeğenim, Allah bahtını açık etsin.', 'Güzel, güzel… Bakalım bu sefer kimin yüzü gülecek.'],
-    dealing: ['Kartlar geliyor yeğenim, nazar değmesin.', 'Karıştırdım, dağıtıyorum. Gazanfer\'in elinden kart kaçmaz!', 'Bakalım ne gelecek, ben de merak ediyorum.'],
-    myTurn: ['Sıra sende yeğenim, düşün taşın.', 'Hadi yeğenim, ne yapıyoruz? Çek mi, dur mu?', 'Acele etme, ama çok da uyuma yeğenim.'],
-    dealer: ['Şimdi sıra bende yeğenim, dua edin.', 'Dur bakalım, kartı açıyorum… kalbim eskisi gibi değil ama.', 'Hadi hayırlısı, Gazanfer Amca oynuyor.'],
-    dealerBustWin: ['Vay be, masayı dağıttınız bugün!', 'Patladım yeğenim! Bugün kasanın yüzü pek gülmüyor anlaşılan!', 'Aferin lan, iyi para kaldırdınız!'],
-    dealerBust: ['Kasa patladı yeğenim, bu el sizin.', 'Patladım be! Bugün kasanın yüzü pek gülmüyor anlaşılan!'],
-    win: ['Aferin lan, iyi para kaldırdınız!', 'Helal olsun yeğenim, bugün şans senden yana!', 'Aferin yeğenim, böyle devam!', 'Güzel oynadın yeğenim, hakkını verdin!'],
-    blackjack: ['Vay be, masayı dağıttınız bugün!', 'Blackjack ha! Helal olsun yeğenim, kasa titredi.', 'Bu nasıl el yeğenim, Gazanfer Amca şapka çıkarır!'],
-    lose: ['Canın sağ olsun yeğenim, bugünlük nasip değilmiş.', 'Üzülme be evlat, şans bu, gelir gider.', 'Biraz dikkat yeğenim, kasa seni gözüne kestirmiş!'],
-    bust: ['Üzülme be evlat, şans bu, gelir gider.', 'Battın yeğenim, bir kart fazla çektin; canın sağ olsun.', 'Biraz dikkat yeğenim, kasa seni gözüne kestirmiş!', 'Ay ay ay… Fazla kaçtı yeğenim, bir dahaki sefere.'],
-    push: ['Berabere yeğenim, ne sen kaybettin ne ben kazandım.', 'Aynı puan, aynı kader… Bir el daha mı?'],
-    roundOver: ['El bitti yeğenim, bir nefes alalım.', 'Yeni el için hazırım yeğenim, sen hazır mısın?'],
-    offline: ['Bir dakika yeğenim, hatta bir sorun var galiba…'],
-    back: ['Döndüm yeğenim, kaldığımız yerden devam.'],
-  },
-};
-const linesFor = (key) => DEALER_LINES[dealerFor(S.tableId).name]?.[key] ?? LINES[key];
+const sayState = { key: '', text: '', t: 0, timer: null };
 
-const sayState = { key: '', text: '', t: 0, timer: null, recent: {} };
-
-/** Krupiyenin konuşma balonunu günceller. Son söylenen cümleleri tekrarlamaz. */
+/** Krupiyenin konuşma balonunu günceller (aynı cümleyi art arda tekrarlamaz). */
 function say(key) {
-  const list = linesFor(key);
+  const dl = currentDealer();
+  const list = (dl.lines && dl.lines[key]) || LINES[key];
   const bubble = $('#bubble');
   const avatar = $('#dealerAvatar');
   if (!list || !bubble) return;
   const now = Date.now();
   if (sayState.key === key && now - sayState.t < 2500) return;
-  // Bu anahtar için son birkaç cümle hariç tutulur (liste uzunluğunun yarısı kadar hafıza).
-  const recent = (sayState.recent[key] ||= []);
-  let choices = list.filter((l) => !recent.includes(l));
-  if (choices.length === 0) choices = list.length > 1 ? list.filter((l) => l !== sayState.text) : list;
+  const choices = list.length > 1 ? list.filter((l) => l !== sayState.text) : list;
   const raw = choices[Math.floor(Math.random() * choices.length)];
-  recent.push(raw);
-  while (recent.length > Math.max(1, Math.floor(list.length / 2))) recent.shift();
-  const text = raw.replaceAll('{ad}', dealerFor(S.tableId).name);
+  const hitap = dl.h || 'efendim';
+  const text = raw.replaceAll('{ad}', dl.name).replaceAll('Efendim', hitap[0].toUpperCase() + hitap.slice(1)).replaceAll('efendim', hitap);
   sayState.key = key; sayState.text = raw; sayState.t = now;
   bubble.textContent = text;
   bubble.classList.remove('pop');
@@ -1377,9 +1207,7 @@ function dealerReact(prev, next) {
 function handleUpdate(raw) {
   if (raw && typeof raw === 'object' && typeof raw.tableId === 'string' && raw.tableId !== S.tableId) return;
   clearTimeout(S.joinTimer);
-  // Sunucu krupiye kimliği gönderiyorsa (dealers.js) ona uy; yoksa masa eşlemesi geçerli.
-  const dn = raw && typeof raw === 'object' ? (raw.dealer?.name ?? raw.dealerProfile?.name) : null;
-  if (typeof dn === 'string' && dn) { serverDealer.tableId = S.tableId; serverDealer.name = dn; }
+  syncDealerSnapshot(raw);
   const prev = S.state;
   const next = normalize(raw, S.playerId);
   skipAnim = prev === null;
@@ -1416,7 +1244,6 @@ function bindSocket(socket) {
     }
     S.hadConnection = true;
     if (S.wantJoined) joinTable();
-    if (S.authMode) socket.emit('get_daily_reward');
     render();
   });
   socket.on('disconnect', (reason) => {
@@ -1431,50 +1258,32 @@ function bindSocket(socket) {
   });
   socket.on('connect_error', (err) => {
     S.connected = false;
-    if (S.authMode && (err?.message === 'INVALID_TOKEN' || err?.message === 'AUTH_REQUIRED')) {
-      toast('Oturumunuz doğrulanamadı. Lütfen yeniden giriş yapın.', 'warn', { title: 'Giriş' });
-      if (sb) sb.auth.signOut();
-      return;
-    }
     setConn(S.hadConnection ? 'offline' : 'connecting');
     setBanner('Sunucuya ulaşılamıyor · tekrar denenecek…');
-    toast(`Sunucuya ulaşılamıyor (${err?.message || 'bağlantı hatası'}${err?.data?.detail ? ' · ' + err.data.detail : ''}).`, 'error', { title: 'Bağlantı', ms: 12000 });
+    toast(`Sunucuya ulaşılamıyor (${err?.message || 'bağlantı hatası'}).`, 'error', { title: 'Bağlantı', ms: 6000 });
     render();
   });
   socket.io.on('reconnect_attempt', (n) => setBanner(`Yeniden bağlanılıyor… (deneme ${n})`));
   socket.on('table_update', handleUpdate);
-  socket.on('chat_history', (payload) => {
-    // Düz dizi ya da { tableId, messages } biçimi; başka masaya ait geçmiş yok sayılır.
-    if (payload && !Array.isArray(payload) && payload.tableId && payload.tableId !== S.tableId) return;
-    const list = Array.isArray(payload) ? payload : payload?.messages;
-    S.chat = Array.isArray(list) ? list.filter((m) => m && typeof m.text === 'string' && (!m.tableId || m.tableId === S.tableId)).slice(-50) : [];
-    renderChat();
-    els.chatLog.scrollTop = els.chatLog.scrollHeight;
+  socket.on('dealer_vote_started', setVote);
+  socket.on('dealer_vote_update', setVote);
+  socket.on('dealer_vote_result', (r) => {
+    if (!r || r.tableId !== S.tableId) return;
+    S.vote = null;
+    const tally = `Evet ${r.yesCount} · Hayır ${r.noCount} · ${r.eligibleCount} oy hakkı`;
+    if (r.status === 'accepted') { S.pending = S.pending || { id: '?' }; toast(`${tally}. Yeni krupiye el bitince geçecek.`, 'success', { title: 'Oylama kabul edildi' }); }
+    else toast(r.status === 'expired' ? `Süre doldu, yeterli oy çıkmadı. ${tally}` : `Çoğunluk değişime karşı çıktı. ${tally}`, 'warn', { title: `${currentDealer().name} kalıyor` });
+    renderVote();
   });
-  socket.on('chat_message', (m) => {
-    if (!m || typeof m.text !== 'string') return;
-    if (!S.wantJoined || (m.tableId && m.tableId !== S.tableId)) return; // başka masanın mesajı bu masaya karışmasın
-    S.chat.push(m);
-    if (S.chat.length > 50) S.chat.shift();
-    // Okunmamış: yalnızca sohbet kapalıyken ve başkasından gelen mesaj
-    const counts = !S.chatOpen && m.playerId !== S.playerId;
-    if (counts) S.unread += 1;
-    renderChat();
-    applyChatState();
-    if (counts) bumpBadge();
+  socket.on('dealer_changed', (m) => {
+    if (!m || m.tableId !== S.tableId || !m.dealer) return;
+    S.pending = null;
+    playDealerSwap(m.dealer, m.animationMs || 2600);
   });
-  socket.on('session', (info) => { S.sessionInfo = info; render(); });
-  socket.on('daily_reward', handleReward);
   socket.on('error_message', (err) => {
     const e = err && typeof err === 'object' ? err : { message: String(err ?? '') };
     setBusy(false);
     S.pendingStand = false;
-    if (e.code === 'SESSION_REPLACED') {
-      S.wantJoined = false; S.state = null;
-      toast(e.message, 'warn', { title: 'Giriş', ms: 8000 });
-      render();
-      return;
-    }
     if (e.code === 'UNAUTHORIZED') { S.settingsOpen = true; }
     toast(e.message || 'Bir sorun oluştu.', 'error', { title: EVENT_LABELS[e.event] || '' });
     render();
@@ -1483,7 +1292,7 @@ function bindSocket(socket) {
 
 function joinTable() {
   S.state = null;
-  resetChat();
+  S.dealerId = S.dealerName = S.pending = S.vote = null; lastDealerName = null;
   skipAnim = true;
   if (!send('join_table', { tableId: S.tableId })) return;
   clearTimeout(S.joinTimer);
@@ -1495,7 +1304,6 @@ function joinTable() {
 }
 
 async function connect() {
-  if (S.authMode) return joinFromLobby();
   const url = els.serverUrl.value.trim().replace(/\/+$/, '');
   const playerId = els.playerId.value.trim();
   const tableId = els.tableId.value.trim();
@@ -1553,298 +1361,15 @@ function doAction(a) {
 function leaveTable() {
   send('leave_table', {});
   S.wantJoined = false;
+  S.dealerId = S.dealerName = S.pending = S.vote = null; lastDealerName = null;
   S.state = null;
-  resetChat();
   S.settingsOpen = false;
   S.lastBalance = null;
   clearTimeout(S.joinTimer);
   skipAnim = true;
   toast('Masadan ayrıldınız.', 'info');
-  if (S.authMode) {
-    // Lobiye dönünce güncel bakiye ve ödül durumunu iste (ödemelerin yazılması için kısa bekleme)
-    setTimeout(() => {
-      if (S.socket && S.socket.connected) { S.socket.emit('get_session'); S.socket.emit('get_daily_reward'); }
-    }, 1500);
-  }
   render();
 }
-
-/* =========================================================================
- * Giriş (Supabase Auth), lobi ve günlük ödül
- * ========================================================================= */
-const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-const SERVER_BASE = (new URLSearchParams(location.search).get('server') || DEFAULT_SERVER_URL).replace(/\/+$/, '');
-let sb = null;
-let socketGen = 0;
-const AUTH_ERRORS = [
-  [/invalid login credentials/i, 'E-posta veya şifre hatalı.'],
-  [/email not confirmed/i, 'E-postanızı doğrulamanız gerekiyor. Gelen kutunuzu kontrol edin.'],
-  [/already registered|already been registered/i, 'Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.'],
-  [/password should be at least|weak password/i, 'Şifre en az 6 karakter olmalı.'],
-  [/rate limit|too many|security purposes/i, 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.'],
-  [/anonymous sign-ins are disabled/i, 'Misafir girişi şu an kapalı.'],
-  [/provider is not enabled|unsupported provider/i, 'Google ile giriş şu an etkin değil.'],
-];
-function authErrorText(err) {
-  const msg = String(err?.message || err || '');
-  const hit = AUTH_ERRORS.find(([re]) => re.test(msg));
-  return hit ? hit[1] : (msg || 'Giriş yapılamadı.');
-}
-const pad2 = (n) => String(n).padStart(2, '0');
-const hms = (ms) => {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  return `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor((s % 3600) / 60))}:${pad2(s % 60)}`;
-};
-
-function setAuthButtons() {
-  const off = S.authBusy || S.authOff;
-  [els.googleBtn, els.loginBtn, els.signupBtn, els.guestBtn].forEach((b) => { b.disabled = !!off; });
-}
-async function authRun(fn) {
-  if (!sb || S.authBusy || S.authOff) return;
-  S.authBusy = true; setAuthButtons();
-  try { await fn(); } catch (err) { toast(authErrorText(err), 'error', { title: 'Giriş' }); }
-  finally { S.authBusy = false; setAuthButtons(); }
-}
-function emailPass() {
-  const email = els.authEmail.value.trim();
-  const pass = els.authPass.value;
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast('Geçerli bir e-posta adresi girin.', 'warn', { title: 'Giriş' }); return null; }
-  if (pass.length < 6) { toast('Şifre en az 6 karakter olmalı.', 'warn', { title: 'Giriş' }); return null; }
-  return { email, pass };
-}
-function doLogin() {
-  const c = emailPass();
-  if (!c) return;
-  authRun(async () => {
-    const { error } = await sb.auth.signInWithPassword({ email: c.email, password: c.pass });
-    if (error) throw error;
-  });
-}
-function doSignup() {
-  const c = emailPass();
-  if (!c) return;
-  authRun(async () => {
-    const { data, error } = await sb.auth.signUp({ email: c.email, password: c.pass, options: { emailRedirectTo: location.origin } });
-    if (error) throw error;
-    if (!data.session) toast('Kayıt alındı. E-postanıza bir doğrulama bağlantısı gönderdik; onayladıktan sonra giriş yapın.', 'success', { title: 'Kayıt', ms: 9000 });
-  });
-}
-function doGoogle() {
-  authRun(async () => {
-    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
-    if (error) throw error;
-  });
-}
-function doGuest() {
-  authRun(async () => {
-    const { error } = await sb.auth.signInAnonymously();
-    if (error) throw error;
-  });
-}
-
-function teardownSocket() {
-  socketGen += 1;
-  if (S.socket) {
-    S.socket.removeAllListeners();
-    S.socket.io.removeAllListeners();
-    S.socket.disconnect();
-    S.socket = null;
-  }
-  S.connected = false; S.stale = false; S.sessionInfo = null; S.reward = null; S.state = null;
-  setConn('offline');
-}
-
-/** Giriş yapılmış hesap için kalıcı soket bağlantısını açar (token her bağlanışta tazelenir). */
-async function openAccountSocket() {
-  teardownSocket();
-  const gen = socketGen;
-  setConn('connecting');
-  try { await loadSocketClient(SERVER_BASE); }
-  catch {
-    setConn('offline');
-    toast('Sunucuya ulaşılamadı. Sayfayı yenileyip tekrar deneyin.', 'error', { title: 'Bağlantı', ms: 7000 });
-    return;
-  }
-  if (gen !== socketGen || !S.user) return; // bu arada çıkış yapıldı ya da yeni bağlantı açıldı
-  S.url = SERVER_BASE;
-  S.hadConnection = false;
-  S.socket = window.io(SERVER_BASE, {
-    auth: (cb) => {
-      sb.auth.getSession().then(({ data }) => cb({ token: data.session?.access_token || '' }), () => cb({ token: '' }));
-    },
-    reconnectionDelayMax: 5000,
-  });
-  bindSocket(S.socket);
-  render();
-}
-
-function onAuthSession(session) {
-  if (S.boot === 'pending') S.boot = 'ready';
-  const user = session?.user || null;
-  const prevId = S.userId;
-  S.user = user;
-  S.userId = user ? user.id : null;
-  if (!user) {
-    teardownSocket();
-    S.wantJoined = false; S.settingsOpen = false; S.playerId = '';
-    render();
-    return;
-  }
-  S.playerId = user.id;
-  if (prevId !== user.id || !S.socket) void openAccountSocket();
-  render();
-}
-
-function fillTables(list) {
-  els.tableSelect.innerHTML = list.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
-  const saved = store.get('bj_table');
-  if (saved && list.includes(saved)) els.tableSelect.value = saved;
-  els.tableSelect.hidden = false;
-  els.tableId.hidden = true;
-}
-
-async function bootAuth() {
-  const dev = new URLSearchParams(location.search).get('dev') === '1';
-  let cfg = null;
-  if (!dev) {
-    try {
-      const r = await fetch(`${SERVER_BASE}/config`, { cache: 'no-store' });
-      if (r.ok) cfg = await r.json();
-    } catch { /* geliştirme: sunucu kapalı olabilir; eski form kullanılır */ }
-  }
-  S.cfg = cfg;
-  const hasAuth = !!(cfg && cfg.supabaseUrl && cfg.supabaseAnonKey);
-  if (!hasAuth) {
-    if (cfg && cfg.authRequired) {
-      S.authMode = true; S.authOff = true; setAuthButtons();
-      els.authNote.textContent = 'Giriş şu an yapılandırılmamış (sunucuda SUPABASE_ANON_KEY eksik). Lütfen yöneticiye bildirin.';
-    }
-    S.boot = 'ready';
-    render();
-    return;
-  }
-  try {
-    if (!(window.supabase && window.supabase.createClient)) await loadScript(SUPABASE_CDN);
-  } catch {
-    S.authMode = true; S.authOff = true; setAuthButtons();
-    els.authNote.textContent = 'Giriş bileşeni yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.';
-    S.boot = 'ready';
-    render();
-    return;
-  }
-  sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-  });
-  S.authMode = true;
-  if (Array.isArray(cfg.tables) && cfg.tables.length > 0) fillTables(cfg.tables);
-  sb.auth.onAuthStateChange((_event, session) => { setTimeout(() => onAuthSession(session), 0); });
-  setTimeout(() => { if (S.boot === 'pending') { S.boot = 'ready'; render(); } }, 3000);
-  render();
-}
-
-function joinFromLobby() {
-  const tableId = (els.tableSelect.hidden ? els.tableId.value : els.tableSelect.value).trim();
-  if (!TABLE_ID_RE.test(tableId)) return toast('Geçerli bir masa seçin.', 'error', { title: 'Masa' });
-  store.set('bj_table', tableId);
-  S.tableId = tableId;
-  S.wantJoined = true;
-  S.settingsOpen = false;
-  S.state = null;
-  S.lastBalance = null;
-  if (S.socket && S.socket.connected) joinTable();
-  else toast('Sunucuya bağlanılıyor, birazdan masaya katılacaksınız.', 'info');
-  render();
-}
-
-function renderLobby() {
-  const authed = S.authMode && !!S.user;
-  els.connectCard.classList.toggle('authed', authed);
-  els.account.hidden = !authed;
-  els.settingsBtn.textContent = authed ? 'Hesap' : 'Ayarlar';
-  if (!authed) return;
-  const info = S.sessionInfo;
-  const name = (info && info.name) || S.user.email || 'Oyuncu';
-  els.accName.textContent = name;
-  els.accAvatar.textContent = (name.trim()[0] || '?').toUpperCase();
-  els.accAvatar.style.background = avatarColor(S.user.id);
-  const guest = (info && info.isGuest) || S.user.is_anonymous === true;
-  els.accKind.textContent = guest ? 'Misafir hesap' : (S.user.email || 'Kayıtlı hesap');
-  els.connectBtn.textContent = 'Masaya katıl';
-  els.connectBtn.disabled = !(S.connected && !S.stale);
-}
-
-function handleReward(r) {
-  if (!r || typeof r !== 'object') return;
-  if (r.status === 'claimed') {
-    toast(`Gün ${r.day} ödülü hesabınıza eklendi: +${fmt(r.amount)}`, 'success', { title: 'Hoş geldin ödülü', ms: 6000 });
-    S.reward = r.completed
-      ? { status: 'completed', claims: 7 }
-      : { status: 'wait', claims: r.day, next_day: r.day + 1, next_amount: 500 * (r.day + 1), reset_at: r.reset_at };
-  } else if (r.status === 'wait') {
-    S.reward = { ...(S.reward || {}), ...r, claims: r.claims ?? S.reward?.claims ?? 0 };
-  } else {
-    S.reward = r;
-  }
-  render();
-}
-
-function rewardCountdownText(r) {
-  const ms = r && r.reset_at ? Date.parse(r.reset_at) - Date.now() : NaN;
-  if (!Number.isFinite(ms)) return 'Yarın tekrar gelin.';
-  return ms <= 0 ? 'Yeni ödül hazırlanıyor…' : `Sonraki ödül: ${hms(ms)} sonra`;
-}
-
-function renderReward() {
-  const show = S.authMode && !!S.user;
-  els.rewardBox.hidden = !show;
-  if (!show) return;
-  const r = S.reward;
-  const status = r ? r.status : 'loading';
-  let claims = Number((r && r.claims) || 0);
-  if (status === 'completed') claims = 7;
-  claims = Math.max(0, Math.min(7, claims));
-
-  els.rewardDays.innerHTML = Array.from({ length: 7 }, (_, k) => {
-    const i = k + 1;
-    const cls = i <= claims ? 'done' : (i === claims + 1 && (status === 'available' || status === 'wait') ? 'next' : '');
-    return `<div class="rday ${cls}"><span>Gün ${i}</span><b>${fmt(500 * i)}</b>${i <= claims ? '<span class="rk">✓</span>' : ''}</div>`;
-  }).join('');
-  els.rewardSub.textContent = status === 'guest' ? '' : `${claims}/7 gün`;
-
-  const online = S.connected && !S.stale;
-  const btn = els.claimBtn;
-  btn.dataset.mode = 'claim';
-  let label = 'Bugünkü ödülü al';
-  let note = 'Ödül durumu yükleniyor…';
-  let enabled = false;
-  switch (status) {
-    case 'available':
-      note = S.wantJoined ? 'Ödülü almak için önce masadan ayrılın.' : `Bugünkü ödül: ${fmt(r.next_amount)}`;
-      enabled = online && !S.wantJoined;
-      break;
-    case 'wait': label = 'Bugünkü ödül alındı'; note = rewardCountdownText(r); break;
-    case 'completed': label = 'Tamamlandı'; note = 'Tüm hoş geldin ödüllerini aldınız.'; break;
-    case 'guest': label = 'Kayıt ol'; note = 'Misafir hesaplar ödül alamaz. Çıkış yapıp e-posta veya Google ile kayıt olun.'; btn.dataset.mode = 'signup'; enabled = true; break;
-    case 'unknown_user': note = 'Ödül şu an kullanılamıyor.'; break;
-    default: break;
-  }
-  btn.textContent = label;
-  btn.disabled = !enabled;
-  els.rewardNote.textContent = note;
-}
-
-setInterval(() => {
-  const r = S.reward;
-  if (!r || r.status !== 'wait' || els.rewardBox.hidden) return;
-  els.rewardNote.textContent = rewardCountdownText(r);
-  const ms = r.reset_at ? Date.parse(r.reset_at) - Date.now() : 1;
-  if (ms <= 0 && !S.rewardPoll) {
-    S.rewardPoll = true;
-    if (S.socket && S.socket.connected) S.socket.emit('get_daily_reward');
-    setTimeout(() => { S.rewardPoll = false; }, 5000);
-  }
-}, 1000);
 
 function init() {
   const params = new URLSearchParams(location.search);
@@ -1859,23 +1384,9 @@ function init() {
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
   els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; layout(); });
   els.leaveBtn.addEventListener('click', leaveTable);
-  els.chatForm.addEventListener('submit', (e) => { e.preventDefault(); sendChat(); });
-  els.chatToggle.addEventListener('click', () => { S.chatOpen = !S.chatOpen; applyChatState(); });
-  renderChat();
-  applyChatState();
-
-  // giriş ve ödül
-  els.googleBtn.addEventListener('click', doGoogle);
-  els.loginBtn.addEventListener('click', doLogin);
-  els.signupBtn.addEventListener('click', doSignup);
-  els.guestBtn.addEventListener('click', doGuest);
-  [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); }));
-  els.logoutBtn.addEventListener('click', () => { if (sb) sb.auth.signOut(); });
-  els.claimBtn.addEventListener('click', () => {
-    if (els.claimBtn.disabled) return;
-    if (els.claimBtn.dataset.mode === 'signup') { if (sb) sb.auth.signOut(); return; }
-    if (S.socket && S.socket.connected) { els.claimBtn.disabled = true; S.socket.emit('claim_daily_reward'); }
-  });
+  els.dealerBtn.addEventListener('click', () => { if (!els.dealerBtn.disabled) send('dealer_vote_start', { tableId: S.tableId }); });
+  els.voteYes.addEventListener('click', () => { if (!els.voteYes.disabled) send('dealer_vote_cast', { tableId: S.tableId, voteId: S.vote?.voteId, choice: 'yes' }); });
+  els.voteNo.addEventListener('click', () => { if (!els.voteNo.disabled) send('dealer_vote_cast', { tableId: S.tableId, voteId: S.vote?.voteId, choice: 'no' }); });
 
   els.chips.addEventListener('click', (e) => {
     const b = e.target.closest('[data-chip]');
@@ -1916,7 +1427,6 @@ function init() {
 }
 
 init();
-bootAuth();
 })();
 </script>
 </body>
