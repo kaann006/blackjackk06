@@ -1669,6 +1669,13 @@ function handleUpdate(raw) {
     ? { kind: tm.kind, durationMs: tm.durationMs, endsLocal: Date.now() + (tm.endsAt - tm.serverNow), server: true } : null;
   const prev = S.state;
   const next = normalize(raw, S.playerId);
+  // Koltuktan kalkınca çipler cüzdana döner: üstteki bakiye eski (oturmadan önceki) değerde kalmasın.
+  {
+    const nowMine = mySeat(next);
+    if (nowMine && Number.isFinite(nowMine.balance)) S.lastSeatBal = nowMine.balance;
+    else if (!nowMine && S.wasSeated && Number.isFinite(S.lastSeatBal)) { S.wallet = S.lastSeatBal; S.lastSeatBal = null; }
+    S.wasSeated = !!nowMine;
+  }
   // Sunucu süre göndermiyorsa (eski sunucu) sayaç, el/sıra değişiminden itibaren yerelde başlatılır.
   if (!S.timer) {
     const alone = next.seats.filter(Boolean).length < 2; // tek başına oynarken süre yok

@@ -11,6 +11,7 @@
  *  - 'payoutBatch'  batch                        -> toplu rapor başarıyla işlendi
  *  - 'payoutError'  Error                        -> onPayoutBatch hata verdi (rapor yeniden denenir)
  *  - 'playerLeft'   { playerId, tableId, balance }
+ *  - 'walletChanged' { playerId, tableId, wallet }  koltuktan kalkınca cüzdan güncellendi
  *  - 'timerError'   Error
  */
 
@@ -341,6 +342,8 @@ class TableManager extends EventEmitter {
     if (!p) return;
     p.wallet += balance;
     p.seatIndex = null;
+    // Koltuktan kalkınca çipler cüzdana döner: istemcinin gösterdiği bakiye güncellensin.
+    this.emit('walletChanged', { playerId, tableId: p.tableId, wallet: p.wallet });
     if (p.leaving) {
       this.#players.delete(playerId);
       this.emit('playerLeft', { playerId, tableId: p.tableId, balance: p.wallet });
