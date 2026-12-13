@@ -1310,10 +1310,15 @@ async function probeDealers(base) {
     sock.on('lobby_update', onLobbyUpdate);
     // Ekran açık kaldığı sürece her ~15 sn'de bir yeniden okunur; sunucu 'lobby_update' yollarsa anında güncellenir.
     while (probeSock === sock && !S.wantJoined && !els.connectCard.hidden) {
-    for (const id of LOBBY_TABLES) {
+    // Hiç bilgi yokken (ilk açılış) kartlar tek tek değil, hepsi birden belirir.
+    const firstPass = !(S.lobby || []).some((t) => t.dealer);
+    let acc = [];
+    const order = [...LOBBY_TABLES];
+    for (let oi = 0; oi < order.length; oi++) {
+      const id = order[oi];
       if (probeSock !== sock || S.wantJoined) break;
       const info = await new Promise((resolve) => {
-        const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 2500);
+        const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 4000);
         const on = (raw) => {
           if (!raw || typeof raw !== 'object') return;
           const r = raw.table && typeof raw.table === 'object' ? raw.table : raw;
@@ -1329,12 +1334,17 @@ async function probeDealers(base) {
         sock.emit('join_table', { tableId: id });
       });
       sock.emit('leave_table', {});
+      if (!info && firstPass && oi < LOBBY_TABLES.length && !order.includes(id, LOBBY_TABLES.length)) order.push(id); // ilk turda cevap gelmeyen masayı bir kez daha dene
       if (info) {
-        const cur = S.lobby && S.lobby.length ? [...S.lobby] : LOBBY_TABLES.map((x) => ({ tableId: x }));
+        const cur = (firstPass ? acc : S.lobby && S.lobby.length ? S.lobby : LOBBY_TABLES.map((x) => ({ tableId: x }))).slice();
         const k = cur.findIndex((t) => (t.tableId ?? t.id) === id);
         if (k >= 0) cur[k] = { ...cur[k], ...info, dealer: info.dealer || cur[k].dealer }; else cur.push(info);
-        S.lobby = cur; renderLobby();
+        if (firstPass) acc = cur; else { S.lobby = cur; renderLobby(); }
       }
+    }
+    if (firstPass && acc.length) {
+      S.lobby = LOBBY_TABLES.map((x) => acc.find((t) => t.tableId === x) || { tableId: x });
+      renderLobby();
     }
     for (let w = 0; w < 30 && probeSock === sock && !S.wantJoined; w++) await new Promise((r) => setTimeout(r, 500));
     }

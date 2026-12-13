@@ -146,11 +146,19 @@ class TableManager extends EventEmitter {
     const p = this.#requirePlayer(playerId);
     if (p.leaving) throw new GameError('LEAVING', 'Oyuncu masadan ayrılıyor.');
     if (p.seatIndex !== null) throw new GameError('ALREADY_SEATED', 'Oyuncu zaten oturuyor.');
+    const { engine } = this.#tables.get(p.tableId);
+    const minBet = engine.getPublicState().limits?.minBet ?? 1;
+    // Parası bitmiş ya da masanın en düşük bahsine yetmeyen oyuncuya açık mesaj.
+    if (!Number.isFinite(p.wallet) || p.wallet < minBet) {
+      throw new GameError('INSUFFICIENT_FUNDS', 'Bakiyeniz yeterli değil.');
+    }
     const amount = buyIn === undefined ? p.wallet : buyIn;
-    if (!Number.isInteger(amount) || amount <= 0 || amount > p.wallet) {
+    if (Number.isInteger(amount) && amount > p.wallet) {
+      throw new GameError('INSUFFICIENT_FUNDS', 'Bakiyeniz yeterli değil.');
+    }
+    if (!Number.isInteger(amount) || amount <= 0) {
       throw new GameError('INVALID_BUY_IN', 'Buy-in geçersiz.');
     }
-    const { engine } = this.#tables.get(p.tableId);
     engine.sit(playerId, seatIndex, { name: p.name, balance: amount });
     p.wallet -= amount;
     p.seatIndex = seatIndex;
