@@ -342,6 +342,54 @@
   .votebox .v-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-d)); transform-origin: left; transition: transform .25s linear; }
   .foot { gap: 10px; flex-wrap: wrap; }
 
+  /* ---------- Masa sohbeti ---------- */
+  .chat { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .chat[hidden] { display: none; }
+  .chat-fab { position: relative; width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--gold-d); cursor: pointer; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(145deg, #d8ad4c, var(--gold-d)); box-shadow: var(--shadow-lg); transition: transform .25s var(--ease), filter .2s; }
+  .chat-fab:hover { transform: translateY(-2px) scale(1.04); filter: brightness(1.05); }
+  .chat-fab:focus-visible { outline: 3px solid var(--gold-l); outline-offset: 3px; }
+  .chat-fab svg { width: 26px; height: 26px; }
+  .chat-badge { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--rose); color: #fff; font-family: inherit; font-weight: 700; font-size: .78rem; line-height: 22px; text-align: center; border: 2px solid var(--bg); box-shadow: var(--shadow-sm); font-variant-numeric: tabular-nums; }
+  .chat-badge[hidden] { display: none; }
+  .chat-badge.bump { animation: badgePop .45s var(--ease); }
+  .chat.has-new .chat-fab { animation: fabRing 1.6s ease-out 2; }
+  @keyframes badgePop { 0% { transform: scale(.5); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes fabRing { 0% { box-shadow: 0 0 0 0 rgba(201,154,60,.55), var(--shadow-lg); } 100% { box-shadow: 0 0 0 22px rgba(201,154,60,0), var(--shadow-lg); } }
+  .chat-peek { max-width: min(280px, calc(100vw - 100px)); padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--surface); border: 1px solid var(--line);
+    box-shadow: var(--shadow-md); font-size: .86rem; animation: peekIn .35s var(--ease) both; cursor: pointer; }
+  .chat-peek[hidden] { display: none; }
+  .chat-peek b { display: block; font-size: .74rem; color: var(--olive-d); margin-bottom: 2px; }
+  .chat-peek span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  @keyframes peekIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+  .chat-panel { width: min(360px, calc(100vw - 28px)); height: min(480px, calc(100vh - 130px)); display: flex; flex-direction: column; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); transform-origin: bottom right; animation: chatOpen .3s var(--ease) both; }
+  .chat-panel[hidden] { display: none; }
+  @keyframes chatOpen { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+  .chat-head { display: flex; align-items: center; gap: 10px; padding: 13px 14px 13px 16px; background: linear-gradient(135deg, var(--olive), var(--olive-d)); color: #fff; }
+  .chat-head b { font-size: .98rem; flex: 1; }
+  .chat-head small { opacity: .8; font-size: .75rem; }
+  .chat-x { width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 1.1rem; cursor: pointer; line-height: 1; }
+  .chat-x:hover { background: rgba(255,255,255,.3); }
+  .chat-list { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 3px; background: var(--surface-2); scroll-behavior: smooth; overscroll-behavior: contain; }
+  .chat-empty { margin: auto; text-align: center; color: var(--muted); font-size: .86rem; padding: 0 20px; }
+  .cm { max-width: 82%; display: flex; flex-direction: column; animation: cmIn .28s var(--ease) both; }
+  .cm .who { font-size: .72rem; color: var(--olive-d); font-weight: 600; margin: 8px 6px 2px; }
+  .cm .bub { padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: var(--surface); border: 1px solid var(--line); font-size: .9rem; line-height: 1.35; word-break: break-word; white-space: pre-wrap; box-shadow: var(--shadow-sm); }
+  .cm .t { font-size: .66rem; color: var(--muted); margin: 2px 6px 0; }
+  .cm.me { align-self: flex-end; align-items: flex-end; }
+  .cm.me .bub { background: linear-gradient(135deg, var(--olive), var(--olive-d)); border-color: var(--olive-d); color: #fff; border-radius: 16px 16px 4px 16px; }
+  .cm:not(.me) { align-self: flex-start; }
+  @keyframes cmIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); background: var(--surface); }
+  .chat-form input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: inherit; font-size: .92rem; color: var(--ink); }
+  .chat-form input:focus { outline: 2px solid var(--gold-l); border-color: var(--gold); }
+  .chat-send { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gold-d); background: linear-gradient(145deg, #d8ad4c, var(--gold-d)); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .chat-send:disabled { opacity: .5; cursor: not-allowed; }
+  .chat-send svg { width: 18px; height: 18px; }
+  @media (max-width: 520px) { .chat { right: 12px; bottom: 12px; } .chat-panel { height: min(70vh, calc(100vh - 110px)); } }
+  @media (prefers-reduced-motion: reduce) { .chat *, .chat { animation: none !important; transition: none !important; } .chat-list { scroll-behavior: auto; } }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
     .seats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -365,6 +413,22 @@
 <body>
 <div id="banner" class="banner" role="status"></div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
+
+<aside id="chat" class="chat" hidden aria-label="Masa sohbeti">
+  <section id="chatPanel" class="chat-panel" hidden>
+    <header class="chat-head"><b>Masa sohbeti</b><small id="chatTable"></small><button id="chatClose" class="chat-x" type="button" aria-label="Sohbeti kapat">×</button></header>
+    <div id="chatList" class="chat-list" role="log" aria-live="polite"></div>
+    <form id="chatForm" class="chat-form" autocomplete="off">
+      <input id="chatInput" type="text" maxlength="200" placeholder="Mesaj yaz…" aria-label="Mesaj">
+      <button id="chatSend" class="chat-send" type="submit" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z"/></svg></button>
+    </form>
+  </section>
+  <div id="chatPeek" class="chat-peek" hidden></div>
+  <button id="chatFab" class="chat-fab" type="button" aria-label="Sohbeti aç">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>
+    <span id="chatBadge" class="chat-badge" hidden></span>
+  </button>
+</aside>
 
 <div class="app">
   <header class="topbar">
@@ -503,7 +567,7 @@ const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce
 const EVENT_LABELS = {
   join_table: 'Masaya katılım', sit_down: 'Oturma', stand_up: 'Kalkma',
   place_bet: 'Bahis', player_action: 'Hamle', leave_table: 'Ayrılma', connection: 'Bağlantı',
-  dealer_vote_start: 'Krupiye oylaması', dealer_vote_cast: 'Oy',
+  chat_send: 'Sohbet', dealer_vote_start: 'Krupiye oylaması', dealer_vote_cast: 'Oy',
 };
 
 /* ---------- küçük yardımcılar ---------- */
@@ -1009,6 +1073,9 @@ function layout() {
   els.authCard.hidden = !AUTH.on || !!AUTH.session;
   els.connectCard.hidden = (AUTH.on && !AUTH.session) || (S.wantJoined && !S.settingsOpen);
   els.logoutBtn.hidden = !(AUTH.on && AUTH.session);
+  chatEl('chat').hidden = !S.wantJoined;
+  chatEl('chatTable').textContent = S.tableId || '';
+  chatEl('chatInput').disabled = chatEl('chatSend').disabled = !S.connected;
   for (const el of [els.serverUrl, els.playerId]) el.closest('label').hidden = AUTH.on;
   els.game.hidden = !S.wantJoined;
   els.game.classList.toggle('stale', S.stale);
@@ -1288,6 +1355,8 @@ function bindSocket(socket) {
   socket.io.on('reconnect_attempt', (n) => setBanner(`Yeniden bağlanılıyor… (deneme ${n})`));
   socket.on('table_update', handleUpdate);
   socket.on('session', (m) => { if (m && Number.isFinite(m.balance)) { S.wallet = m.balance; renderHeader(S.state || { seats: [] }, S.state ? mySeat(S.state) : null); } });
+  socket.on('chat_history', chatSetHistory);
+  socket.on('chat_message', (m) => chatAdd(m));
   socket.on('dealer_vote_started', setVote);
   socket.on('dealer_vote_update', setVote);
   socket.on('dealer_vote_result', (r) => {
@@ -1316,6 +1385,7 @@ function bindSocket(socket) {
 function joinTable() {
   S.state = null;
   S.dealerId = S.dealerName = S.pending = S.vote = null; lastDealerName = null;
+  chatReset();
   skipAnim = true;
   if (!send('join_table', { tableId: S.tableId })) return;
   clearTimeout(S.joinTimer);
@@ -1324,6 +1394,85 @@ function joinTable() {
       toast('Masa bilgisi alınamadı. Masa ID\'sini ve sunucuyu kontrol edin.', 'warn', { title: 'Masa' });
     }
   }, 6000);
+}
+
+/* =========================================================================
+ * Masa sohbeti: sağ altta balon; kapalıyken okunmamış sayısı (+1 … +99).
+ * ========================================================================= */
+const CHAT = { open: false, unread: 0, ids: new Set(), lastWho: null, peekTimer: null };
+const chatEl = (id) => document.getElementById(id);
+
+function chatReset() {
+  CHAT.unread = 0; CHAT.ids.clear(); CHAT.lastWho = null;
+  chatEl('chatList').innerHTML = '<div class="chat-empty" id="chatEmpty">Henüz mesaj yok. İlk mesajı sen yaz!</div>';
+  chatEl('chatPeek').hidden = true;
+  chatRenderBadge();
+}
+function chatRenderBadge() {
+  const b = chatEl('chatBadge');
+  b.hidden = CHAT.unread === 0;
+  b.textContent = `+${Math.min(CHAT.unread, 99)}`;
+  chatEl('chat').classList.toggle('has-new', CHAT.unread > 0);
+}
+function chatSetOpen(open) {
+  CHAT.open = open;
+  chatEl('chatPanel').hidden = !open;
+  chatEl('chatFab').setAttribute('aria-label', open ? 'Sohbeti kapat' : 'Sohbeti aç');
+  if (open) {
+    CHAT.unread = 0; chatRenderBadge(); chatEl('chatPeek').hidden = true;
+    const l = chatEl('chatList'); l.scrollTop = l.scrollHeight;
+    chatEl('chatInput').focus({ preventScroll: true });
+  }
+}
+function chatAdd(m, { live = true } = {}) {
+  if (!m || typeof m.text !== 'string' || CHAT.ids.has(m.id)) return;
+  CHAT.ids.add(m.id);
+  const list = chatEl('chatList');
+  chatEl('chatEmpty')?.remove();
+  const mine = m.playerId === S.playerId;
+  const near = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  const row = document.createElement('div');
+  row.className = 'cm' + (mine ? ' me' : '');
+  if (!mine && CHAT.lastWho !== m.playerId) { const w = document.createElement('div'); w.className = 'who'; w.textContent = m.name || 'Oyuncu'; row.append(w); }
+  const bub = document.createElement('div'); bub.className = 'bub'; bub.textContent = m.text;
+  const t = document.createElement('div'); t.className = 't';
+  t.textContent = new Date(m.ts || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  row.append(bub, t);
+  list.append(row);
+  CHAT.lastWho = m.playerId;
+  while (list.children.length > 120) list.firstChild.remove();
+  if (CHAT.open) { if (near || mine) list.scrollTop = list.scrollHeight; return; }
+  if (!live || mine) return;
+  CHAT.unread++;
+  chatRenderBadge();
+  const badge = chatEl('chatBadge'); badge.classList.remove('bump'); void badge.offsetWidth; badge.classList.add('bump');
+  const peek = chatEl('chatPeek');
+  peek.replaceChildren();
+  const pb = document.createElement('b'); pb.textContent = m.name || 'Oyuncu';
+  const ps = document.createElement('span'); ps.textContent = m.text;
+  peek.append(pb, ps); peek.hidden = false;
+  clearTimeout(CHAT.peekTimer);
+  CHAT.peekTimer = setTimeout(() => { peek.hidden = true; }, 4000);
+}
+function chatSetHistory(list) {
+  chatReset();
+  if (Array.isArray(list)) list.forEach((m) => chatAdd(m, { live: false }));
+  const l = chatEl('chatList'); l.scrollTop = l.scrollHeight;
+}
+function initChat() {
+  chatEl('chatFab').addEventListener('click', () => chatSetOpen(!CHAT.open));
+  chatEl('chatPeek').addEventListener('click', () => chatSetOpen(true));
+  chatEl('chatClose').addEventListener('click', () => chatSetOpen(false));
+  chatEl('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = chatEl('chatInput');
+    const text = input.value.trim();
+    if (!text || !S.connected) return;
+    send('chat_send', { text });
+    input.value = '';
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && CHAT.open) chatSetOpen(false); });
+  chatReset();
 }
 
 /* =========================================================================
@@ -1428,6 +1577,7 @@ function leaveTable() {
   send('leave_table', {});
   S.wantJoined = false;
   S.dealerId = S.dealerName = S.pending = S.vote = null; lastDealerName = null;
+  chatReset(); chatSetOpen(false);
   S.state = null;
   S.settingsOpen = false;
   S.lastBalance = null;
@@ -1453,6 +1603,7 @@ function init() {
   $('#authGuest').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInAnonymously()));
   els.logoutBtn.addEventListener('click', () => AUTH.sb.auth.signOut());
   [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#authLogin').click(); }));
+  initChat();
   void initAuth();
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
   els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; layout(); });
