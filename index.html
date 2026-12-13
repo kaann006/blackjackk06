@@ -134,6 +134,15 @@
   .tcard .tdealer { display: flex; align-items: center; gap: 7px; font-size: .92rem; font-weight: 700; }
   .tcard .live { width: 10px; height: 10px; border-radius: 50%; background: #3fbf6a; box-shadow: 0 0 0 0 rgba(63, 191, 106, .55); animation: livePulse 2s ease-out infinite; flex: none; }
   .tcard .tstate { font-size: .74rem; font-weight: 700; color: #2f7a4d; background: rgba(76, 135, 104, .12); padding: 2px 9px; border-radius: 999px; }
+  .tocc { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(90, 74, 44, .07); font-variant-numeric: tabular-nums; }
+  .tocc b { font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; }
+  .tocc .olabel { font-size: .74rem; color: var(--muted); font-weight: 600; }
+  .tocc .pips { display: inline-flex; gap: 3px; }
+  .tocc .pips i { width: 7px; height: 7px; border-radius: 50%; background: rgba(90, 74, 44, .2); transition: background .3s ease, transform .3s var(--ease); }
+  .tocc .pips i.on { background: var(--gold); transform: scale(1.15); }
+  .tocc.full { background: rgba(180, 82, 74, .12); }
+  .tocc.full .pips i.on { background: var(--rose); }
+  .tocc.full b { color: var(--rose); }
   .tcard .tmeta { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .tcard .tgo { margin-top: 2px; width: 100%; padding: 8px; border-radius: 12px; font-weight: 800; font-size: .88rem; color: #4a3508; background: linear-gradient(180deg, #e8c46a, #cf9f3c); border: 1px solid #b8892d; }
   @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(63, 191, 106, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 191, 106, 0); } }
@@ -1348,12 +1357,16 @@ function renderLobby() {
     const dn = t.dealer && (t.dealer.name || t.dealer.id) ? t.dealer : null;
     const full = dn && DEALERS.find((d) => d.id === dn.id || d.name === dn.name);
     const n = String(id).replace(/^table-/, '');
-    const players = Number.isFinite(t.players) ? t.players : Number.isFinite(t.seated) ? t.seated : null;
+    const players = Number.isFinite(t.seated) ? t.seated : Number.isFinite(t.players) ? t.players : null;
     const face = full ? `<div class="tface">${avatarSvg(full)}</div>` : '<div class="tface none">♠</div>';
     const who = dn
       ? `<div class="tdealer"><span class="live" title="Aktif"></span>${esc(dn.name)}</div><span class="tstate">Aktif krupiye</span>`
       : '<div class="tdealer">Krupiye hazırlanıyor</div>';
-    const meta = players == null ? '' : `<div class="tmeta">${players === 0 ? 'Masa boş' : `${players} oyuncu`}</div>`;
+    const cap = typeof SEAT_COUNT === 'number' ? SEAT_COUNT : 5;
+    const taken = players == null ? null : Math.max(0, Math.min(cap, players));
+    const meta = taken == null ? '' : `<div class="tocc${taken >= cap ? ' full' : ''}" title="${taken} / ${cap} koltuk dolu">
+        <span class="pips" aria-hidden="true">${Array.from({ length: cap }, (_, k) => `<i${k < taken ? ' class="on"' : ''}></i>`).join('')}</span>
+        <b>${taken}/${cap}</b><span class="olabel">${taken >= cap ? 'Dolu' : taken === 0 ? 'Boş' : 'Oyuncu'}</span></div>`;
     return `<button class="tcard${S.wantJoined && S.tableId === id ? ' here' : ''}" type="button" role="listitem" data-table="${esc(id)}" style="--i:${i}" aria-label="Masa ${esc(n)}${dn ? ', krupiye ' + esc(dn.name) + ', aktif' : ''}">
       <span class="tno">Masa</span><span class="tname">${esc(n)}</span>${face}${who}${meta}<span class="tgo">${S.wantJoined && S.tableId === id ? 'Buradasın' : 'Katıl'}</span></button>`;
   }).join('');
