@@ -67,7 +67,7 @@ class TableManager extends EventEmitter {
     if (this.#tables.has(tableId)) throw new GameError('TABLE_EXISTS', 'Masa zaten var.');
     if (this.#tables.size >= this.#opts.maxTables) throw new GameError('TABLE_LIMIT', 'Masa limiti doldu.');
     const engine = new BlackjackEngine(tableId, { ...this.#opts.tableDefaults, ...config });
-    const table = { engine, timers: { betting: null, turn: null, nextRound: null } };
+    const table = { engine, timers: { betting: null, turn: null, nextRound: null }, deadlines: {} };
     this.#tables.set(tableId, table);
     this.#wireEngine(table);
     return engine.getPublicState();
@@ -113,7 +113,12 @@ class TableManager extends EventEmitter {
    * @returns {Object}
    */
   getTableState(tableId) {
-    return this.#requireTable(tableId).engine.getPublicState();
+    const table = this.#requireTable(tableId);
+    const state = table.engine.getPublicState();
+    // Süre göstergesi: bahis ya da hamle sayacı çalışıyorsa bitiş zamanını ekle.
+    const kind = state.phase === PHASES.BETTING ? 'betting' : state.phase === PHASES.PLAYER_TURNS ? 'turn' : null;
+    const d = kind && table.timers[kind] ? table.deadlines?.[kind] : null;
+    return d ? { ...state, timer: { kind, endsAt: d.endsAt, durationMs: d.durationMs, serverNow: Date.now() } } : state;
   }
 
   // ---------------------------------------------------------------- Oyuncu işlemleri
@@ -379,6 +384,8 @@ class TableManager extends EventEmitter {
     }, ms);
     if (handle && typeof handle.unref === 'function') handle.unref();
     table.timers[name] = handle;
+    // İstemci geri sayımı için bitiş zamanı (sunucu saatiyle).
+    (table.deadlines ??= {})[name] = { endsAt: Date.now() + ms, durationMs: ms };
   }
 
   /**
@@ -389,6 +396,7 @@ class TableManager extends EventEmitter {
   #clearTimer(table, name) {
     if (table.timers[name]) this.#opts.timers.clearTimeout(table.timers[name]);
     table.timers[name] = null;
+    if (table.deadlines) delete table.deadlines[name];
   }
 
   /**
