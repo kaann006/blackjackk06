@@ -110,6 +110,38 @@
   .panel {
     background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: var(--shadow-md);
   }
+  /* Masa seçim ekranı */
+  .lobby-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .lobby-head h2 { margin: 0; font-size: 1.25rem; }
+  .lobby-sub { margin: 4px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.4; max-width: 46ch; }
+  .table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .tcard {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 14px 14px;
+    border-radius: 20px; border: 1px solid var(--line); cursor: pointer; font: inherit; color: inherit; text-align: center;
+    background: linear-gradient(180deg, #fffaf0, #f6ecd6); box-shadow: var(--shadow-sm);
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+    animation: bubblePop .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  .tcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--gold); }
+  .tcard:active { transform: translateY(0) scale(.98); }
+  .tcard:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(201, 154, 60, .45), var(--shadow-md); }
+  .tcard.here { border-color: var(--emerald); box-shadow: 0 0 0 2px rgba(76, 135, 104, .25), var(--shadow-sm); }
+  .tcard .tno { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .tcard .tname { font-size: 1.15rem; font-weight: 800; margin-top: -4px; }
+  .tcard .tface { width: 72px; height: 72px; border-radius: 50%; overflow: hidden; border: 3px solid #fff8e8; box-shadow: var(--shadow-sm); background: radial-gradient(circle at 50% 30%, #fbf1d6, #ecd9a8); }
+  .tcard .tface svg { display: block; width: 100%; height: 100%; }
+  .tcard .tface.none { display: grid; place-items: center; font-size: 1.6rem; color: var(--gold); }
+  .tcard .tdealer { display: flex; align-items: center; gap: 7px; font-size: .92rem; font-weight: 700; }
+  .tcard .live { width: 10px; height: 10px; border-radius: 50%; background: #3fbf6a; box-shadow: 0 0 0 0 rgba(63, 191, 106, .55); animation: livePulse 2s ease-out infinite; flex: none; }
+  .tcard .tstate { font-size: .74rem; font-weight: 700; color: #2f7a4d; background: rgba(76, 135, 104, .12); padding: 2px 9px; border-radius: 999px; }
+  .tcard .tmeta { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tcard .tgo { margin-top: 2px; width: 100%; padding: 8px; border-radius: 12px; font-weight: 800; font-size: .88rem; color: #4a3508; background: linear-gradient(180deg, #e8c46a, #cf9f3c); border: 1px solid #b8892d; }
+  @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(63, 191, 106, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 191, 106, 0); } }
+  .dev-fields { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .dev-fields[hidden] { display: none; }
+  .dev-fields .actions { margin-top: 12px; }
+  body.in-lobby .topright .balance, body.in-lobby #settingsBtn { display: none; }
+  @media (prefers-reduced-motion: reduce) { .tcard, .tcard .live { animation: none; } }
   .connect h2 { margin: 0 0 12px; font-size: 1.02rem; }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
   .fields label { display: flex; flex-direction: column; gap: 6px; font-size: .8rem; color: var(--muted); }
@@ -515,7 +547,7 @@
     <div class="topright">
       <div id="connPill" class="pill online"><span class="dot"></span><span id="connText">Bağlı</span></div>
       <div class="balance">Bakiye <strong id="myBalance" class="num" data-key="bal:me:53eecb55-731c-4d86-8837-5c8036dbc7bf" data-val="980">980</strong><span id="balanceDelta" class="delta">+980</span></div>
-      <button id="settingsBtn" class="btn small ghost" type="button">Ayarlar</button>
+      <button id="settingsBtn" class="btn small ghost" type="button">Masalar</button>
     </div>
   </header>
 
@@ -564,27 +596,32 @@
     </div>
   </section>
 
-  <section id="connectCard" class="panel connect" hidden="">
-    <h2>Bağlantı</h2>
-    <div class="fields">
-      <label hidden="">Sunucu adresi
-        <input id="serverUrl" type="text" spellcheck="false" autocomplete="off" placeholder="http://localhost:3000">
-      </label>
-      <label hidden="">Oyuncu ID
-        <div class="inline">
-          <input id="playerId" type="text" spellcheck="false" autocomplete="off" maxlength="128" placeholder="player-1234">
-          <button id="randId" class="btn small" type="button" title="Rastgele ID üret">Yeni</button>
-        </div>
-      </label>
-      <label>Masa ID
-        <input id="tableId" type="text" spellcheck="false" autocomplete="off" maxlength="64" placeholder="table-1">
-      </label>
+  <section id="connectCard" class="panel connect lobby" hidden>
+    <div class="lobby-head">
+      <div>
+        <h2>Masa seçin</h2>
+        <p class="lobby-sub">Katılmak istediğiniz masaya dokunun. Yeşil nokta, masada krupiyenin görevde olduğunu gösterir.</p>
+      </div>
+      <button id="logoutBtn" class="btn small ghost" type="button">Çıkış yap</button>
     </div>
-    <div class="actions">
-      <button id="connectBtn" class="btn primary" type="button">Bağlan ve masaya katıl</button>
-      <button id="logoutBtn" class="btn ghost" type="button">Çıkış yap</button>
+    <div id="tableGrid" class="table-grid" role="list"></div>
+    <div id="devFields" class="dev-fields">
+      <div class="fields">
+        <label>Sunucu adresi
+          <input id="serverUrl" type="text" spellcheck="false" autocomplete="off" placeholder="http://localhost:3000">
+        </label>
+        <label>Oyuncu ID
+          <div class="inline">
+            <input id="playerId" type="text" spellcheck="false" autocomplete="off" maxlength="128" placeholder="player-1234">
+            <button id="randId" class="btn small" type="button" title="Rastgele ID üret">Yeni</button>
+          </div>
+        </label>
+        <label>Masa ID
+          <input id="tableId" type="text" spellcheck="false" autocomplete="off" maxlength="64" placeholder="table-1" value="table-1">
+        </label>
+      </div>
+      <div class="actions"><button id="connectBtn" class="btn primary" type="button">Bağlan ve masaya katıl</button></div>
     </div>
-    <p class="hint">Oyuncu ID her sekmede ayrı tutulur; aynı masayı farklı ID'lerle birden çok sekmede deneyebilirsiniz. Sunucu adresi <code>?server=http://...</code> ile de verilebilir.</p>
   </section>
 
   <main id="game" class="">
@@ -1218,15 +1255,98 @@ function renderVote() {
   S.voteTick = setInterval(tick, 250);
 }
 
+/* ---------- Masa seçim ekranı ---------- */
+const LOBBY_TABLES = ['table-1', 'table-2', 'table-3', 'table-4', 'table-5'];
+let lobbyTimer = null;
+S.lobby = null;
+async function fetchTables() {
+  const base = (els.serverUrl.value || S.url || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(base)) return;
+  try {
+    const r = await fetch(`${base}/tables`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    const list = Array.isArray(j) ? j : j.tables;
+    S.lobby = Array.isArray(list) ? list : null;
+    renderLobby();
+    return;
+  } catch { /* sunucuda /tables yok: krupiyeleri soketle öğren */ }
+  if (!S.lobby && !S.wantJoined && Date.now() - probeAt > 60000) probeDealers(base);
+  renderLobby();
+}
+
+/* /tables yoksa: masalara sırayla izleyici olarak girip aktif krupiyeyi okur, hemen çıkar (oyuncu koltuğa oturmaz). */
+let probeAt = 0, probeSock = null;
+function abortProbe() { try { probeSock?.disconnect(); } catch { /* yok say */ } probeSock = null; }
+async function probeDealers(base) {
+  if (probeSock || S.socket || S.wantJoined || (AUTH.on && !AUTH.session?.access_token)) return;
+  probeAt = Date.now();
+  try {
+    await loadSocketClient(base);
+    const auth = AUTH.on ? { token: AUTH.session.access_token } : { playerId: els.playerId.value.trim() };
+    const sock = probeSock = window.io(base, { auth, reconnection: false, forceNew: true });
+    await new Promise((res, rej) => { sock.once('connect', res); sock.once('connect_error', rej); setTimeout(() => rej(new Error('zaman aşımı')), 6000); });
+    const found = [];
+    for (const id of LOBBY_TABLES) {
+      if (probeSock !== sock || S.wantJoined) break;
+      const info = await new Promise((resolve) => {
+        const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 3500);
+        const on = (raw) => {
+          if (!raw || raw.tableId !== id) return;
+          clearTimeout(t); sock.off('table_update', on);
+          const d = raw.activeDealer || raw.dealer || null;
+          const seated = Array.isArray(raw.seats) ? raw.seats.filter(Boolean).length : null;
+          resolve({ tableId: id, dealer: d && typeof d === 'object' ? { id: d.id, name: d.name } : null, players: seated });
+        };
+        sock.on('table_update', on);
+        sock.emit('join_table', { tableId: id });
+      });
+      sock.emit('leave_table', {});
+      if (info) { found.push(info); S.lobby = [...found, ...LOBBY_TABLES.filter((x) => !found.some((f) => f.tableId === x)).map((x) => ({ tableId: x }))]; renderLobby(); }
+    }
+    sock.disconnect();
+  } catch { /* bağlantı kurulamadı: kartlar krupiyesiz kalır */ }
+  finally { probeSock = null; }
+}
+function renderLobby() {
+  const grid = $('#tableGrid');
+  if (!grid || els.connectCard.hidden) return;
+  const byId = new Map((S.lobby || []).map((t) => [t.tableId ?? t.id, t]));
+  const ids = S.lobby && S.lobby.length ? S.lobby.map((t) => t.tableId ?? t.id) : LOBBY_TABLES;
+  const html = ids.map((id, i) => {
+    const t = byId.get(id) || {};
+    const dn = t.dealer && (t.dealer.name || t.dealer.id) ? t.dealer : null;
+    const full = dn && DEALERS.find((d) => d.id === dn.id || d.name === dn.name);
+    const n = String(id).replace(/^table-/, '');
+    const players = Number.isFinite(t.players) ? t.players : Number.isFinite(t.seated) ? t.seated : null;
+    const face = full ? `<div class="tface">${avatarSvg(full)}</div>` : '<div class="tface none">♠</div>';
+    const who = dn
+      ? `<div class="tdealer"><span class="live" title="Aktif"></span>${esc(dn.name)}</div><span class="tstate">Aktif krupiye</span>`
+      : '<div class="tdealer">Krupiye hazırlanıyor</div>';
+    const meta = players == null ? '' : `<div class="tmeta">${players === 0 ? 'Masa boş' : `${players} oyuncu`}</div>`;
+    return `<button class="tcard${S.wantJoined && S.tableId === id ? ' here' : ''}" type="button" role="listitem" data-table="${esc(id)}" style="--i:${i}" aria-label="Masa ${esc(n)}${dn ? ', krupiye ' + esc(dn.name) + ', aktif' : ''}">
+      <span class="tno">Masa</span><span class="tname">${esc(n)}</span>${face}${who}${meta}<span class="tgo">${S.wantJoined && S.tableId === id ? 'Buradasın' : 'Katıl'}</span></button>`;
+  }).join('');
+  if (grid.dataset.sig !== html) { grid.dataset.sig = html; grid.innerHTML = html; }
+}
+function lobbyPoll(on) {
+  clearInterval(lobbyTimer);
+  if (on) { fetchTables(); lobbyTimer = setInterval(fetchTables, 6000); }
+}
+
 function layout() {
   els.authCard.hidden = !AUTH.on || !!AUTH.session;
   document.body.classList.toggle('on-auth', !els.authCard.hidden);
   els.connectCard.hidden = (AUTH.on && !AUTH.session) || (S.wantJoined && !S.settingsOpen);
   els.logoutBtn.hidden = !(AUTH.on && AUTH.session);
+  document.body.classList.toggle('in-lobby', !els.connectCard.hidden && !S.wantJoined);
+  $('#devFields').hidden = true; // sunucu adresi / oyuncu ID / masa ID alanları gösterilmez
+  const showing = !els.connectCard.hidden;
+  if (showing !== !!lobbyTimer) { lobbyPoll(showing); if (!showing) lobbyTimer = null; }
+  if (showing) renderLobby();
   chatEl('chat').hidden = !S.wantJoined;
   chatEl('chatTable').textContent = S.tableId || '';
   chatEl('chatInput').disabled = chatEl('chatSend').disabled = !S.connected;
-  for (const el of [els.serverUrl, els.playerId]) el.closest('label').hidden = AUTH.on;
   els.game.hidden = !S.wantJoined;
   els.game.classList.toggle('stale', S.stale);
 }
@@ -1728,6 +1848,7 @@ function setAuthTab(mode) {
 }
 
 async function connect() {
+  abortProbe();
   const url = els.serverUrl.value.trim().replace(/\/+$/, '');
   if (AUTH.on && !AUTH.session) return toast('Önce giriş yapın.', 'error', { title: 'Giriş' });
   const playerId = AUTH.on ? AUTH.session.user.id : els.playerId.value.trim();
@@ -1813,6 +1934,14 @@ function init() {
   $('#authGoogle').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } })));
   $('#authGuest').addEventListener('click', () => authDo(() => AUTH.sb.auth.signInAnonymously()));
   els.logoutBtn.addEventListener('click', () => AUTH.sb.auth.signOut());
+  $('#tableGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('.tcard');
+    if (!b) return;
+    els.tableId.value = b.dataset.table;
+    abortProbe();
+    if (S.wantJoined && S.tableId === b.dataset.table) { S.settingsOpen = false; layout(); return; }
+    connect();
+  });
   document.querySelectorAll('.au-tab').forEach((t) => t.addEventListener('click', () => setAuthTab(t.dataset.tab)));
   $('#authEye').addEventListener('click', () => { const show = els.authPass.type === 'password'; els.authPass.type = show ? 'text' : 'password'; $('#authEye').setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); });
   [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ($('#authLogin').hidden ? $('#authSignup') : $('#authLogin')).click(); }));
