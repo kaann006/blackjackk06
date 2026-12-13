@@ -24,8 +24,8 @@ function setup(opts = {}) {
 }
 const throwsCode = (fn, code) => assert.throws(fn, (e) => e instanceof DealerError && e.code === code);
 
-test('roster altı karakter: Cenk, Kaan, Enes, Gazanfer, Selma, Gürcan', () => {
-  assert.deepEqual(ROSTER.map((d) => d.name).sort(), ['Cenk', 'Enes', 'Gazanfer', 'Gürcan', 'Kaan', 'Selma']);
+test('roster yedi karakter: Cenk, Kaan, Enes, Gazanfer, Selma, Gürcan, Necla', () => {
+  assert.deepEqual(ROSTER.map((d) => d.name).sort(), ['Cenk', 'Enes', 'Gazanfer', 'Gürcan', 'Kaan', 'Necla', 'Selma']);
 });
 
 test('açılışta beş masaya beş farklı krupiye atanır, biri yedek kalır', () => {
@@ -34,7 +34,7 @@ test('açılışta beş masaya beş farklı krupiye atanır, biri yedek kalır',
     const { reserve } = m.assignStartup(TABLES);
     const ids = TABLES.map((t) => m.getDealer(t).id);
     assert.equal(new Set(ids).size, 5);
-    assert.equal(reserve.length, 1);
+    assert.equal(reserve.length, 2);
     assert.ok(!ids.includes(reserve[0]));
   }
 });

@@ -1,7 +1,7 @@
-<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html>
+<!-- saved from url=(0034)https://blackjackk06.onrender.com/ -->
+<html lang="tr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blackjack</title>
 <style>
@@ -158,6 +158,28 @@
     background: rgba(251, 246, 234, .92); color: #4b4234; font-size: .92rem; border: 1px solid rgba(221, 209, 186, .9);
     box-shadow: var(--shadow-sm); transition: background .5s var(--ease), color .4s;
   }
+  /* Süre göstergesi: kısalan çizgi + saniye */
+  .timer {
+    --tc: var(--emerald);
+    display: flex; align-items: center; gap: 12px; width: min(420px, 92%); margin: 8px auto 0;
+    padding: 8px 14px; border-radius: 999px; background: rgba(255, 250, 240, .92);
+    border: 1px solid rgba(221, 209, 186, .95); box-shadow: var(--shadow-sm);
+    animation: bubblePop .35s var(--ease) both;
+  }
+  .timer[hidden] { display: none; }
+  .timer .t-label { font-size: .8rem; font-weight: 700; color: #5a4a2c; white-space: nowrap; letter-spacing: .01em; }
+  .timer .t-track { flex: 1; height: 8px; border-radius: 999px; background: rgba(90, 74, 44, .12); overflow: hidden; }
+  .timer .t-fill { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--tc); transform-origin: left center; transition: background-color .4s ease; }
+  .timer .t-sec {
+    min-width: 2.2ch; text-align: right; font-weight: 800; font-size: 1.15rem; line-height: 1;
+    font-variant-numeric: tabular-nums; color: var(--tc); transition: color .4s ease;
+  }
+  .timer.warn { --tc: var(--gold); }
+  .timer.danger { --tc: var(--rose); }
+  .timer.danger .t-sec { animation: timerPulse .8s ease-in-out infinite; }
+  .timer.mine { border-color: var(--tc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 22%, transparent), var(--shadow-sm); }
+  @keyframes timerPulse { 50% { transform: scale(1.18); } }
+  @media (prefers-reduced-motion: reduce) { .timer, .timer.danger .t-sec { animation: none; } }
   .status.turn { background: linear-gradient(180deg, #f8e9bc, #eed79b); color: #5a420a; font-weight: 700; }
 
   /* ---------- Cards ---------- */
@@ -460,24 +482,24 @@
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   }
 </style>
-</head>
-<body>
-<div id="banner" class="banner" role="status"></div>
+<style></style><script src="./Blackjack_files/supabase.js.indir"></script><script src="./Blackjack_files/socket.io.js.indir"></script></head>
+<body class="">
+<div id="banner" class="banner" role="status">Sunucu bağlantısı kesildi · yeniden bağlanılıyor…</div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
 
-<aside id="chat" class="chat" hidden aria-label="Masa sohbeti">
-  <section id="chatPanel" class="chat-panel" hidden>
-    <header class="chat-head"><b>Masa sohbeti</b><small id="chatTable"></small><button id="chatClose" class="chat-x" type="button" aria-label="Sohbeti kapat">×</button></header>
-    <div id="chatList" class="chat-list" role="log" aria-live="polite"></div>
+<aside id="chat" class="chat" aria-label="Masa sohbeti">
+  <section id="chatPanel" class="chat-panel" hidden="">
+    <header class="chat-head"><b>Masa sohbeti</b><small id="chatTable">table-2</small><button id="chatClose" class="chat-x" type="button" aria-label="Sohbeti kapat">×</button></header>
+    <div id="chatList" class="chat-list" role="log" aria-live="polite"><div class="chat-empty" id="chatEmpty">Henüz mesaj yok. İlk mesajı sen yaz!</div></div>
     <form id="chatForm" class="chat-form" autocomplete="off">
       <input id="chatInput" type="text" maxlength="200" placeholder="Mesaj yaz…" aria-label="Mesaj">
-      <button id="chatSend" class="chat-send" type="submit" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z"/></svg></button>
+      <button id="chatSend" class="chat-send" type="submit" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12.6 2-12.6 2z"></path></svg></button>
     </form>
   </section>
-  <div id="chatPeek" class="chat-peek" hidden></div>
+  <div id="chatPeek" class="chat-peek" hidden=""></div>
   <button id="chatFab" class="chat-fab" type="button" aria-label="Sohbeti aç">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>
-    <span id="chatBadge" class="chat-badge" hidden></span>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path></svg>
+    <span id="chatBadge" class="chat-badge" hidden="">+0</span>
   </button>
 </aside>
 
@@ -487,17 +509,17 @@
       <div class="logo">♠</div>
       <div>
         <h1>Blackjack</h1>
-        <p id="tableLabel">Masaya katılın</p>
+        <p id="tableLabel">Masa · table-2</p>
       </div>
     </div>
     <div class="topright">
-      <div id="connPill" class="pill offline"><span class="dot"></span><span id="connText">Bağlı değil</span></div>
-      <div class="balance">Bakiye <strong id="myBalance">—</strong><span id="balanceDelta" class="delta"></span></div>
+      <div id="connPill" class="pill online"><span class="dot"></span><span id="connText">Bağlı</span></div>
+      <div class="balance">Bakiye <strong id="myBalance" class="num" data-key="bal:me:53eecb55-731c-4d86-8837-5c8036dbc7bf" data-val="980">980</strong><span id="balanceDelta" class="delta">+980</span></div>
       <button id="settingsBtn" class="btn small ghost" type="button">Ayarlar</button>
     </div>
   </header>
 
-  <section id="authCard" class="au" hidden>
+  <section id="authCard" class="au" hidden="">
     <div class="au-bg" aria-hidden="true"><i>♠</i><i>♥</i><i>♣</i><i>♦</i><i>♠</i><i>♦</i></div>
     <div class="au-box">
       <div class="au-hero" aria-hidden="true">
@@ -515,11 +537,11 @@
 
       <div class="au-social">
         <button id="authGoogle" class="au-btn" type="button">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.2 7-17.6z"></path><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"></path><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"></path></svg>
           <span>Google ile devam et</span>
         </button>
         <button id="authGuest" class="au-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
           <span>Misafir olarak oyna</span>
         </button>
       </div>
@@ -527,28 +549,28 @@
       <div class="au-or"><span>veya e-posta ile</span></div>
 
       <label class="au-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>
         <input id="authEmail" type="email" autocomplete="email" spellcheck="false" placeholder="E-posta adresi" aria-label="E-posta">
       </label>
       <label class="au-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
         <input id="authPass" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)" aria-label="Şifre">
         <button id="authEye" class="au-eye" type="button" aria-label="Şifreyi göster">👁</button>
       </label>
       <div id="authMsg" class="au-msg" role="alert"></div>
       <button id="authLogin" class="au-go" type="button">Giriş yap</button>
-      <button id="authSignup" class="au-go" type="button" hidden>Hesap oluştur</button>
-      <p class="au-foot">Devam ederek <a href="/privacy" target="_blank" rel="noopener">gizlilik politikasını</a> kabul etmiş olursun.</p>
+      <button id="authSignup" class="au-go" type="button" hidden="">Hesap oluştur</button>
+      <p class="au-foot">Devam ederek <a href="https://blackjackk06.onrender.com/privacy" target="_blank" rel="noopener">gizlilik politikasını</a> kabul etmiş olursun.</p>
     </div>
   </section>
 
-  <section id="connectCard" class="panel connect">
+  <section id="connectCard" class="panel connect" hidden="">
     <h2>Bağlantı</h2>
     <div class="fields">
-      <label>Sunucu adresi
+      <label hidden="">Sunucu adresi
         <input id="serverUrl" type="text" spellcheck="false" autocomplete="off" placeholder="http://localhost:3000">
       </label>
-      <label>Oyuncu ID
+      <label hidden="">Oyuncu ID
         <div class="inline">
           <input id="playerId" type="text" spellcheck="false" autocomplete="off" maxlength="128" placeholder="player-1234">
           <button id="randId" class="btn small" type="button" title="Rastgele ID üret">Yeni</button>
@@ -560,60 +582,84 @@
     </div>
     <div class="actions">
       <button id="connectBtn" class="btn primary" type="button">Bağlan ve masaya katıl</button>
-      <button id="logoutBtn" class="btn ghost" type="button" hidden>Çıkış yap</button>
+      <button id="logoutBtn" class="btn ghost" type="button">Çıkış yap</button>
     </div>
     <p class="hint">Oyuncu ID her sekmede ayrı tutulur; aynı masayı farklı ID'lerle birden çok sekmede deneyebilirsiniz. Sunucu adresi <code>?server=http://...</code> ile de verilebilir.</p>
   </section>
 
-  <main id="game" hidden>
-    <ol id="steps" class="steps" aria-label="El aşamaları"></ol>
+  <main id="game" class="">
+    <ol id="steps" class="steps" aria-label="El aşamaları"><li class="">Bahis</li><li class="">Dağıtım</li><li class="on">Oyuncular</li><li class="">Krupiye</li><li class="">Sonuç</li></ol>
 
     <section class="felt">
       <div class="dealer-stage">
         <div class="dealer-person">
-          <div id="dealerAvatar" class="d-avatar" aria-hidden="true"></div>
-          <div id="bubble" class="bubble pop" role="status" aria-live="polite">Hoş geldiniz efendim.</div>
+          <div id="dealerAvatar" class="d-avatar" aria-hidden="true" title="Krupiye Selma" style="--hair: #efcf80;"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path class="hair" d="M26 52 C16 16 44 5 60 5 C82 5 104 16 94 52 C101 70 99 92 110 110 C94 114 84 106 80 96 L40 96 C36 106 26 114 10 110 C21 92 19 70 26 52 Z"></path><path d="M22 72 C19 86 21 98 12 108 M98 72 C101 86 99 98 108 108 M30 58 C26 76 28 92 22 102 M90 58 C94 76 92 92 98 102" stroke="#fbe9ad" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"></path><path d="M17 84 C16 94 17 102 10 109 M103 84 C104 94 103 102 110 109" stroke="#c99a3c" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"></path><path d="M8 120 C10 102 28 94 46 92 L74 92 C92 94 110 102 112 120 Z" fill="#8c1d3f"></path><path d="M46 92 L60 100 L74 92 Z" fill="#ecc3a0"></path><path class="hair" d="M30 74 C24 88 26 100 16 110 C30 112 40 102 42 90 Z"></path><path class="hair" d="M90 74 C96 88 94 100 104 110 C90 112 80 102 78 90 Z"></path><path d="M28 86 C27 94 24 101 20 106 M92 86 C93 94 96 101 100 106" stroke="#fbe9ad" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"></path><path d="M47 93 Q60 103 73 93" stroke="#c99a3c" stroke-width="1.4" fill="none"></path><circle cx="60" cy="100" r="2.2" fill="#fff4cf" stroke="#c99a3c" stroke-width="1"></circle>
+<rect x="51" y="74" width="18" height="18" rx="6" fill="#ecc3a0"></rect><circle cx="33" cy="54" r="5.5" fill="#f2cfb0"></circle><circle cx="87" cy="54" r="5.5" fill="#f2cfb0"></circle><path d="M33 59 L33 63 M87 59 L87 63" stroke="#c99a3c" stroke-width="1"></path><circle cx="33" cy="65" r="2.6" fill="#fffaf0" stroke="#d9cfae" stroke-width=".7"></circle><circle cx="87" cy="65" r="2.6" fill="#fffaf0" stroke="#d9cfae" stroke-width=".7"></circle>
+<ellipse cx="60" cy="52" rx="27" ry="31" fill="#f7dbc0"></ellipse><path class="hair" d="M29 56 C20 20 46 7 62 8 C86 9 98 28 91 56 C89 42 82 31 72 27 C60 24 46 30 38 42 C34 47 31 52 29 56 Z"></path><path d="M42 21 C54 14 70 14 82 23 M36 32 C40 26 46 22 52 20" stroke="#fbe9ad" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"></path>
+<path class="hair-s" style="stroke:#b3853f" d="M40 43 Q49 38 56 42" stroke-width="2" fill="none" stroke-linecap="round"></path><path class="hair-s" style="stroke:#b3853f" d="M64 42 Q71 38 80 43" stroke-width="2" fill="none" stroke-linecap="round"></path>
+<path d="M42.5 48.8 Q49 41.5 55.5 48.8 Q49 45.8 42.5 48.8 Z" fill="#d9a066" opacity=".65"></path><path d="M64.5 48.8 Q71 41.5 77.5 48.8 Q71 45.8 64.5 48.8 Z" fill="#d9a066" opacity=".65"></path><ellipse cx="49" cy="52" rx="3.6" ry="4" fill="#5d93ad"></ellipse><ellipse cx="49" cy="52" rx="1.9" ry="2.3" fill="#1d2a31"></ellipse><ellipse cx="71" cy="52" rx="3.6" ry="4" fill="#5d93ad"></ellipse><ellipse cx="71" cy="52" rx="1.9" ry="2.3" fill="#1d2a31"></ellipse><circle cx="50.2" cy="50.6" r="1" fill="#fffaf0"></circle><circle cx="72.2" cy="50.6" r="1" fill="#fffaf0"></circle>
+<ellipse class="eye-lid" cx="49" cy="48.6" rx="4.4" ry="5.4" fill="#f7dbc0"></ellipse><ellipse class="eye-lid" cx="71" cy="48.6" rx="4.4" ry="5.4" fill="#f7dbc0"></ellipse><path d="M44.5 49.5 L41.5 46.5 M47.5 47.6 L46 44 M75.5 49.5 L78.5 46.5 M72.5 47.6 L74 44" stroke="#2f2a22" stroke-width="1.4" stroke-linecap="round"></path><path d="M43.5 50 Q49 46.8 54.5 49.8 M44.5 50.4 L40.5 47.6 M66 49.8 Q71 46.8 76.5 50 M75.5 50.4 L79.5 47.6" stroke="#2a211c" stroke-width="1.5" fill="none" stroke-linecap="round"></path>
+<circle cx="42" cy="62" r="5.5" fill="#e88a8f" opacity="0.4"></circle><circle cx="78" cy="62" r="5.5" fill="#e88a8f" opacity="0.4"></circle>
+<path d="M58 56 Q56 64 60 65 Q64 64 62 56" stroke="#d3a07c" stroke-width="1.6" fill="none" stroke-linecap="round"></path><path class="mouth-smile" d="M50 76 Q55 72.5 60 74.8 Q65 72.5 70 76 Q60 85 50 76 Z" fill="#d6455d" stroke="#bf3a52" stroke-width="1" stroke-linejoin="round"></path><path class="mouth-smile" d="M55 79.5 Q60 81.5 65 79.5" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".55"></path><circle cx="67" cy="70" r="0.9" fill="#5a3a2c"></circle>
+<ellipse class="mouth-open" cx="60" cy="76" rx="6.5" ry="5" fill="#8a4a40"></ellipse></svg></div>
+          <div id="bubble" class="bubble pop" role="status" aria-live="polite">Bahisleri alalım, bana şans getir.</div>
         </div>
-        <div id="dealer" class="dealer"></div>
+        <div id="dealer" class="dealer"><span class="tag">Krupiye Selma</span><div class="noh" style="color:rgba(251,246,232,.85)">Kart bekleniyor</div></div>
       </div>
-      <div id="status" class="status" role="status"></div>
-      <div id="seats" class="seats"></div>
+      <div id="status" class="status" role="status">Oyuncular oynuyor</div>
+      <div id="timer" class="timer" hidden role="timer" aria-live="off">
+        <span class="t-label"></span>
+        <div class="t-track"><i class="t-fill"></i></div>
+        <span class="t-sec" aria-label="Kalan süre"></span>
+      </div>
+      <div id="seats" class="seats"><div class="seat empty" data-i="0"><div class="seat-no">Koltuk 1</div><div class="muted">Boş</div>
+      <button class="btn small" type="button" data-act="sit" data-seat="0" disabled="">Otur</button></div><div class="seat mine " data-i="1">
+    <div class="seat-no">Koltuk 2</div>
+    <div class="who"><span class="avatar" style="background:#6c8c68">M</span>
+      <span class="name" title="Misafir-53ee">Misafir-53ee</span><span class="me-tag">Sen</span></div>
+    <div class="seat-bal">Bakiye <b class="num" data-key="bal:1:53eecb55-731c-4d86-8837-5c8036dbc7bf" data-val="980">980</b></div>
+    <div class="hands"><div class="noh">Bahis bekleniyor</div></div>
+    <button class="btn small" type="button" data-act="stand_up">Kalk</button>
+  </div><div class="seat empty" data-i="2"><div class="seat-no">Koltuk 3</div><div class="muted">Boş</div>
+      <button class="btn small" type="button" data-act="sit" data-seat="2" disabled="">Otur</button></div><div class="seat empty" data-i="3"><div class="seat-no">Koltuk 4</div><div class="muted">Boş</div>
+      <button class="btn small" type="button" data-act="sit" data-seat="3" disabled="">Otur</button></div><div class="seat empty" data-i="4"><div class="seat-no">Koltuk 5</div><div class="muted">Boş</div>
+      <button class="btn small" type="button" data-act="sit" data-seat="4" disabled="">Otur</button></div></div>
     </section>
 
     <section class="controls">
-      <div id="betPanel" class="panel bet-panel">
+      <div id="betPanel" class="panel bet-panel off">
         <h3>Bahis</h3>
-        <div id="chips" class="chips"></div>
+        <div id="chips" class="chips"><button class="chip" type="button" data-chip="5" style="--c:#9a8f7b" aria-label="5 ekle" disabled="">5</button><button class="chip" type="button" data-chip="10" style="--c:#6c8c68" aria-label="10 ekle" disabled="">10</button><button class="chip" type="button" data-chip="25" style="--c:#b9805a" aria-label="25 ekle" disabled="">25</button><button class="chip" type="button" data-chip="50" style="--c:#c99a3c" aria-label="50 ekle" disabled="">50</button><button class="chip" type="button" data-chip="100" style="--c:#7a7396" aria-label="100 ekle" disabled="">100</button></div>
         <div class="bet-row">
-          <input id="betInput" type="number" min="1" step="1" inputmode="numeric" value="10" aria-label="Bahis miktarı">
-          <button id="betClear" class="btn small ghost" type="button">Temizle</button>
-          <button id="betBtn" class="btn primary" type="button">Bahsi koy</button>
+          <input id="betInput" type="number" min="1" step="1" inputmode="numeric" value="10" aria-label="Bahis miktarı" disabled="">
+          <button id="betClear" class="btn small ghost" type="button" disabled="">Temizle</button>
+          <button id="betBtn" class="btn primary" type="button" disabled="">Bahsi koy</button>
         </div>
-        <p id="betHint" class="bet-hint"></p>
+        <p id="betHint" class="bet-hint">Bahis şu an kapalı; yeni el beklenir.</p>
       </div>
 
       <div id="actionsPanel" class="panel actions-panel">
         <h3>Hamleler</h3>
         <div class="actions-grid">
-          <button class="act" data-a="hit" type="button" disabled><b>Hit</b><small>Kart çek · H</small></button>
-          <button class="act" data-a="stand" type="button" disabled><b>Stand</b><small>Dur · S</small></button>
-          <button class="act" data-a="double" type="button" disabled><b>Double</b><small>Bahsi ikiye katla · D</small></button>
-          <button class="act" data-a="split" type="button" disabled><b>Split</b><small>Eli böl · P</small></button>
+          <button class="act" data-a="hit" type="button" disabled=""><b>Hit</b><small>Kart çek · H</small></button>
+          <button class="act" data-a="stand" type="button" disabled=""><b>Stand</b><small>Dur · S</small></button>
+          <button class="act" data-a="double" type="button" disabled=""><b>Double</b><small>Bahsi ikiye katla · D</small></button>
+          <button class="act" data-a="split" type="button" disabled=""><b>Split</b><small>Eli böl · P</small></button>
         </div>
       </div>
     </section>
 
-    <section id="voteBox" class="panel votebox" hidden>
+    <section id="voteBox" class="panel votebox" hidden="">
       <div class="v-info"><b id="voteText"></b><span id="voteCount"></span></div>
-      <div class="v-btns">
+      <div class="v-btns" hidden="">
         <button id="voteYes" class="btn primary small" type="button">Değişsin</button>
         <button id="voteNo" class="btn small" type="button">Kalsın</button>
       </div>
-      <div id="voteBar" class="v-bar"></div>
+      <div id="voteBar" class="v-bar" hidden=""></div>
     </section>
 
     <div class="foot">
-      <button id="dealerBtn" class="btn" type="button">Krupiyeyi değiştir</button>
+      <button id="dealerBtn" class="btn" type="button" title="">Krupiyeyi değiştir</button>
       <button id="leaveBtn" class="btn ghost" type="button">Masadan ayrıl</button>
     </div>
   </main>
@@ -1045,6 +1091,31 @@ function statusText(st, mine) {
     default: return mine ? 'Yeni el için bahis koyun' : 'Bir koltuğa oturup bahis koyarak başlayın';
   }
 }
+const TURN_MS = 20000, BET_MS = 15000; // sunucu süre göndermezse varsayılan (table-manager.js ile aynı)
+let timerRaf = 0;
+function renderTimer(st) {
+  const box = $('#timer');
+  cancelAnimationFrame(timerRaf);
+  const t = S.timer;
+  const kindOk = t && ((t.kind === 'turn' && st.phaseKey === 'player') || (t.kind === 'betting' && st.phaseKey === 'betting'));
+  if (!kindOk || !S.connected) { box.hidden = true; return; }
+  box.hidden = false;
+  box.classList.toggle('mine', t.kind === 'turn' ? st.isMyTurn : true);
+  $('.t-label', box).textContent = t.kind === 'betting' ? 'Bahis süresi'
+    : st.isMyTurn ? 'Sıra sizde' : st.activeSeat != null ? `Sıra ${st.activeSeat + 1}. koltukta` : 'Sıra';
+  const fill = $('.t-fill', box), sec = $('.t-sec', box);
+  const tick = () => {
+    const left = Math.max(0, t.endsLocal - Date.now());
+    fill.style.transform = `scaleX(${Math.min(1, left / t.durationMs)})`;
+    const n = Math.ceil(left / 1000);
+    if (sec.textContent !== String(n)) sec.textContent = String(n);
+    box.classList.toggle('danger', left <= 5000);
+    box.classList.toggle('warn', left > 5000 && left <= 10000);
+    if (left > 0) timerRaf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
 function renderStatus(st, mine) {
   els.status.textContent = statusText(st, mine);
   els.status.classList.toggle('turn', st.isMyTurn);
@@ -1170,6 +1241,7 @@ function render() {
   renderDealer(st);
   renderSeats(st, mine);
   renderStatus(st, mine);
+  renderTimer(st);
   updateControls(st, mine);
   renderVote();
   syncNums();
@@ -1248,6 +1320,15 @@ const DEALERS = [
     seated: ['Buyurun efendim, yeriniz hazır.'], betting: ['Bahislerinizi alalım efendim.'],
     myTurn: ['Sıra sizde efendim, kararınızı bekliyorum.'], win: ['Tebrikler efendim, güzel el.'],
     lose: ['Bu el kasada efendim, bir sonrakine bakalım.'], push: ['Berabere efendim, bahsiniz iade.'] } },
+  { id: 'necla', name: 'Necla', hair: '#2c211d', f: true, lips: '#b5535f', top: '#5a3f7a', deep: 104, h: 'canım', lines: {
+    greet: ['Ben {ad}, hoş geldin canım. Çay mı söyleyelim, kart mı dağıtalım?', 'Hoş geldin canım, masa senin.'],
+    seated: ['Otur canım, rahatına bak.'], betting: ['Bahislerini alalım canım, bol şans.'],
+    betPlaced: ['Aferin canım, hayırlısı olsun.'], dealing: ['Kartlar geliyor canım, nazar değmesin.'],
+    myTurn: ['Sıra sende canım, düşün taşın.'], dealer: ['Şimdi ben oynuyorum canım, dua et.'],
+    win: ['Maşallah canım, kazandın!', 'Helal olsun canım, güzel oynadın.'],
+    blackjack: ['Blackjack! Maşallah canım, nazar değmesin.'], lose: ['Olsun canım, şans bu, gelir gider.'],
+    bust: ['Battın canım, geçmiş olsun.'], push: ['Berabere canım, bir el daha?'],
+    dealerBust: ['Patladım canım, bu el senin.'], dealerBustWin: ['Kasa battı canım, tebrikler!'] } },
 ];
 const currentDealer = () => DEALERS.find((d) => d.id === S.dealerId) || { id: S.dealerId, name: S.dealerName || 'Krupiye', hair: '#4a3a2c', stache: true };
 
@@ -1384,8 +1465,23 @@ function handleUpdate(raw) {
   if (raw && typeof raw === 'object' && typeof raw.tableId === 'string' && raw.tableId !== S.tableId) return;
   clearTimeout(S.joinTimer);
   syncDealerSnapshot(raw);
+  // Sunucu süre bilgisi gönderirse (timer.endsAt/serverNow) yerel saate çevrilir; saat farkı etkilemez.
+  const tm = raw && typeof raw === 'object' ? raw.timer : null;
+  S.timer = tm && Number.isFinite(tm.endsAt) && Number.isFinite(tm.serverNow) && Number.isFinite(tm.durationMs)
+    ? { kind: tm.kind, durationMs: tm.durationMs, endsLocal: Date.now() + (tm.endsAt - tm.serverNow), server: true } : null;
   const prev = S.state;
   const next = normalize(raw, S.playerId);
+  // Sunucu süre göndermiyorsa (eski sunucu) sayaç, el/sıra değişiminden itibaren yerelde başlatılır.
+  if (!S.timer) {
+    const act = next.activeSeat != null ? next.seats[next.activeSeat] : null;
+    const sig = next.phaseKey === 'player'
+      ? `t|${next.activeSeat}|${act ? act.activeHand + ':' + act.hands.map((h) => h.cards.length).join(',') : ''}`
+      : next.phaseKey === 'betting' ? 'b' : '';
+    if (sig && sig !== S.timerSig) S.localTimer = { kind: sig[0] === 't' ? 'turn' : 'betting', durationMs: sig[0] === 't' ? TURN_MS : BET_MS, endsLocal: Date.now() + (sig[0] === 't' ? TURN_MS : BET_MS) };
+    if (!sig) S.localTimer = null;
+    S.timerSig = sig;
+    S.timer = S.localTimer;
+  } else { S.timerSig = ''; S.localTimer = null; }
   skipAnim = prev === null;
   S.state = next;
   S.stale = false;
@@ -1769,5 +1865,6 @@ function init() {
 init();
 })();
 </script>
-</body>
-</html>
+
+
+</body></html>

@@ -15,6 +15,7 @@ const ROSTER = Object.freeze([
   Object.freeze({ id: 'gazanfer', name: 'Gazanfer', portraitKey: 'gazanfer' }),
   Object.freeze({ id: 'selma', name: 'Selma', portraitKey: 'selma' }),
   Object.freeze({ id: 'gurcan', name: 'Gürcan', portraitKey: 'gurcan' }),
+  Object.freeze({ id: 'necla', name: 'Necla', portraitKey: 'necla' }),
 ]);
 
 class DealerError extends Error {
@@ -41,6 +42,7 @@ function createDealerManager({
   const pending = new Map();   // tableId -> dealerId (kabul edildi, el bitince uygulanır)
   const votes = new Map();     // tableId -> aktif oylama
   const cooldownUntil = new Map();
+  const previous = new Map();  // tableId -> bir önceki krupiye (iki kişi arasında gidip gelmeyi önler)
   let seq = 0;
 
   const shuffle = (list) => {
@@ -65,7 +67,11 @@ function createDealerManager({
     const used = new Set();
     for (const [id, d] of dealers) if (id !== tableId) used.add(d);
     for (const [id, d] of pending) if (id !== tableId) used.add(d);
-    let pool = roster.filter((d) => d.id !== current && !used.has(d.id));
+    const free = roster.filter((d) => d.id !== current && !used.has(d.id));
+    // Boştakiler arasında, mümkünse bir önceki krupiyeye geri dönme: kadro içinde dönerek ilerler.
+    let pool = free.filter((d) => d.id !== previous.get(tableId));
+    if (pool.length === 0) pool = free;
+    if (pool.length === 0) pool = roster.filter((d) => d.id !== current && d.id !== previous.get(tableId));
     if (pool.length === 0) pool = roster.filter((d) => d.id !== current);
     if (pool.length === 0) pool = [...roster];
     return pool[Math.floor(rng() * pool.length)].id;
@@ -149,10 +155,11 @@ function createDealerManager({
   function applyPending(tableId) {
     const nextId = pending.get(tableId);
     if (!nextId) return null;
-    const previous = getDealer(tableId);
+    const prevDealer = getDealer(tableId);
+    previous.set(tableId, prevDealer.id);
     dealers.set(tableId, nextId);
     pending.delete(tableId);
-    const payload = { tableId, dealer: byId.get(nextId), previous, transitionId: ++seq, animationMs };
+    const payload = { tableId, dealer: byId.get(nextId), previous: prevDealer, transitionId: ++seq, animationMs };
     emit('dealer_changed', tableId, payload);
     return payload;
   }
