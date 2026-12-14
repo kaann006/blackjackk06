@@ -10,35 +10,24 @@
  *   stand_up      {}
  *   place_bet     { amount }
  *   player_action { action: 'hit' | 'stand' | 'double' | 'split' }
+ *   chat_send     { text }   (en fazla 200 karakter)
+ *   get_session   {}         -> 'session'
+ *   get_daily_reward {}      -> 'daily_reward'
+ *   claim_daily_reward {}    -> 'daily_reward' (+ 'session')  (yalnızca masada değilken)
  *   leave_table   {}
  *
  * Sunucu -> istemci:
+ *   chat_message  { id, tableId, playerId, name, text, ts }  (yalnızca o masanın odasına)
+ *   chat_history  { tableId, messages: [...] }  (masaya katılan sokete, son 50 mesaj)
+ *   session       { name, isGuest, balance }
+ *   daily_reward  { status: available|wait|completed|guest|claimed, ... }
  *   table_update  masa durumu (odadaki her sokete, o oyuncunun görünümüyle)
  *   error_message { event, code, message } (yalnızca ilgili sokete)
  *
- * Kimlik: istemci `socket.handshake.auth.token` ile Supabase access token'ını gönderir;
- * sunucu bunu Supabase'e sorarak doğrular ve oyuncu kimliğini (uuid) token'dan alır.
- * Geliştirmede (REQUIRE_AUTH=false) token yoksa eski `auth.playerId` yöntemi kullanılır.
- *
- * Ek olaylar (istemci -> sunucu): get_session, get_daily_reward, claim_daily_reward,
- *                                 chat_send { text },
- *                                 dealer_vote_start { tableId }
- *                                 dealer_vote_cast { tableId, voteId, choice: 'yes' | 'no' }
- * Ek olaylar (sunucu -> istemci): session { playerId, name, isGuest, authed, balance },
- *                                 daily_reward { status, ... },
- *                                 chat_history [...], chat_message {...},
- *                                 dealer_vote_started / dealer_vote_update { tableId, voteId, requestedBy,
- *                                   eligibleCount, requiredYes, yesCount, noCount, expiresAt, remainingMs,
- *                                   durationMs, myVote, canVote },
- *                                 dealer_vote_result { tableId, voteId, status: accepted|rejected|expired,
- *                                   reason, yesCount, noCount, eligibleCount, requiredYes, pendingApply },
- *                                 dealer_changed { tableId, dealer, previous, transitionId, animationMs }
- * table_update'e eklenen alanlar: activeDealer, pendingDealer, dealerVote
- *   (motorun kendi `dealer` alanı krupiyenin elidir; çakışmasın diye `activeDealer` kullanılır).
- *
- * Krupiye kuralları dealers.js içindedir (DEALER_SYSTEM.md): 6 karakter, açılışta 5 masaya rastgele
- * dağıtım, oylama (15 sn, eşik floor(N/2)+1, yalnızca oturan oyuncular, seçmen sayısı sabit,
- * 30 sn bekleme) ve kabul edilen değişimin el bitince uygulanması.
+ * Kimlik: SUPABASE_URL + SUPABASE_ANON_KEY tanımlıysa her bağlantı `handshake.auth.token`
+ * (Supabase erişim token'ı) ile doğrulanır; oyuncu kimliği token'daki kullanıcı kimliğidir.
+ * Tanımlı değilse yalnızca geliştirmede `handshake.auth.playerId` kabul edilir.
+ * Tarayıcı `GET /config` ile Supabase adresini ve anon anahtarı alıp giriş ekranını açar.
  */
 
 require('dotenv').config();
@@ -49,9 +38,11 @@ const express = require('express');
 const cors = require('cors');
 const { Server } = require('socket.io');
 
-const { createPayoutHandler, getPlayerBalance } = require('./supabase-payout');
-const { verifyAccessToken, getDailyRewardStatus, claimDailyReward } = require('./supabase-auth');
-const { createDealerManager, isSafePhase, seatedPlayerIds } = require('./dealers');
+const { createPayoutHandler, getPlayerBalance, getSupabase } = require('./supabase-payout');
+const { attachLobbyHub } = require('./lobby-hub');
+const { attachSocial } = require('./social');
+const { createDealerManager, isSafePhase, seatedPlayerIds, DealerError } = require('./dealers');
+const { AuthError, RewardError, createTokenVerifier, createAccountService } = require('./account');
 
 /* -------------------------------------------------------------------------- */
 /* Sabitler                                                                   */
@@ -73,7 +64,7 @@ const PLAYER_ID_PATTERN = /^[\w:.@-]{1,128}$/;
 
 /**
  * Açılabilecek masalar. `ALLOWED_TABLES` (virgülle ayrılmış) ile belirlenir.
- * Canlıda (NODE_ENV=production) tanımlı değilse yalnızca table-1, table-2, table-3.
+ * Canlıda (NODE_ENV=production) tanımlı değilse table-1 ... table-5 (5 masa hedefi).
  * Geliştirmede tanımlı değilse her masa ID'si kabul edilir.
  * Böylece kimse rastgele masa ID'leriyle sunucu belleğini dolduramaz.
  */
@@ -86,18 +77,11 @@ const ALLOWED_TABLES = (() => {
 /** Bir soketin saniyede gönderebileceği en çok olay sayısı. */
 const MAX_EVENTS_PER_SECOND = 15;
 
-/** Sohbet sınırları. */
-const CHAT_MAX_LENGTH = 200;       // karakter
-const CHAT_HISTORY_SIZE = 50;      // masa başına saklanan mesaj
-const CHAT_MIN_INTERVAL_MS = 1200; // aynı oyuncunun iki mesajı arasındaki en kısa süre
-
-/**
- * Giriş zorunlu mu? `REQUIRE_AUTH=true/false` ile belirlenir.
- * Tanımsızsa: canlıda (NODE_ENV=production) zorunlu, geliştirmede değil.
- */
-const REQUIRE_AUTH = process.env.REQUIRE_AUTH
-  ? process.env.REQUIRE_AUTH.toLowerCase() !== 'false'
-  : process.env.NODE_ENV === 'production';
+/* Masa sohbeti sınırları */
+const CHAT_MAX_LENGTH = 200; // tek mesajın en çok karakter sayısı
+const CHAT_HISTORY_SIZE = 50; // masa başına bellekte tutulan son mesaj sayısı
+const CHAT_MIN_INTERVAL_MS = 600; // bir soketin iki mesajı arasındaki en kısa süre
+const CHAT_MAX_TABLES = 100; // geliştirmede sınırsız masa ID'siyle belleğin şişmesini önler
 
 /* -------------------------------------------------------------------------- */
 /* Hata türleri ve yardımcılar                                                */
@@ -141,14 +125,6 @@ function isPlainObject(value) {
 
 /** @param {string} tableId */
 const roomName = (tableId) => `table:${tableId}`;
-
-/**
- * Hesap gerektiren işlemler için: yalnızca doğrulanmış (token ile giren) oyuncular.
- * @param {import('socket.io').Socket} socket
- */
-function requireAccount(socket) {
-  if (!socket.data.authed) throw new ClientError('AUTH_REQUIRED', 'Bu özellik için giriş yapmalısınız.');
-}
 
 /* -------------------------------------------------------------------------- */
 /* Doğrulayıcılar                                                             */
@@ -335,7 +311,7 @@ function createEngineAdapter(manager) {
   // tableId yalnızca join ve getState için kullanılır.
   return {
     // joinTable(playerId, tableId, { name, wallet }): cüzdan = Supabase bakiyesi (tam sayıya indirilir)
-    join: async (tableId, playerId, balance = 1000, name = playerId) => {
+    join: async (tableId, playerId, balance = 1000, displayName = playerId) => {
       if (createTable) {
         try {
           await createTable(tableId);
@@ -346,7 +322,7 @@ function createEngineAdapter(manager) {
       }
       if (!resolved.join) return undefined;
       const wallet = Math.max(0, Math.floor(Number(balance) || 0));
-      const profile = { name, wallet, balance: wallet };
+      const profile = { name: displayName, wallet, balance: wallet };
       return callEngine(() => resolved.join(playerId, tableId, profile));
     },
 
@@ -387,10 +363,10 @@ function createEngineAdapter(manager) {
  * `TableManager`'ı oluşturur ve ödeme işleyicisini bağlar.
  * @returns {object}
  */
-function createTableManager() {
+function createTableManager(onPayoutBatch) {
   const mod = require('./table-manager');
   const TableManager = mod.TableManager ?? mod.default ?? mod;
-  return new TableManager({ onPayoutBatch: createPayoutHandler() });
+  return new TableManager({ onPayoutBatch: onPayoutBatch ?? createPayoutHandler() });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -439,14 +415,34 @@ function resolveCorsOrigin() {
 
 /**
  * Express + Socket.io uygulamasını kurar (dinlemeyi başlatmaz).
- * @returns {{ app: import('express').Express, server: import('http').Server, io: import('socket.io').Server, manager: object }}
+ * @param {{ verifyToken?: Function, rpc?: Function, onPayoutBatch?: Function }} [overrides] Testler için bağımlılık enjeksiyonu.
+ * @returns {{ app: import('express').Express, server: import('http').Server, io: import('socket.io').Server, manager: object, authEnabled: boolean }}
  */
-function createApp() {
+function createApp(overrides = {}) {
   const corsOrigin = resolveCorsOrigin();
+
+  // Giriş: Supabase adresi + anon anahtar varsa (ya da test doğrulayıcısı verildiyse) token zorunlu.
+  const authEnabled = !!(overrides.verifyToken || (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY));
+  const allowUnverified = process.env.ALLOW_UNVERIFIED_PLAYER_ID === '1';
+  // Üretimde giriş yapılandırılmamışsa bağlantılar reddedilir (ALLOW_UNVERIFIED_PLAYER_ID=1 ile geçici olarak açılabilir).
+  const authRequired = !allowUnverified && (authEnabled || process.env.NODE_ENV === 'production');
+  const verifyToken = overrides.verifyToken ?? (authEnabled ? createTokenVerifier(getSupabase) : null);
+  const account = createAccountService(overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args)));
 
   const app = express();
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json({ limit: '10kb' }));
+
+  // Tarayıcının giriş ekranını açması için gerekli herkese açık ayarlar (anon anahtar gizli değildir).
+  app.get('/config', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      authRequired,
+      supabaseUrl: authEnabled ? process.env.SUPABASE_URL || null : null,
+      supabaseAnonKey: authEnabled ? process.env.SUPABASE_ANON_KEY || null : null,
+      tables: ALLOWED_TABLES ? [...ALLOWED_TABLES] : undefined,
+    });
+  });
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', uptime: Math.round(process.uptime()), timestamp: new Date().toISOString() });
@@ -455,20 +451,6 @@ function createApp() {
   // Arayüzü aynı sunucudan yayınla (tek adres, CORS sorunu yok).
   // Bilerek yalnızca index.html sunulur; klasörün geri kalanı (.env dahil) dışarı açılmaz.
   app.get(['/', '/index.html'], (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-  // Gizlilik politikası sayfası (Google girişinin yayına alınması için gerekli).
-  app.get('/privacy', (_req, res) => res.sendFile(path.join(__dirname, 'privacy.html')));
-
-  // Arayüzün giriş ekranı için herkese açık ayarlar. (anon anahtar gizli DEĞİLDİR;
-  // gizli olan service_role anahtarı asla buradan verilmez.)
-  app.get('/config', (_req, res) => {
-    res.set('Cache-Control', 'no-store');
-    res.json({
-      supabaseUrl: process.env.SUPABASE_URL || null,
-      supabaseAnonKey: process.env.SUPABASE_ANON_KEY || null,
-      authRequired: REQUIRE_AUTH,
-      tables: ALLOWED_TABLES ? [...ALLOWED_TABLES] : null,
-    });
-  });
 
   const server = http.createServer(app);
   const io = new Server(server, {
@@ -476,8 +458,69 @@ function createApp() {
     cors: { origin: corsOrigin, methods: ['GET', 'POST'] },
   });
 
-  const manager = createTableManager();
+  const manager = createTableManager(overrides.onPayoutBatch);
   const engine = createEngineAdapter(manager);
+
+  /* ------------------------------- Krupiyeler ------------------------------ */
+  // Süreç açılışında 6 kişilik kadro karıştırılıp masalara dağıtılır (restartta yeniden).
+  // Tek süreç varsayımı: birden çok sunucu örneğinde dağıtım merkezi olmalıdır.
+  const dealers = createDealerManager({
+    rng: overrides.dealerRng,
+    voteDurationMs: overrides.voteDurationMs,
+    cooldownMs: overrides.voteCooldownMs,
+    emit: (event, tableId, payload) => {
+      if (event === 'vote_result') io.to(roomName(tableId)).emit('dealer_vote_result', payload);
+
+      // Masa seçim ekranındaki herkese de bildir (lobi anında güncellensin).
+      if (event === 'dealer_changed') io.emit('lobby_update', { tableId, dealer: { id: payload.dealer.id, name: payload.dealer.name } });
+      void broadcastTable(tableId);
+    },
+  });
+  dealers.assignStartup(
+    ALLOWED_TABLES ? [...ALLOWED_TABLES] : ['table-1', 'table-2', 'table-3', 'table-4', 'table-5']
+  );
+
+  /* ----------------------------- Masa sohbeti ----------------------------- */
+  /** tableId -> son mesajlar (en eskiden en yeniye). Yalnızca bellekte tutulur. */
+  const chatHistory = new Map();
+  let chatSeq = 0;
+
+  /**
+   * Mesaj metnini temizler: kontrol karakterlerini atar, boşlukları sadeleştirir.
+   * @param {unknown} v
+   * @returns {string}
+   */
+  function sanitizeChatText(v) {
+    if (typeof v !== 'string') throw new ClientError('INVALID_MESSAGE', 'Mesaj metin olmalıdır.');
+    // eslint-disable-next-line no-control-regex
+    const text = v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!text) throw new ClientError('INVALID_MESSAGE', 'Boş mesaj gönderilemez.');
+    if (text.length > CHAT_MAX_LENGTH) {
+      throw new ClientError('MESSAGE_TOO_LONG', `Mesaj en fazla ${CHAT_MAX_LENGTH} karakter olabilir.`);
+    }
+    return text;
+  }
+
+  /**
+   * Mesajı masanın geçmişine ekler ve kaydı döndürür.
+   * @param {string} tableId
+   * @param {string} playerId
+   * @param {string} text
+   * @param {string} [name] Görünen ad
+   */
+  function pushChat(tableId, playerId, text, name = playerId) {
+    let list = chatHistory.get(tableId);
+    if (!list) {
+      if (chatHistory.size >= CHAT_MAX_TABLES) chatHistory.delete(chatHistory.keys().next().value);
+      list = [];
+      chatHistory.set(tableId, list);
+    }
+    chatSeq += 1;
+    const message = { id: `${Date.now().toString(36)}-${chatSeq}`, tableId, playerId, name, text, ts: Date.now() };
+    list.push(message);
+    if (list.length > CHAT_HISTORY_SIZE) list.shift();
+    return message;
+  }
 
   /**
    * Odadaki her sokete, o soketin oyuncusuna özel masa durumunu yollar.
@@ -485,12 +528,21 @@ function createApp() {
    */
   async function broadcastTable(tableId) {
     try {
-      await maybeApplyPendingDealer(tableId);
       const sockets = await io.in(roomName(tableId)).fetchSockets();
+      // Masa boşaldıysa açık oylama iptal; kabul edilen değişim güvenli fazda (bahis/bekleme) uygulanır.
+      const base = await engine.getState(tableId, null);
+      if (seatedPlayerIds(base).length === 0) dealers.cancelTable(tableId);
+      if (dealers.hasPending(tableId) && isSafePhase(base)) dealers.applyPending(tableId);
       await Promise.all(
         sockets.map(async (s) => {
           try {
-            s.emit('table_update', withDealerInfo(await engine.getState(tableId, s.data.playerId), tableId, s.data.playerId));
+            const state = await engine.getState(tableId, s.data.playerId);
+            s.emit('table_update', {
+              ...state,
+              activeDealer: dealers.getDealer(tableId),
+              pendingDealer: dealers.getPending(tableId),
+              dealerVote: dealers.voteView(tableId, s.data.playerId),
+            });
           } catch (err) {
             console.error(`[server] table_update üretilemedi (masa: ${tableId}):`, err);
           }
@@ -508,145 +560,34 @@ function createApp() {
    * @param {string} pid
    * @returns {Promise<number>}
    */
-  async function readBalance(pid, { flush = true } = {}) {
-    if (flush && typeof manager.flushPayouts === 'function') {
+  async function readBalance(pid) {
+    const withTimeout = (promise, ms, label) => {
+      let t;
+      return Promise.race([
+        promise,
+        new Promise((_, rej) => { t = setTimeout(() => rej(new Error(`${label} ${ms} ms içinde yanıt vermedi`)), ms); }),
+      ]).finally(() => clearTimeout(t));
+    };
+    if (typeof manager.flushPayouts === 'function') {
       try {
-        await manager.flushPayouts();
+        await withTimeout(manager.flushPayouts(), 5000, 'flushPayouts');
       } catch (err) {
         console.warn('[server] Bekleyen ödemeler yazılamadı:', err.message);
       }
     }
     try {
-      return await getPlayerBalance(pid);
+      return await withTimeout(
+        authEnabled ? account.ensureBalance(pid) : getPlayerBalance(pid),
+        6000,
+        'Bakiye okuma'
+      );
     } catch (err) {
-      if (process.env.NODE_ENV === 'production') throw err;
-      console.warn('[server] Bakiye okunamadı, test bakiyesi 1000 kullanılıyor:', err.message);
+      console.error('[server] Bakiye okunamadı:', err.message);
+      if (process.env.NODE_ENV === 'production') {
+        throw new ClientError('BALANCE_UNAVAILABLE', 'Bakiye okunamadı. Supabase ayarlarını ve supabase-schema.sql kurulumunu kontrol edin.');
+      }
+      console.warn('[server] Test bakiyesi 1000 kullanılıyor.');
       return 1000;
-    }
-  }
-
-  /** playerId -> o oyuncunun GÜNCEL soket kimliği (tek oturum kuralı için). */
-  const activeSockets = new Map();
-
-  /** Masa sohbeti: masa başına son CHAT_HISTORY_SIZE mesaj (bellekte, kalıcı değil). */
-  const chatHistory = new Map();
-  let chatSeq = 0;
-
-  /**
-   * Sohbet metnini temizler: kontrol karakterleri atılır, boşluklar sadeleşir, uzunluk sınırlanır.
-   * (HTML kaçışı istemcide yapılır; burada metin olduğu gibi tutulur.)
-   * @param {unknown} v
-   * @returns {string}
-   */
-  function cleanChatText(v) {
-    if (typeof v !== 'string') throw new ClientError('INVALID_CHAT', 'Mesaj metin olmalıdır.');
-    const text = v
-      .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (!text) throw new ClientError('EMPTY_CHAT', 'Boş mesaj gönderilemez.');
-    return [...text].slice(0, CHAT_MAX_LENGTH).join('');
-  }
-
-  /* ---- Krupiyeler (kurallar dealers.js içinde) ---- */
-
-  /** dealers.js olaylarını masa odasına yayar; oylama özeti oyuncuya özel olduğu için tek tek gider. */
-  function onDealerEvent(event, tableId, payload) {
-    const room = roomName(tableId);
-    if (event === 'vote_started' || event === 'vote_update') {
-      const name = event === 'vote_started' ? 'dealer_vote_started' : 'dealer_vote_update';
-      void io.in(room).fetchSockets().then((sockets) => {
-        for (const s of sockets) {
-          const view = dealers.voteView(tableId, s.data.playerId);
-          if (view) s.emit(name, view);
-        }
-      });
-    } else if (event === 'vote_result') io.in(room).emit('dealer_vote_result', payload);
-    else if (event === 'dealer_changed') io.in(room).emit('dealer_changed', payload);
-  }
-
-  const dealers = createDealerManager({ emit: onDealerEvent });
-  // Her süreç açılışında rastgele dağıtım; serbest masa modunda (geliştirme) krupiye ilk istekte seçilir.
-  if (ALLOWED_TABLES) dealers.assignStartup([...ALLOWED_TABLES]);
-
-  /** Motorun masa durumuna aktif/bekleyen krupiyeyi ve oylama özetini ekler. */
-  function withDealerInfo(state, tableId, pid) {
-    if (!isPlainObject(state)) return state;
-    return {
-      ...state,
-      activeDealer: dealers.getDealer(tableId),
-      pendingDealer: dealers.getPending(tableId),
-      dealerVote: dealers.voteView(tableId, pid),
-    };
-  }
-
-  let warnedNoPhase = false;
-  /** Kabul edilmiş değişimi yalnızca bekleme/bahis fazında (el dışında) uygular. */
-  async function maybeApplyPendingDealer(tableId) {
-    if (!dealers.hasPending(tableId)) return;
-    try {
-      const state = await engine.getState(tableId);
-      if (isSafePhase(state)) dealers.applyPending(tableId);
-      else if (!warnedNoPhase && !isPlainObject(state)) {
-        warnedNoPhase = true;
-        console.warn('[server] Masa durumunda faz bulunamadı; krupiye değişimi bekletiliyor.');
-      }
-    } catch (err) {
-      console.error('[server] Bekleyen krupiye uygulanamadı:', err);
-    }
-  }
-
-  /** dealers.js hatalarını istemciye gösterilebilir hataya çevirir. */
-  function dealerCall(fn) {
-    try {
-      return fn();
-    } catch (err) {
-      if (err?.name === 'DealerError') throw new ClientError(err.code, err.message);
-      throw err;
-    }
-  }
-
-  /** Oylama başlarken: masada OTURAN ve BAĞLI oyuncular (seyirciler oy kullanamaz). */
-  async function eligibleVoters(tableId) {
-    const seated = seatedPlayerIds(await engine.getState(tableId));
-    const connected = new Set((await io.in(roomName(tableId)).fetchSockets()).map((s) => s.data.playerId));
-    return seated.filter((id) => connected.has(id));
-  }
-
-  /**
-   * Masada kimse kalmadıysa sohbeti sıfırlar, açık oylamayı iptal eder ve bekleyen krupiyeyi uygular.
-   * @param {string} tableId
-   */
-  async function resetTableIfEmpty(tableId) {
-    try {
-      const sockets = await io.in(roomName(tableId)).fetchSockets();
-      if (sockets.length === 0) {
-        dealers.cancelTable(tableId);
-        dealers.applyPending(tableId);
-        chatHistory.delete(tableId);
-      }
-    } catch (err) {
-      console.warn('[server] Masa boş mu kontrolü başarısız:', err.message);
-    }
-  }
-
-  /**
-   * İstemciye hesap özetini (ad, misafir mi, bakiye) gönderir.
-   * @param {import('socket.io').Socket} socket
-   * @param {{ flush?: boolean }} [opts] true ise önce bekleyen ödemeler yazılır
-   */
-  async function sendSession(socket, { flush = false } = {}) {
-    try {
-      const balance = await readBalance(socket.data.playerId, { flush });
-      socket.emit('session', {
-        playerId: socket.data.playerId,
-        name: socket.data.name,
-        isGuest: !!socket.data.isGuest,
-        authed: !!socket.data.authed,
-        balance,
-      });
-    } catch (err) {
-      console.error('[server] Hesap özeti gönderilemedi:', err.message);
     }
   }
 
@@ -660,6 +601,14 @@ function createApp() {
     }
     // Zamanlayıcıda (yeni el, otomatik stand vb.) çıkan hatalar sessiz kalmasın.
     manager.on('timerError', (err) => console.error('[server] Motor zamanlayıcı hatası:', err));
+    // Koltuktan kalkan oyuncunun cüzdanı değişti: güncel bakiyeyi o oyuncunun bağlantısına ilet.
+    manager.on('walletChanged', ({ playerId: pid, wallet }) => {
+      for (const sock of io.sockets.sockets.values()) {
+        if (sock.data.playerId === pid && !sock.data.replaced && sock.data.user) {
+          sock.emit('session', { name: sock.data.user.name, isGuest: sock.data.user.isGuest, balance: wallet });
+        }
+      }
+    });
   }
 
   /**
@@ -689,6 +638,8 @@ function createApp() {
       try {
         const playerId = socket.data.playerId;
         if (!playerId) throw new ClientError('UNAUTHORIZED', 'Kimlik doğrulaması gerekli.');
+        if (socket.data.ready) await socket.data.ready; // eski oturum temizlenene kadar bekle
+        if (socket.data.replaced) throw new ClientError('SESSION_REPLACED', 'Bu hesap başka bir yerde açıldı. Bu sekmeyi yenileyin.');
 
         // Basit hız sınırı: saniyede en çok MAX_EVENTS_PER_SECOND olay.
         const now = Date.now();
@@ -724,49 +675,87 @@ function createApp() {
   async function detachFromTable(socket) {
     const tableId = socket.data.tableId;
     if (!tableId) return null;
-    // Yalnızca oyuncunun GÜNCEL soketi motordan çıkarabilir. Eski/kopmuş bir soketin geç
-    // gelen "disconnect"i, aynı oyuncunun yeni bağlantısını masadan atmasın.
-    const isOwner = activeSockets.get(socket.data.playerId) === socket.id;
     try {
-      if (isOwner) await engine.leave(tableId, socket.data.playerId);
+      await engine.leave(tableId, socket.data.playerId);
     } finally {
       socket.leave(roomName(tableId));
       socket.data.tableId = null;
     }
-    return isOwner ? tableId : null;
+    return tableId;
   }
 
-  // Bağlantı kurulurken kimlik doğrulama
+  // Giriş: token'ı doğrula. Başarısızsa istemcinin beklediği koddan (message) bağlantı hatası verilir.
   io.use(async (socket, next) => {
+    if (!verifyToken) return authRequired ? next(new Error('AUTH_REQUIRED')) : next();
     try {
-      const token = socket.handshake.auth?.token;
-      if (typeof token === 'string' && token) {
-        const user = await verifyAccessToken(token);
-        if (!user) return next(new Error('INVALID_TOKEN'));
-        Object.assign(socket.data, { playerId: user.id, name: user.name, isGuest: user.isGuest, authed: true });
-        return next();
-      }
-      if (REQUIRE_AUTH) return next(new Error('AUTH_REQUIRED'));
-      return next(); // geliştirme: eski playerId yöntemi
+      socket.data.user = await verifyToken(socket.handshake?.auth?.token);
+      next();
     } catch (err) {
-      console.error('[server] Kimlik doğrulama hatası:', err);
-      // GEÇİCİ TEŞHİS: sebebi istemciye de gösterir. Sorun çözülünce `data` satırı silinebilir.
-      const failure = new Error('AUTH_FAILED');
-      failure.data = { detail: String(err && err.message ? err.message : err).slice(0, 200) };
-      return next(failure);
+      if (!(err instanceof AuthError)) console.error('[server] Token doğrulama hatası:', err);
+      next(new Error(err instanceof AuthError ? err.code : 'AUTH_UNAVAILABLE'));
     }
   });
 
-  io.on('connection', (socket) => {
-    if (!socket.data.authed) {
-      // Geliştirme modu: istemcinin söylediği playerId (doğrulanmaz!)
-      const legacyId = resolvePlayerId(socket);
-      socket.data.playerId = legacyId;
-      socket.data.name = legacyId;
-      socket.data.isGuest = false;
+  /** playerId -> aktif soket (yalnızca girişli hesaplar: bir hesap = tek oturum). */
+  const activeSessions = new Map();
+
+  /** Aynı hesabın eski oturumunu masadan alır ve bilgilendirir (bağlantıyı kapatmaz: istemci yeniden bağlanıp döngüye girmesin). */
+  async function replaceOldSession(old) {
+    old.data.replaced = true;
+    old.emit('error_message', { event: 'connection', code: 'SESSION_REPLACED', message: 'Bu hesap başka bir sekmede ya da cihazda açıldı.' });
+    try {
+      const tableId = await detachFromTable(old);
+      if (tableId) await broadcastTable(tableId);
+    } catch (err) {
+      console.error('[server] Eski oturum temizlenemedi:', err);
     }
-    const playerId = socket.data.playerId;
+  }
+
+  /** Oturum bilgisini (ad, misafir mi, güncel bakiye) gönderir. */
+  async function sendSession(socket) {
+    const user = socket.data.user;
+    if (!user) return;
+    let balance = null;
+    try {
+      balance = await readBalance(user.id);
+    } catch (err) {
+      console.error('[server] Oturum bakiyesi okunamadı:', err.message);
+    }
+    socket.emit('session', { name: user.name, isGuest: user.isGuest, balance });
+  }
+
+  /** Veritabanı hatalarını istemciye ham göstermeden ClientError'a çevirir. */
+  async function rewardCall(fn) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (err instanceof RewardError) {
+        console.error('[server] Ödül işlemi başarısız:', err.message);
+        throw new ClientError('REWARD_UNAVAILABLE', 'Ödül şu an kullanılamıyor, lütfen sonra tekrar deneyin.');
+      }
+      throw err;
+    }
+  }
+
+  // Ana menü: sıralama, profil, görevler, arkadaşlar (supabase-social.sql gerekir).
+  const social = attachSocial({
+    manager, io, on, ClientError, activeSessions, sendSession,
+    rpc: overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args)),
+  });
+
+  io.on('connection', (socket) => {
+    const user = socket.data.user ?? null;
+    const playerId = user ? user.id : resolvePlayerId(socket);
+    socket.data.playerId = playerId;
+    socket.data.name = user ? user.name : playerId;
     socket.data.tableId = null;
+
+    if (user) {
+      const old = activeSessions.get(playerId);
+      activeSessions.set(playerId, socket);
+      socket.data.ready = old && old.id !== socket.id ? replaceOldSession(old) : Promise.resolve();
+      socket.data.ready.then(() => sendSession(socket));
+    }
 
     if (!playerId) {
       socket.emit('error_message', {
@@ -774,22 +763,6 @@ function createApp() {
         code: 'UNAUTHORIZED',
         message: 'Geçerli bir playerId ile bağlanmalısınız.',
       });
-    } else {
-      // Tek oturum: aynı hesapla yeni bağlantı gelirse eskisi kapatılır.
-      const previousId = activeSockets.get(playerId);
-      activeSockets.set(playerId, socket.id);
-      if (previousId && previousId !== socket.id) {
-        const old = io.sockets?.sockets?.get?.(previousId);
-        if (old) {
-          old.emit('error_message', {
-            event: 'connection',
-            code: 'SESSION_REPLACED',
-            message: 'Hesabınıza başka bir yerden giriş yapıldı.',
-          });
-          old.disconnect(true);
-        }
-      }
-      void sendSession(socket);
     }
 
     on(
@@ -800,59 +773,75 @@ function createApp() {
 
         if (socket.data.tableId && socket.data.tableId !== tableId) {
           const previous = await detachFromTable(socket);
-          if (previous) {
-            await resetTableIfEmpty(previous);
-            await broadcastTable(previous);
-          }
+          if (previous) await broadcastTable(previous);
         }
 
         await engine.join(tableId, pid, await readBalance(pid), socket.data.name);
         socket.join(roomName(tableId));
         socket.data.tableId = tableId;
-        socket.emit('chat_history', chatHistory.get(tableId) ?? []);
+        // Yalnızca bu masanın geçmişi, yalnızca katılan sokete (masalar karışmaz).
+        socket.emit('chat_history', { tableId, messages: chatHistory.get(tableId) ?? [] });
         await broadcastTable(tableId);
       },
       { requireTable: false }
     );
 
-    // Oyun içi sohbet: yalnızca masadaki herkese gider.
-    on(socket, 'chat_send', async ({ payload }) => {
+    social.registerSocket(socket);
+
+    on(socket, 'get_session', async () => { await sendSession(socket); }, { requireTable: false });
+
+    on(socket, 'get_daily_reward', async ({ playerId: pid }) => {
+      const u = socket.data.user;
+      if (!u) return void socket.emit('daily_reward', { status: 'unknown_user' });
+      if (u.isGuest) return void socket.emit('daily_reward', { status: 'guest' });
+      socket.emit('daily_reward', await rewardCall(() => account.rewardStatus(pid)));
+    }, { requireTable: false });
+
+    on(socket, 'claim_daily_reward', async ({ playerId: pid }) => {
+      const u = socket.data.user;
+      if (!u) return void socket.emit('daily_reward', { status: 'unknown_user' });
+      if (u.isGuest) return void socket.emit('daily_reward', { status: 'guest' });
+      // Masadaki bakiye bellekte tutulur; ödül yalnızca masa dışındayken cüzdana eklenir.
+      if (socket.data.tableId) throw new ClientError('LEAVE_TABLE_FIRST', 'Ödülü almak için önce masadan ayrılın.');
+      const result = await rewardCall(() => account.claimReward(pid));
+      socket.emit('daily_reward', result);
+      if (result.status === 'claimed') await sendSession(socket);
+    }, { requireTable: false });
+
+    on(socket, 'chat_send', async ({ playerId: pid, payload }) => {
       const tableId = socket.data.tableId;
-      const text = cleanChatText(payload.text);
+      const text = sanitizeChatText(payload.text);
 
       const now = Date.now();
       if (now - (socket.data.lastChatAt ?? 0) < CHAT_MIN_INTERVAL_MS) {
-        throw new ClientError('CHAT_TOO_FAST', 'Çok hızlı mesaj gönderiyorsunuz.');
+        throw new ClientError('RATE_LIMITED', 'Çok hızlı mesaj yazıyorsunuz, lütfen yavaşlayın.');
       }
       socket.data.lastChatAt = now;
 
-      const msg = {
-        id: ++chatSeq,
-        playerId: socket.data.playerId,
-        name: socket.data.name,
-        text,
-        ts: now,
-      };
-      const list = chatHistory.get(tableId) ?? [];
-      list.push(msg);
-      if (list.length > CHAT_HISTORY_SIZE) list.splice(0, list.length - CHAT_HISTORY_SIZE);
-      chatHistory.set(tableId, list);
-
-      io.in(roomName(tableId)).emit('chat_message', msg);
+      // Yalnızca gönderenin masa odasına yayınlanır; gönderen de kendi mesajını buradan alır.
+      io.to(roomName(tableId)).emit('chat_message', pushChat(tableId, pid, text, socket.data.name));
     });
 
-    // Krupiye değiştirme oylaması: kimlik soket doğrulamasından gelir, sonucu yalnızca sunucu hesaplar.
+    // Krupiye değiştirme oylaması: sayım, eşik ve sonuç yalnızca sunucuda belirlenir.
+    const dealerCall = async (fn) => {
+      try { fn(); } catch (err) {
+        if (err instanceof DealerError) throw new ClientError(err.code, err.message);
+        throw err;
+      }
+    };
+
     on(socket, 'dealer_vote_start', async ({ playerId: pid }) => {
       const tableId = socket.data.tableId;
-      const eligible = await eligibleVoters(tableId);
-      dealerCall(() => dealers.startVote(tableId, pid, eligible, { initiatorName: socket.data.name }));
-      await broadcastTable(tableId); // anlık görüntüye oylama durumunu işler; güvenliyse değişimi uygular
+      const state = await engine.getState(tableId, pid);
+      const connected = new Set((await io.in(roomName(tableId)).fetchSockets()).map((s) => s.data.playerId));
+      const eligible = seatedPlayerIds(state).filter((id) => connected.has(id));
+      await dealerCall(() => dealers.startVote(tableId, pid, eligible, { initiatorName: socket.data.name }));
     });
 
     on(socket, 'dealer_vote_cast', async ({ playerId: pid, payload }) => {
       const tableId = socket.data.tableId;
-      dealerCall(() => dealers.castVote(tableId, payload.voteId, pid, payload.choice));
-      await broadcastTable(tableId);
+      if (typeof payload.voteId !== 'string') throw new ClientError('INVALID_PAYLOAD', 'Geçersiz oy isteği.');
+      await dealerCall(() => dealers.castVote(tableId, payload.voteId, pid, payload.choice));
     });
 
     on(socket, 'sit_down', async ({ playerId: pid, payload }) => {
@@ -884,54 +873,28 @@ function createApp() {
 
     on(socket, 'leave_table', async () => {
       const tableId = await detachFromTable(socket);
-      if (tableId) {
-        await resetTableIfEmpty(tableId);
-        await broadcastTable(tableId);
-      }
+      if (tableId) await broadcastTable(tableId);
+      await sendSession(socket); // masadan çıkınca bakiye veritabanından tazelenir
     });
 
-    // --- Hesap özeti ve günlük ödül (masada olmak gerekmez) ---
-    on(socket, 'get_session', async () => { await sendSession(socket, { flush: true }); }, { requireTable: false });
-
-    on(
-      socket,
-      'get_daily_reward',
-      async () => {
-        requireAccount(socket);
-        socket.emit('daily_reward', await getDailyRewardStatus(socket.data.playerId));
-      },
-      { requireTable: false }
-    );
-
-    on(
-      socket,
-      'claim_daily_reward',
-      async () => {
-        requireAccount(socket);
-        // Ödül Supabase'deki bakiyeye eklenir; masada oturan oyuncunun cüzdanı etkilenmez.
-        if (socket.data.tableId) throw new ClientError('IN_TABLE', 'Ödülü almak için önce masadan ayrılın.');
-        const result = await claimDailyReward(socket.data.playerId);
-        socket.emit('daily_reward', result);
-        if (result?.status === 'claimed') await sendSession(socket, { flush: true });
-      },
-      { requireTable: false }
-    );
-
     socket.on('disconnect', async () => {
+      if (activeSessions.get(playerId) === socket) activeSessions.delete(playerId);
       try {
         const tableId = await detachFromTable(socket);
-        if (activeSockets.get(socket.data.playerId) === socket.id) activeSockets.delete(socket.data.playerId);
-        if (tableId) {
-          await resetTableIfEmpty(tableId);
-          await broadcastTable(tableId);
-        }
+        if (tableId) await broadcastTable(tableId);
       } catch (err) {
         console.error('[server] Bağlantı kopması temizliği başarısız:', err);
       }
     });
   });
 
-  return { app, server, io, manager, dealers };
+  // Masa seçim ekranı: aktif krupiye ve dolu koltuk sayısı (GET /tables + canlı 'lobby_update').
+  attachLobbyHub(app, io, {
+    seed: () => (ALLOWED_TABLES ? [...ALLOWED_TABLES] : ['table-1', 'table-2', 'table-3', 'table-4', 'table-5'])
+      .map((id) => { const d = dealers.getDealer(id); return { tableId: id, dealer: { id: d.id, name: d.name } }; }),
+  });
+
+  return { app, server, io, manager, authEnabled, dealers };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -940,21 +903,18 @@ function createApp() {
 
 /** Sunucuyu başlatır ve kapanış sinyallerini bağlar. */
 function start() {
-  const { server, io, manager } = createApp();
+  const { server, io, manager, authEnabled } = createApp();
   const port = Number(process.env.PORT) || 3000;
 
   server.listen(port, () => {
     console.log(`[server] ${port} portunda dinleniyor.`);
-    if (!REQUIRE_AUTH && process.env.NODE_ENV === 'production') {
+    if (!authEnabled && process.env.NODE_ENV === 'production') {
       console.warn(
-        '[server] UYARI: REQUIRE_AUTH=false iken oyuncu kimliği (playerId) istemciden geldiği gibi ' +
-          'kabul ediliyor, doğrulanmıyor. Herkese açık yayında REQUIRE_AUTH kapatılmamalı.'
+        process.env.ALLOW_UNVERIFIED_PLAYER_ID === '1'
+          ? '[server] UYARI: ALLOW_UNVERIFIED_PLAYER_ID=1 — oyuncu kimliği doğrulanmıyor. SUPABASE_URL ve SUPABASE_ANON_KEY tanımlayın.'
+          : '[server] UYARI: SUPABASE_URL / SUPABASE_ANON_KEY tanımlı değil; giriş yapılandırılana kadar bağlantılar reddedilir.'
       );
     }
-    if (REQUIRE_AUTH && !process.env.SUPABASE_ANON_KEY) {
-      console.warn('[server] UYARI: SUPABASE_ANON_KEY tanımlı değil; giriş ekranı çalışmayacak.');
-    }
-    console.log(`[server] Giriş zorunlu: ${REQUIRE_AUTH ? 'evet' : 'hayır (geliştirme modu)'}`);
   });
 
   const shutdown = (signal) => {

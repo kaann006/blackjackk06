@@ -106,6 +106,76 @@
   }
   .btn.primary:hover:not(:disabled) { border-color: #a37a24; filter: brightness(1.03); }
 
+  /* ---------- Ana menü ---------- */
+  .menu[hidden] { display: none; }
+  .mh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .mh-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mh-av { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fffaf0; background: linear-gradient(180deg, var(--olive), var(--olive-d)); box-shadow: var(--shadow-sm); }
+  .mh-user b { display: block; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28vw; }
+  .mh-user small { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+  .mh-title { margin: 14px 0 2px; text-align: center; font-size: 1.7rem; letter-spacing: .14em; font-weight: 900; color: var(--ink); }
+  .mh-title span { color: var(--gold-d); }
+  .mh-sub { margin: 0 0 18px; text-align: center; color: var(--muted); font-size: .88rem; }
+  .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (min-width: 760px) { .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .mtile { appearance: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 16px 14px; border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(180deg, #fffaf0, #f6eed9); box-shadow: var(--shadow-sm); transition: transform .18s var(--ease), box-shadow .18s var(--ease), border-color .18s; }
+  .mtile:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: rgba(201, 154, 60, .65); }
+  .mtile:active { transform: scale(.98); }
+  .mtile:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(201, 154, 60, .45); }
+  .mtile .mi { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; font-size: 1.5rem; margin-bottom: 8px; background: var(--gold-l); border: 1px solid #e3cf98; }
+  .mtile b { font-size: 1.05rem; }
+  .mtile span.ms { color: var(--muted); font-size: .8rem; }
+  .mtile.main { background: linear-gradient(180deg, var(--felt-a), var(--felt-b)); border-color: #4a7352; color: #fffaf0; }
+  .mtile.main .mi { background: rgba(255, 250, 240, .2); border-color: rgba(255, 250, 240, .35); }
+  .mtile.main span.ms { color: rgba(255, 250, 240, .85); }
+  .sub-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .sub-head h2 { margin: 0; font-size: 1.25rem; }
+  .sv[hidden] { display: none; }
+  .soon { text-align: center; padding: 34px 10px 24px; }
+  .soon .big { font-size: 3rem; }
+  .soon h3 { margin: 8px 0 6px; font-size: 1.3rem; }
+  .soon p { margin: 0 auto 16px; max-width: 40ch; color: var(--muted); line-height: 1.5; }
+  .note { color: var(--muted); font-size: .82rem; line-height: 1.45; margin: 12px 0 0; }
+  .empty { text-align: center; color: var(--muted); padding: 22px 8px; }
+  .rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); font-variant-numeric: tabular-nums; }
+  .rank-row.me { border-color: var(--gold); background: #fff6d8; box-shadow: 0 0 0 2px rgba(201, 154, 60, .25); }
+  .rank-row .rk { width: 34px; text-align: center; font-weight: 800; color: var(--muted); }
+  .rank-row.r1 .rk, .rank-row.r2 .rk, .rank-row.r3 .rk { font-size: 1.25rem; }
+  .rank-row .rn { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-row .rb { font-weight: 800; color: #5b430c; }
+  .rank-gap { text-align: center; color: var(--muted); letter-spacing: .3em; line-height: 1; }
+  .pf-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .pf-av { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.7rem; font-weight: 800; color: #fffaf0; background: linear-gradient(180deg, var(--olive), var(--olive-d)); box-shadow: var(--shadow-md); }
+  .pf-head h3 { margin: 0; font-size: 1.2rem; }
+  .badge { display: inline-block; margin-top: 4px; font-size: .74rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: rgba(76, 135, 104, .14); color: #2f7a4d; }
+  .badge.guest { background: #eee2c3; color: #7a6a45; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 600px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .stat { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  .stat small { display: block; color: var(--muted); font-size: .76rem; margin-bottom: 2px; }
+  .stat b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .codebox { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px dashed #cdb67a; background: #fbf3da; }
+  .codebox small { display: block; color: var(--muted); font-size: .76rem; }
+  .codebox code { font-size: 1.25rem; font-weight: 800; letter-spacing: .12em; color: #5b430c; }
+  .quest { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); margin-bottom: 8px; }
+  .quest .qb { flex: 1; min-width: 0; }
+  .quest .qt { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+  .quest .qt em { font-style: normal; color: #5b430c; font-variant-numeric: tabular-nums; }
+  .qbar { height: 8px; border-radius: 999px; background: #e9dfc8; margin-top: 8px; overflow: hidden; }
+  .qbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--olive), var(--emerald)); transition: width .5s var(--ease); }
+  .quest small { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+  .sec-title { margin: 18px 0 8px; font-size: .95rem; }
+  .addrow { display: flex; gap: 8px; margin-top: 12px; }
+  .addrow input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffdf7; font: inherit; letter-spacing: .08em; text-transform: uppercase; }
+  .frow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); margin-bottom: 8px; }
+  .frow .fn { flex: 1; min-width: 0; }
+  .frow .fn b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .frow .fn small { color: var(--muted); font-size: .78rem; }
+  .fdot { width: 10px; height: 10px; border-radius: 50%; background: #b9ae98; flex: none; }
+  .fdot.on { background: #3fbf6a; box-shadow: 0 0 0 3px rgba(63, 191, 106, .2); }
+  .frow .fa { display: flex; gap: 6px; }
+
   /* ---------- Panels ---------- */
   .panel {
     background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: var(--shadow-md);
@@ -544,7 +614,7 @@
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   }
 </style>
-<style></style><script src="./Blackjack_files/supabase.js.indir"></script><script src="./Blackjack_files/socket.io.js.indir"></script></head>
+<style></style></head>
 <body class="">
 <div id="banner" class="banner" role="status">Sunucu bağlantısı kesildi · yeniden bağlanılıyor…</div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
@@ -626,14 +696,29 @@
     </div>
   </section>
 
-  <section id="connectCard" class="panel connect lobby" hidden>
-    <div class="lobby-head">
-      <div>
-        <h2>Masa seçin</h2>
-        <p class="lobby-sub">Katılmak istediğiniz masaya dokunun. Yeşil nokta, masada krupiyenin görevde olduğunu gösterir.</p>
+  <section id="menuCard" class="panel menu" hidden>
+    <div id="menuHome">
+      <div class="mh-top">
+        <div class="mh-user"><div id="mhAv" class="mh-av">?</div><div><b id="mhName">Oyuncu</b><small id="mhBal"></small></div></div>
+        <button id="menuLogout" class="btn small ghost" type="button">Çıkış yap</button>
       </div>
-      <button id="logoutBtn" class="btn small ghost" type="button">Çıkış yap</button>
+      <h2 class="mh-title">BLACKJACK <span>CLUB</span></h2>
+      <p class="mh-sub">Bir bölüm seç</p>
+      <div class="mgrid">
+        <button class="mtile main" type="button" data-go="tables"><span class="mi" aria-hidden="true">♠</span><b>Masalar</b><span class="ms">Oyun alanı</span></button>
+        <button class="mtile" type="button" data-go="shop"><span class="mi" aria-hidden="true">🛍️</span><b>Mağaza</b><span class="ms">Ürünler</span></button>
+        <button class="mtile" type="button" data-go="friends"><span class="mi" aria-hidden="true">👥</span><b>Arkadaşlar</b><span class="ms">Sosyal alan</span></button>
+        <button class="mtile" type="button" data-go="profile"><span class="mi" aria-hidden="true">🪪</span><b>Profil</b><span class="ms">Oyuncu kartı</span></button>
+        <button class="mtile" type="button" data-go="ranking"><span class="mi" aria-hidden="true">🏆</span><b>Sıralama</b><span class="ms">Liderlik</span></button>
+        <button class="mtile" type="button" data-go="quests"><span class="mi" aria-hidden="true">🎯</span><b>Görevler</b><span class="ms">Ödüller</span></button>
+      </div>
     </div>
+    <div id="menuSub" hidden>
+      <div class="sub-head"><button id="menuBack" class="btn small ghost" type="button">← Menü</button><h2 id="subTitle"></h2></div>
+      <div id="vshop" class="sv" hidden>
+        <div class="soon"><div class="big" aria-hidden="true">🛍️</div><h3>Çok yakında</h3><p>Mağaza hazırlanıyor. Şimdilik bakiyeni günlük ödül ve görevlerle artırabilirsin.</p><button class="btn primary" type="button" data-go="quests">Görevlere git</button></div>
+      </div>
+      <div id="vquests" class="sv" hidden>
     <div id="rewardBox" class="reward" hidden>
       <div class="reward-head"><h3>Günlük giriş ödülü</h3><span id="rewardSub" class="muted"></span></div>
       <div id="rewardDays" class="reward-days"></div>
@@ -641,6 +726,22 @@
         <button id="claimBtn" class="btn primary" type="button" disabled>Bugünkü ödülü al</button>
         <span id="rewardNote" class="muted"></span>
       </div>
+    </div>
+        <div id="questBox"></div>
+      </div>
+      <div id="vranking" class="sv" hidden><div id="rankBox"></div></div>
+      <div id="vprofile" class="sv" hidden><div id="profileBox"></div></div>
+      <div id="vfriends" class="sv" hidden><div id="friendsBox"></div></div>
+    </div>
+  </section>
+
+  <section id="connectCard" class="panel connect lobby" hidden>
+    <div class="lobby-head">
+      <div>
+        <h2>Masalar</h2>
+        <p class="lobby-sub">Katılmak istediğiniz masaya dokunun. Yeşil nokta, masada krupiyenin görevde olduğunu gösterir.</p>
+      </div>
+      <div class="inline"><button id="tablesBack" class="btn small ghost" type="button">← Menü</button><button id="logoutBtn" class="btn small ghost" type="button">Çıkış yap</button></div>
     </div>
     <div id="tableGrid" class="table-grid" role="list"></div>
     <div id="devFields" class="dev-fields">
@@ -1348,7 +1449,7 @@ function handleReward(r) {
 function renderReward() {
   const box = $('#rewardBox');
   if (!box) return;
-  const show = AUTH.on && !!AUTH.session && !els.connectCard.hidden;
+  const show = AUTH.on && !!AUTH.session && S.view === 'quests' && !menuEls().card.hidden;
   box.hidden = !show;
   if (!show) return;
   const r = S.reward;
@@ -1418,7 +1519,8 @@ async function ensureLobbySock(base) {
     await new Promise((res, rej) => { sock.once('connect', res); sock.once('connect_error', rej); setTimeout(() => rej(new Error('zaman aşımı')), 6000); });
     sock.on('lobby_update', onLobbyUpdate);
     sock.on('daily_reward', handleReward);
-    sock.on('error_message', (e) => { if (e && e.message && lobbySock === sock && Date.now() < lobbyBusyUntil) toast(e.message, 'error', { title: 'Günlük ödül' }); });
+    bindSocial(sock);
+    sock.on('error_message', (e) => { if (e && e.message && e.code !== 'NOT_IN_TABLE' && lobbySock === sock && (Date.now() < lobbyBusyUntil || SOCIAL_EVENTS.has(e.event))) toast(e.message, 'error', { title: 'Günlük ödül' }); });
     sock.on('disconnect', () => { if (lobbySock === sock) { lobbySock = null; lobbyPending = null; renderReward(); } });
     if (AUTH.on) sock.emit('get_daily_reward');
     renderReward();
@@ -1441,7 +1543,7 @@ async function probeDealers(base) {
     const order = [...LOBBY_TABLES];
     for (let oi = 0; oi < order.length; oi++) {
       const id = order[oi];
-      if (lobbySock !== sock || S.wantJoined) break;
+      if (lobbySock !== sock || S.wantJoined || els.connectCard.hidden) break;
       while (Date.now() < lobbyBusyUntil) await new Promise((r) => setTimeout(r, 200)); // ödül talebi sürerken masaya girme
       const info = await new Promise((resolve) => {
         const t = setTimeout(() => { sock.off('table_update', on); resolve(null); }, 4000);
@@ -1538,12 +1640,201 @@ function lobbyPoll(on) {
   if (on) { fetchTables(); lobbyTimer = setInterval(fetchTables, 4000); }
 }
 
+/* ---------- Ana menü (Masalar · Mağaza · Arkadaşlar · Profil · Sıralama · Görevler) ---------- */
+const VIEW_TITLES = { shop: 'Mağaza', friends: 'Arkadaşlar', profile: 'Profil', ranking: 'Sıralama', quests: 'Görevler' };
+const SOCIAL_EVENTS = new Set(['get_leaderboard', 'get_profile', 'get_quests', 'claim_quest', 'get_friends', 'friend_request', 'friend_respond', 'friend_remove']);
+const QUEST_TITLES = { play5: '5 el oyna', win3: '3 el kazan', play15: '15 el oyna' };
+S.view = 'home';
+S.user = null;
+S.social = { lb: null, profile: null, quests: null, friends: null };
+S.questBusy = false;
+let lobbyTry = 0;
+
+const menuEls = () => ({ card: $('#menuCard'), home: $('#menuHome'), sub: $('#menuSub') });
+const baseUrl = () => (els.serverUrl.value || S.url || '').trim().replace(/\/+$/, '');
+const fmtN = (n) => fmt(Number(n) || 0);
+const codeText = (c) => (c && c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '—');
+
+/** Sosyal olaylar için bağlantı: oyun soketi (masa dışındayken) ya da lobi soketi. */
+async function socialAsk(event, payload = {}) {
+  let sk = rewardSock();
+  if (!sk) sk = await ensureLobbySock(baseUrl());
+  if (!sk) { toast('Sunucuya bağlanılamadı. Biraz sonra tekrar deneyin.', 'warn', { title: VIEW_TITLES[S.view] || 'Menü' }); return false; }
+  if (event === 'claim_quest' && sk === lobbySock) { sk.emit('leave_table', {}); await new Promise((r) => setTimeout(r, 150)); }
+  sk.emit(event, payload);
+  return true;
+}
+
+function bindSocial(sock) {
+  if (sock.__social) return;
+  sock.__social = true;
+  sock.on('session', (m) => {
+    if (!m) return;
+    if (Number.isFinite(m.balance)) S.wallet = m.balance;
+    S.user = { name: m.name || (S.user && S.user.name) || 'Oyuncu', isGuest: !!m.isGuest };
+    renderMenu();
+  });
+  sock.on('leaderboard', (m) => { S.social.lb = m; renderMenu(); });
+  sock.on('profile', (m) => { S.social.profile = m; renderMenu(); });
+  sock.on('quests', (m) => { S.social.quests = m; renderMenu(); });
+  sock.on('friends', (m) => { S.social.friends = m; renderMenu(); });
+  sock.on('quest_claimed', (m) => {
+    S.questBusy = false;
+    if (!m) return;
+    const msg = { claimed: `+${fmtN(m.amount)} bakiyenize eklendi.`, already: 'Bu görevin ödülü bugün zaten alındı.', not_ready: 'Görev henüz tamamlanmadı.', guest: 'Misafir hesaplar görev ödülü alamaz.' }[m.status];
+    toast(msg || 'Görev ödülü alınamadı.', m.status === 'claimed' ? 'success' : 'warn', { title: 'Görev' });
+    if (m.status === 'claimed' && Number.isFinite(m.balance)) S.wallet = m.balance;
+    renderMenu();
+  });
+  sock.on('friend_result', (m) => {
+    if (!m) return;
+    const nm = m.name ? ` (${m.name})` : '';
+    const map = {
+      sent: [`Arkadaşlık isteği gönderildi${nm}.`, 'success'], accepted: [m.action === 'respond' ? 'Arkadaş olarak eklendi.' : `Artık arkadaşsınız${nm}.`, 'success'],
+      declined: ['İstek reddedildi.', 'info'], removed: ['Kaldırıldı.', 'info'], not_found: ['Bu koda sahip bir oyuncu bulunamadı.', 'warn'],
+      self: ['Kendi kodunuzu ekleyemezsiniz.', 'warn'], already_friends: [`Zaten arkadaşsınız${nm}.`, 'info'], already_requested: [`Bu oyuncuya zaten istek gönderdiniz${nm}.`, 'info'],
+      limit: ['Arkadaş listesi dolu (en çok 50).', 'warn'], guest: ['Misafir hesaplar arkadaş ekleyemez.', 'warn'],
+    };
+    const [text, kind] = map[m.status] || ['İşlem tamamlanamadı.', 'warn'];
+    toast(text, kind, { title: 'Arkadaşlar' });
+    if (m.action === 'request' && m.status !== 'not_found') { const i = $('#friendCode'); if (i) i.value = ''; }
+  });
+}
+
+function setView(v) {
+  S.view = v;
+  if (v === 'tables') S.settingsOpen = S.wantJoined ? S.settingsOpen : false;
+  layout();
+  loadView(v);
+  window.scrollTo?.({ top: 0 });
+}
+function loadView(v) {
+  if (v === 'ranking') void socialAsk('get_leaderboard');
+  else if (v === 'profile') void socialAsk('get_profile');
+  else if (v === 'quests') { void socialAsk('get_quests'); void socialAsk('get_daily_reward'); }
+  else if (v === 'friends') { void socialAsk('get_friends'); void socialAsk('get_profile'); }
+}
+setInterval(() => { const m = menuEls(); if (m.card && !m.card.hidden && ['ranking', 'friends', 'quests'].includes(S.view)) loadView(S.view); }, 10000);
+
+function renderMenu() {
+  const { card, home, sub } = menuEls();
+  if (!card || card.hidden) return;
+  const onHome = S.view === 'home';
+  home.hidden = !onHome; sub.hidden = onHome;
+  const name = (S.user && S.user.name) || 'Oyuncu';
+  $('#mhName').textContent = name + (S.user && S.user.isGuest ? ' · Misafir' : '');
+  $('#mhAv').textContent = name.trim().charAt(0).toUpperCase() || '?';
+  $('#mhBal').textContent = Number.isFinite(S.wallet) ? `Bakiye ${fmtN(S.wallet)}` : '';
+  if (onHome) return;
+  $('#subTitle').textContent = VIEW_TITLES[S.view] || '';
+  for (const k of Object.keys(VIEW_TITLES)) $('#v' + k).hidden = k !== S.view;
+  if (S.view === 'ranking') renderRanking();
+  else if (S.view === 'profile') renderProfile();
+  else if (S.view === 'quests') { renderReward(); renderQuests(); }
+  else if (S.view === 'friends') renderFriends();
+}
+const guestBox = (what) => `<div class="empty"><p>${what} için e-posta veya Google ile kayıt olmalısın.</p><button class="btn primary" type="button" data-signup>Kayıt ol</button></div>`;
+const loadingBox = '<div class="empty">Yükleniyor…</div>';
+
+function renderRanking() {
+  const d = S.social.lb, box = $('#rankBox');
+  if (!d) return void (box.innerHTML = loadingBox);
+  const medal = (r) => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `#${r}`);
+  const row = (t) => `<li class="rank-row r${t.rank}${t.me ? ' me' : ''}"><span class="rk">${medal(t.rank)}</span><span class="rn">${esc(t.name)}${t.me ? ' (sen)' : ''}</span><span class="rb">${fmtN(t.balance)}</span></li>`;
+  let html = d.top && d.top.length ? `<ul class="rank-list">${d.top.map(row).join('')}</ul>` : '<div class="empty">Henüz sıralamada kimse yok.</div>';
+  if (d.me && !(d.top || []).some((t) => t.me)) html += `<div class="rank-gap">⋮</div><ul class="rank-list">${row({ rank: d.me.rank, name: (S.user && S.user.name) || 'Sen', balance: d.me.balance, me: true })}</ul>`;
+  html += d.guest ? '<p class="note">Misafir hesaplar sıralamada yer almaz. Kayıt olursan sen de listeye girersin.</p>' : '<p class="note">Sıralama toplam bakiyeye göre yapılır; ilk 20 oyuncu gösterilir.</p>';
+  box.innerHTML = html;
+}
+
+function renderProfile() {
+  const p = S.social.profile, box = $('#profileBox');
+  if (!p || p.status !== 'ok') return void (box.innerHTML = p ? '<div class="empty">Profil şu an yüklenemedi.</div>' : loadingBox);
+  const rate = p.hands_played > 0 ? Math.round((p.hands_won / p.hands_played) * 100) + '%' : '—';
+  const since = p.member_since ? new Date(p.member_since).toLocaleDateString('tr-TR') : '—';
+  const stat = (l, v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+  box.innerHTML = `<div class="pf-head"><div class="pf-av">${esc((p.name || '?').charAt(0).toUpperCase())}</div><div><h3>${esc(p.name)}</h3><span class="badge${p.is_guest ? ' guest' : ''}">${p.is_guest ? 'Misafir' : 'Kayıtlı oyuncu'}</span></div></div>
+    <div class="stats">${stat('Bakiye', fmtN(p.balance))}${stat('Sıralama', p.rank ? '#' + p.rank : '—')}${stat('Oynanan el', fmtN(p.hands_played))}${stat('Kazanılan el', fmtN(p.hands_won))}${stat('Kazanma oranı', rate)}${stat('En yüksek kazanç', fmtN(p.best_win))}</div>
+    ${p.friend_code ? codeBox(p.friend_code) : `<p class="note">Arkadaş kodu ve sıralama için kayıt ol. Misafir hesapların istatistiği de tutulur ama sıralamada yer almaz.</p><button class="btn primary" type="button" data-signup>Kayıt ol</button>`}
+    <p class="note">Üyelik başlangıcı: ${esc(since)}</p>`;
+}
+const codeBox = (c) => `<div class="codebox"><div><small>Arkadaş kodun</small><code>${esc(codeText(c))}</code></div><button class="btn small" type="button" data-copy="${esc(c)}">Kopyala</button></div>`;
+
+function renderQuests() {
+  const q = S.social.quests, box = $('#questBox');
+  if (!q) return void (box.innerHTML = loadingBox);
+  if (q.status === 'guest') return void (box.innerHTML = guestBox('Görev ödülleri'));
+  if (q.status !== 'ok') return void (box.innerHTML = '<div class="empty">Görevler şu an yüklenemedi.</div>');
+  const left = q.reset_at ? hmsText(Date.parse(q.reset_at) - Date.now()) : '';
+  box.innerHTML = `<h3 class="sec-title">Günlük görevler</h3>` + q.quests.map((t) => {
+    const done = t.progress >= t.target;
+    const btn = t.claimed ? '<button class="btn small" disabled>Alındı ✓</button>' : `<button class="btn small primary" type="button" data-quest="${esc(t.id)}"${done && !S.questBusy ? '' : ' disabled'}>Ödülü al</button>`;
+    return `<div class="quest"><div class="qb"><div class="qt"><span>${esc(QUEST_TITLES[t.id] || t.id)}</span><em>+${fmtN(t.reward)}</em></div><div class="qbar"><i style="width:${Math.round((t.progress / t.target) * 100)}%"></i></div><small>${t.progress}/${t.target}</small></div>${btn}</div>`;
+  }).join('') + `<p class="note">Görevler her gün 00:00 UTC'de (Türkiye saatiyle 03:00) yenilenir${left ? ` · yenilenmeye ${left}` : ''}. Ödül almak için masadan ayrılmış olmalısın.</p>`;
+}
+
+function renderFriends() {
+  const f = S.social.friends, box = $('#friendsBox');
+  if (!f) return void (box.innerHTML = loadingBox);
+  if (f.status === 'guest') return void (box.innerHTML = guestBox('Arkadaş eklemek'));
+  if (f.status !== 'ok') return void (box.innerHTML = '<div class="empty">Arkadaşlar şu an yüklenemedi.</div>');
+  const myCode = S.social.profile && S.social.profile.friend_code;
+  const tname = (id) => 'Masa ' + String(id).replace(/^table-/, '');
+  let html = (myCode ? codeBox(myCode) : '') + `<div class="addrow"><input id="friendCode" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Arkadaş kodu (XXXX-XXXX)" aria-label="Arkadaş kodu"><button id="friendAdd" class="btn primary" type="button">Ekle</button></div>`;
+  if (f.incoming.length) html += `<h3 class="sec-title">Gelen istekler</h3>` + f.incoming.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Seni arkadaş olarak eklemek istiyor</small></div><div class="fa"><button class="btn small primary" type="button" data-accept="${esc(i.code)}">Kabul</button><button class="btn small" type="button" data-decline="${esc(i.code)}">Reddet</button></div></div>`).join('');
+  html += `<h3 class="sec-title">Arkadaşlarım (${f.friends.length})</h3>` + (f.friends.length ? f.friends.map((x) => `<div class="frow"><span class="fdot${x.online ? ' on' : ''}"></span><div class="fn"><b>${esc(x.name)}</b><small>${x.online ? (x.tableId ? esc(tname(x.tableId)) + "'de oynuyor" : 'Çevrimiçi') : 'Çevrimdışı'}</small></div><button class="btn small ghost" type="button" data-remove="${esc(x.code)}">Çıkar</button></div>`).join('') : '<div class="empty">Henüz arkadaşın yok. Kodunu paylaş ya da bir kod ekle.</div>');
+  if (f.outgoing.length) html += `<h3 class="sec-title">Gönderilen istekler</h3>` + f.outgoing.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Yanıt bekleniyor</small></div><button class="btn small ghost" type="button" data-remove="${esc(i.code)}">Geri çek</button></div>`).join('');
+  const keep = $('#friendCode') ? $('#friendCode').value : '';
+  const focused = document.activeElement && document.activeElement.id === 'friendCode';
+  box.innerHTML = html;
+  if (keep) $('#friendCode').value = keep;
+  if (focused) $('#friendCode').focus();
+}
+
+function copyText(t, btn) {
+  const done = () => { if (btn) { const o = btn.textContent; btn.textContent = 'Kopyalandı ✓'; setTimeout(() => { btn.textContent = o; }, 1500); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => toast('Kopyalanamadı. Kodu elle seçip kopyalayın.', 'warn'));
+  else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch { /* yok say */ } a.remove(); }
+}
+
+function initMenu() {
+  const m = menuEls();
+  m.card.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]');
+    if (go) return setView(go.dataset.go);
+    if (e.target.closest('#menuBack')) return setView('home');
+    if (e.target.closest('[data-signup]')) { try { AUTH.sb.auth.signOut(); } catch { /* yok say */ } return; }
+    const cp = e.target.closest('[data-copy]');
+    if (cp) return copyText(cp.dataset.copy, cp);
+    const q = e.target.closest('[data-quest]');
+    if (q && !q.disabled) { S.questBusy = true; renderQuests(); void socialAsk('claim_quest', { questId: q.dataset.quest }); return; }
+    if (e.target.closest('#friendAdd')) { const v = ($('#friendCode').value || '').trim(); if (!v) return toast('Bir arkadaş kodu girin.', 'warn', { title: 'Arkadaşlar' }); void socialAsk('friend_request', { code: v }); return; }
+    const ac = e.target.closest('[data-accept]'); if (ac) return void socialAsk('friend_respond', { code: ac.dataset.accept, accept: true });
+    const dc = e.target.closest('[data-decline]'); if (dc) return void socialAsk('friend_respond', { code: dc.dataset.decline, accept: false });
+    const rm = e.target.closest('[data-remove]');
+    if (rm) {
+      if (rm.dataset.armed) return void socialAsk('friend_remove', { code: rm.dataset.remove });
+      rm.dataset.armed = '1'; rm.textContent = 'Emin misin?'; setTimeout(() => { if (rm.isConnected) { delete rm.dataset.armed; rm.textContent = 'Çıkar'; } }, 3000);
+    }
+  });
+  m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); });
+  $('#menuLogout').addEventListener('click', () => AUTH.sb.auth.signOut());
+  $('#tablesBack').addEventListener('click', () => setView('home'));
+}
+
 function layout() {
   els.authCard.hidden = !AUTH.on || !!AUTH.session;
   document.body.classList.toggle('on-auth', !els.authCard.hidden);
-  els.connectCard.hidden = (AUTH.on && !AUTH.session) || (S.wantJoined && !S.settingsOpen);
+  const gate = (AUTH.on && !AUTH.session) || (S.wantJoined && !S.settingsOpen);
+  if (!AUTH.on && S.view === 'home') S.view = 'tables';
+  const menuOn = !gate && AUTH.on && S.view !== 'tables';
+  els.connectCard.hidden = gate || menuOn;
+  menuEls().card.hidden = gate || !menuOn;
   els.logoutBtn.hidden = !(AUTH.on && AUTH.session);
-  document.body.classList.toggle('in-lobby', !els.connectCard.hidden && !S.wantJoined);
+  $('#tablesBack').hidden = !(AUTH.on && AUTH.session) || S.wantJoined;
+  document.body.classList.toggle('in-lobby', (!els.connectCard.hidden || !menuEls().card.hidden) && !S.wantJoined);
+  if (!menuEls().card.hidden && AUTH.on && AUTH.session && !S.socket && !lobbySock && Date.now() - lobbyTry > 4000) { lobbyTry = Date.now(); void ensureLobbySock(baseUrl()); }
+  renderMenu();
   $('#devFields').hidden = true; // sunucu adresi / oyuncu ID / masa ID alanları gösterilmez
   const showing = !els.connectCard.hidden;
   if (showing !== !!lobbyTimer) { lobbyPoll(showing); if (!showing) lobbyTimer = null; }
@@ -1886,6 +2177,7 @@ function bindSocket(socket) {
   });
   socket.on('lobby_update', onLobbyUpdate);
   socket.on('daily_reward', handleReward);
+  bindSocial(socket);
   socket.on('dealer_changed', (m) => { if (m && m.tableId && m.dealer) patchLobby(m.tableId, m.dealer); });
   socket.on('dealer_changed', (m) => {
     if (!m || m.tableId !== S.tableId || !m.dealer) return;
@@ -2002,6 +2294,7 @@ const AUTH = { on: false, sb: null, session: null };
 
 function setSession(sess) {
   AUTH.session = sess || null;
+  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; abortProbe(); }
   if (!sess && S.socket) { S.wantJoined = false; S.socket.disconnect(); S.socket = null; S.connected = false; S.state = null; setConn('offline'); }
   render();
 }
@@ -2128,6 +2421,7 @@ function leaveTable() {
   chatReset(); chatSetOpen(false);
   S.state = null;
   S.settingsOpen = false;
+  S.view = 'tables';
   S.lastBalance = null;
   clearTimeout(S.joinTimer);
   skipAnim = true;
@@ -2163,9 +2457,10 @@ function init() {
   $('#authEye').addEventListener('click', () => { const show = els.authPass.type === 'password'; els.authPass.type = show ? 'text' : 'password'; $('#authEye').setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); });
   [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ($('#authLogin').hidden ? $('#authSignup') : $('#authLogin')).click(); }));
   initChat();
+  initMenu();
   void initAuth();
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
-  els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; layout(); });
+  els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) S.view = 'tables'; layout(); });
   els.leaveBtn.addEventListener('click', leaveTable);
   els.dealerBtn.addEventListener('click', () => { if (!els.dealerBtn.disabled) send('dealer_vote_start', { tableId: S.tableId }); });
   els.voteYes.addEventListener('click', () => { if (!els.voteYes.disabled) send('dealer_vote_cast', { tableId: S.tableId, voteId: S.vote?.voteId, choice: 'yes' }); });
