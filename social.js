@@ -10,7 +10,8 @@
  *   get_friends, friend_request {code}, friend_respond {code, accept}, friend_remove {code}
  *   get_badges, dm_open {code}, dm_send {code, text}, dm_read {code}
  * Olaylar (sunucu -> istemci): leaderboard, profile, quests, quest_claimed, friends, friend_result,
- *   badges {requests, unread}, friends_changed, dm_history, dm_message
+ *   badges {requests, unread}, friends_changed, dm_history {code, name, messages, blocked, firstNotice}, dm_message
+ * Engelleme, şikâyet, mesaj silme ve gizlilik olayları moderation.js'tedir.
  */
 
 /** Arkadaş kodu biçimi: 8 karakter (görsel için "XXXX-XXXX" yazılabilir). */
@@ -58,9 +59,10 @@ function summarizeBatch(batch) {
  *   ClientError: new (code:string, message:string) => Error,
  *   activeSessions: Map<string, import('socket.io').Socket>,
  *   sendSession: (socket:any) => Promise<void>,
+ *   moderation?: ReturnType<import('./moderation').createModeration>,  // verilmezse eski davranış aynen sürer
  * }} deps
  */
-function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendSession }) {
+function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendSession, moderation = null }) {
   async function call(name, args) {
     let res;
     try {
@@ -145,13 +147,19 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       socket.emit('quests', out.quests);
     });
 
-    const shapeFriends = (data) => (data.status !== 'ok' ? data : {
-      status: 'ok',
-      friends: data.friends.map(({ player_id, code, name, unread }) => ({ code, name, unread: Number(unread) || 0, ...presence(player_id) })),
-      incoming: data.incoming,
-      outgoing: data.outgoing,
-    });
-    const sendFriends = async () => { socket.emit('friends', shapeFriends(await call('get_friends', { p_player_id: pid() }))); };
+    // Çevrimiçi durumu: arkadaş gizlilik ayarını kapattıysa ya da seni engellediyse çevrimdışı görünür (moderation.js).
+    const shapeFriends = async (data) => {
+      if (data.status !== 'ok') return data;
+      if (moderation) await moderation.warmPrivacy(data.friends.map((f) => f.player_id));
+      const seen = (player_id) => (moderation ? moderation.presenceFor(pid(), player_id, presence(player_id)) : presence(player_id));
+      return {
+        status: 'ok',
+        friends: data.friends.map(({ player_id, code, name, unread }) => ({ code, name, unread: Number(unread) || 0, ...seen(player_id) })),
+        incoming: data.incoming,
+        outgoing: data.outgoing,
+      };
+    };
+    const sendFriends = async () => { socket.emit('friends', await shapeFriends(await call('get_friends', { p_player_id: pid() }))); };
 
     h('get_friends', sendFriends);
 
@@ -159,7 +167,7 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       const code = cleanCode(payload.code);
       const out = await call('friends_act', { p_player_id: pid(), p_action: action, p_code: code, p_accept: payload.accept === true, ...extra });
       socket.emit('friend_result', { action, ...out.result });
-      socket.emit('friends', shapeFriends(out.list));
+      socket.emit('friends', await shapeFriends(out.list));
       // Karşı taraf çevrimiçiyse rozet ve listesi hemen güncellensin.
       if (out.target_id && ['sent', 'accepted', 'removed', 'declined'].includes(out.result.status)) void pushBadges(out.target_id, 'friends_changed');
       void pushBadges(pid());
@@ -175,7 +183,9 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       const code = cleanCode(payload.code);
       const out = await call('get_friend_messages', { p_player_id: pid(), p_code: code, p_limit: 60 });
       if (out.status !== 'ok') throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
-      socket.emit('dm_history', { code, name: out.name, messages: out.messages });
+      // Silinen mesajlar ve engellediğim kişinin mesajları süzülür; "ilk özel mesaj" uyarısı bilgisi eklenir.
+      const view = moderation ? await moderation.prepareDmHistory(socket, code, out) : { messages: out.messages, blocked: null, firstNotice: false };
+      socket.emit('dm_history', { code, name: out.name, messages: view.messages, blocked: view.blocked, firstNotice: view.firstNotice });
       void pushBadges(pid());
     });
 
@@ -191,6 +201,8 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       const now = Date.now();
       if (now - (socket.data.lastDmAt ?? 0) < DM_MIN_INTERVAL_MS) throw new ClientError('RATE_LIMITED', 'Çok hızlı mesaj yazıyorsunuz, lütfen yavaşlayın.');
       socket.data.lastDmAt = now;
+      // Sunucu tarafı denetim: içerik/spam, tekrar, gönderim sıklığı ve engelleme (arayüzden bağımsız).
+      if (moderation) await moderation.guardDmSend(socket, code, text);
       const r = await call('send_friend_message', { p_player_id: pid(), p_code: code, p_body: text });
       if (r.status !== 'sent') throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
       socket.emit('dm_message', { code, id: r.id, mine: true, text: r.text, at: r.at });

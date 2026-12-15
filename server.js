@@ -10,15 +10,17 @@
  *   stand_up      {}
  *   place_bet     { amount }
  *   player_action { action: 'hit' | 'stand' | 'double' | 'split' }
- *   chat_send     { text }   (en fazla 200 karakter)
+ *   chat_send     { text }   (en fazla 200 karakter; sunucuda içerik/spam/hız denetimi yapılır)
+ *   chat_report, chat_delete, block_user, unblock_user, get_blocks, get_privacy, set_privacy  (moderation.js)
  *   get_session   {}         -> 'session'
  *   get_daily_reward {}      -> 'daily_reward'
  *   claim_daily_reward {}    -> 'daily_reward' (+ 'session')  (yalnızca masada değilken)
  *   leave_table   {}
  *
  * Sunucu -> istemci:
- *   chat_message  { id, tableId, playerId, name, text, ts }  (yalnızca o masanın odasına)
- *   chat_history  { tableId, messages: [...] }  (masaya katılan sokete, son 50 mesaj)
+ *   chat_message  { id, tableId, playerId, name, text, ts }  (yalnızca o masanın odasına; gönderenini engelleyen oyunculara gitmez)
+ *   chat_deleted  { tableId, id }  (gönderen kendi mesajını silince o masanın odasına)
+ *   chat_history  { tableId, messages: [...] }  (masaya katılan sokete, son 50 mesaj; alıcının engellediklerinin mesajları çıkarılır)
  *   session       { name, isGuest, balance }
  *   daily_reward  { status: available|wait|completed|guest|claimed, ... }
  *   table_update  masa durumu (odadaki her sokete, o oyuncunun görünümüyle)
@@ -41,6 +43,7 @@ const { Server } = require('socket.io');
 const { createPayoutHandler, getPlayerBalance, getSupabase } = require('./supabase-payout');
 const { attachLobbyHub } = require('./lobby-hub');
 const { attachSocial } = require('./social');
+const { createModeration } = require('./moderation');
 const { createDealerManager, isSafePhase, seatedPlayerIds, DealerError } = require('./dealers');
 const { AuthError, RewardError, createTokenVerifier, createAccountService } = require('./account');
 
@@ -523,6 +526,50 @@ function createApp(overrides = {}) {
   }
 
   /**
+   * Masa mesajını odadaki her sokete AYRI AYRI yollar; mesajın göndereni o alıcı tarafından engellenmişse
+   * o sokete gitmez (engel kontrolü sunucuda yapılır, istemcinin süzmesine bırakılmaz).
+   * @param {string} tableId
+   * @param {{playerId:string}} message
+   */
+  function emitChat(tableId, message) {
+    const room = io.sockets.adapter.rooms.get(roomName(tableId));
+    if (!room) return;
+    for (const sid of room) {
+      const s = io.sockets.sockets.get(sid);
+      if (!s) continue;
+      if (s.data.playerId !== message.playerId && moderation.isBlocked(s.data.playerId, message.playerId)) continue;
+      s.emit('chat_message', message);
+    }
+  }
+
+  /** moderation.js'in bellek içi masa sohbetine eriştiği dar arayüz. */
+  const tableChat = {
+    find: (tableId, id) => (chatHistory.get(tableId) ?? []).find((m) => m.id === id) ?? null,
+    before: (tableId, id, n) => {
+      const list = chatHistory.get(tableId) ?? [];
+      const i = list.findIndex((m) => m.id === id);
+      return i <= 0 ? [] : list.slice(Math.max(0, i - n), i);
+    },
+    /** Mesajı geçmişten siler ve odaya bildirir. */
+    remove: (tableId, id) => {
+      const list = chatHistory.get(tableId);
+      const i = list ? list.findIndex((m) => m.id === id) : -1;
+      if (i === -1) return false;
+      list.splice(i, 1);
+      io.to(roomName(tableId)).emit('chat_deleted', { tableId, id });
+      return true;
+    },
+    occupant: (tableId, playerId) => {
+      const room = io.sockets.adapter.rooms.get(roomName(tableId));
+      for (const sid of room ?? []) {
+        const s = io.sockets.sockets.get(sid);
+        if (s && s.data.playerId === playerId) return s;
+      }
+      return null;
+    },
+  };
+
+  /**
    * Odadaki her sokete, o soketin oyuncusuna özel masa durumunu yollar.
    * @param {string} tableId
    */
@@ -737,11 +784,13 @@ function createApp(overrides = {}) {
     }
   }
 
+  const rpc = overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args));
+
+  // Sohbet güvenliği: engelleme, şikâyet, spam/içerik denetimi, gizlilik, mesaj silme (supabase-moderation.sql gerekir).
+  const moderation = createModeration({ rpc, ClientError, on, activeSessions, tableChat });
+
   // Ana menü: sıralama, profil, görevler, arkadaşlar (supabase-social.sql gerekir).
-  const social = attachSocial({
-    manager, io, on, ClientError, activeSessions, sendSession,
-    rpc: overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args)),
-  });
+  const social = attachSocial({ manager, io, on, ClientError, activeSessions, sendSession, rpc, moderation });
 
   io.on('connection', (socket) => {
     const user = socket.data.user ?? null;
@@ -779,14 +828,16 @@ function createApp(overrides = {}) {
         await engine.join(tableId, pid, await readBalance(pid), socket.data.name);
         socket.join(roomName(tableId));
         socket.data.tableId = tableId;
-        // Yalnızca bu masanın geçmişi, yalnızca katılan sokete (masalar karışmaz).
-        socket.emit('chat_history', { tableId, messages: chatHistory.get(tableId) ?? [] });
+        // Yalnızca bu masanın geçmişi, yalnızca katılan sokete (masalar karışmaz). Engellediklerinin mesajları çıkarılır.
+        await moderation.warm(pid);
+        socket.emit('chat_history', { tableId, messages: moderation.filterTableHistory(pid, chatHistory.get(tableId) ?? []) });
         await broadcastTable(tableId);
       },
       { requireTable: false }
     );
 
     social.registerSocket(socket);
+    moderation.registerSocket(socket);
 
     on(socket, 'get_session', async () => { await sendSession(socket); }, { requireTable: false });
 
@@ -818,8 +869,11 @@ function createApp(overrides = {}) {
       }
       socket.data.lastChatAt = now;
 
-      // Yalnızca gönderenin masa odasına yayınlanır; gönderen de kendi mesajını buradan alır.
-      io.to(roomName(tableId)).emit('chat_message', pushChat(tableId, pid, text, socket.data.name));
+      // Sunucu tarafı denetim: içerik (tehdit/küfür/şüpheli bağlantı/ödeme bilgisi), tekrar ve gönderim sıklığı.
+      moderation.guard(socket, { channel: 'table', key: tableId, text });
+
+      // Yalnızca gönderenin masa odasına yayınlanır (engelleyenlere gitmez); gönderen de kendi mesajını buradan alır.
+      emitChat(tableId, pushChat(tableId, pid, text, socket.data.name));
     });
 
     // Krupiye değiştirme oylaması: sayım, eşik ve sonuç yalnızca sunucuda belirlenir.
