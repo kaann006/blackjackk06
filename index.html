@@ -647,6 +647,7 @@
     <div class="topright">
       <div id="connPill" class="pill online"><span class="dot"></span><span id="connText">Bağlı</span></div>
       <div class="balance">Bakiye <strong id="myBalance" class="num" data-key="bal:me:53eecb55-731c-4d86-8837-5c8036dbc7bf" data-val="980">980</strong><span id="balanceDelta" class="delta">+980</span></div>
+      <button id="soundBtn" class="btn small ghost" type="button" aria-label="Sesi aç/kapat" title="Ses">🔊</button>
       <button id="settingsBtn" class="btn small ghost" type="button">Masalar</button>
     </div>
   </header>
@@ -702,6 +703,7 @@
         <div class="mh-user"><div id="mhAv" class="mh-av">?</div><div><b id="mhName">Oyuncu</b><small id="mhBal"></small></div></div>
         <button id="menuLogout" class="btn small ghost" type="button">Çıkış yap</button>
       </div>
+      <button id="backToTable" class="btn primary" type="button" hidden style="width:100%;margin:10px 0 0">↩ Masaya dön</button>
       <h2 class="mh-title">BLACKJACK <span>CLUB</span></h2>
       <p class="mh-sub">Bir bölüm seç</p>
       <div class="mgrid">
@@ -1284,7 +1286,7 @@ function renderTimer(st) {
     const left = Math.max(0, t.endsLocal - Date.now());
     fill.style.transform = `scaleX(${Math.min(1, left / t.durationMs)})`;
     const n = Math.ceil(left / 1000);
-    if (sec.textContent !== String(n)) sec.textContent = String(n);
+    if (sec.textContent !== String(n)) { sec.textContent = String(n); if (n > 0 && n <= 5 && box.classList.contains('mine')) sfx('tick'); }
     box.classList.toggle('danger', left <= 5000);
     box.classList.toggle('warn', left > 5000 && left <= 10000);
     if (left > 0) timerRaf = requestAnimationFrame(tick);
@@ -1436,6 +1438,7 @@ function handleReward(r) {
   const wasClaim = r.status === 'claimed';
   if (wasClaim) {
     toast(`Gün ${r.day} ödülü hesabınıza eklendi: +${fmt(r.amount)}`, 'success', { title: 'Günlük ödül', ms: 6000 });
+    sfx('coin');
     S.wallet = Number.isFinite(S.wallet) ? S.wallet + Number(r.amount) : S.wallet;
     S.reward = r.completed ? { status: 'completed', claims: 7 }
       : { status: 'wait', claims: r.day, next_day: r.day + 1, next_amount: 500 * (r.day + 1), reset_at: r.reset_at };
@@ -1640,6 +1643,86 @@ function lobbyPoll(on) {
   if (on) { fetchTables(); lobbyTimer = setInterval(fetchTables, 4000); }
 }
 
+/* ---------- Ses efektleri (Web Audio ile üretilir, dosya gerekmez) ---------- */
+const SFX = (() => {
+  let ctx = null, master = null, noiseBuf = null, enabled = true;
+  try { enabled = localStorage.getItem('bj_sound') !== 'off'; } catch { /* yok say */ }
+  const ensure = () => {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination); } catch { ctx = null; }
+    return ctx;
+  };
+  const env = (g, t, dur, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+  const tone = (f, t, dur, { type = 'sine', gain = 0.25, to = null } = {}) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    env(g, t, dur, gain); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  };
+  const noise = (t, dur, { freq = 3000, q = 1, gain = 0.3, type = 'bandpass' } = {}) => {
+    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    env(g, t, dur, gain); s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 0.3, dur + 0.02);
+  };
+  const chip = (t, v = 1) => { noise(t, 0.035, { freq: 4200, q: 5, gain: 0.45 * v }); tone(2100, t, 0.06, { gain: 0.16 * v, to: 1100 }); tone(3100, t + 0.004, 0.04, { type: 'triangle', gain: 0.08 * v }); };
+  const notes = (arr, step, t, opt) => arr.forEach((f, i) => tone(f, t + i * step, 0.28, opt));
+  const SOUNDS = {
+    chip: (t) => { chip(t); chip(t + 0.05, 0.8); chip(t + 0.11, 0.65); },
+    chipSoft: (t) => { chip(t, 0.45); chip(t + 0.06, 0.35); },
+    card: (t) => { noise(t, 0.09, { freq: 1800, q: 0.7, gain: 0.32 }); noise(t + 0.02, 0.05, { freq: 5200, q: 1.5, gain: 0.12 }); },
+    win: (t) => { notes([523, 659, 784, 1047], 0.09, t, { type: 'triangle', gain: 0.28 }); notes([1047, 1319], 0.09, t + 0.3, { gain: 0.12 }); chip(t + 0.42, 0.7); chip(t + 0.5, 0.6); },
+    blackjack: (t) => { notes([523, 659, 784, 1047, 1319, 1568], 0.075, t, { type: 'triangle', gain: 0.28 }); [523, 659, 784, 1047].forEach((f) => tone(f, t + 0.5, 0.7, { gain: 0.14 })); chip(t + 0.55, 0.8); chip(t + 0.64, 0.7); chip(t + 0.72, 0.6); },
+    lose: (t) => { notes([330, 262, 196], 0.16, t, { type: 'sawtooth', gain: 0.13 }); },
+    bust: (t) => { tone(170, t, 0.4, { type: 'sawtooth', gain: 0.2, to: 60 }); noise(t, 0.25, { freq: 400, q: 0.8, gain: 0.25, type: 'lowpass' }); },
+    push: (t) => { tone(440, t, 0.16, { type: 'triangle', gain: 0.22 }); tone(440, t + 0.2, 0.16, { type: 'triangle', gain: 0.22 }); },
+    turn: (t) => { tone(880, t, 0.14, { gain: 0.22 }); tone(1175, t + 0.12, 0.2, { gain: 0.22 }); },
+    tick: (t) => { tone(1000, t, 0.04, { type: 'square', gain: 0.09 }); },
+    coin: (t) => { tone(988, t, 0.09, { type: 'square', gain: 0.12 }); tone(1319, t + 0.08, 0.35, { type: 'square', gain: 0.12 }); chip(t + 0.15, 0.7); chip(t + 0.24, 0.6); },
+    click: (t) => { tone(650, t, 0.03, { gain: 0.07 }); },
+  };
+  return {
+    log: [],
+    play(name, delay = 0) {
+      this.log.push(name);
+      if (!enabled || !SOUNDS[name]) return;
+      const c = ensure(); if (!c) return;
+      try { if (c.state === 'suspended') void c.resume(); SOUNDS[name](c.currentTime + 0.01 + delay); } catch { /* ses hatası oyunu etkilemesin */ }
+    },
+    unlock() { const c = ensure(); if (c && c.state === 'suspended') void c.resume(); },
+    get enabled() { return enabled; },
+    set(v) { enabled = !!v; try { localStorage.setItem('bj_sound', enabled ? 'on' : 'off'); } catch { /* yok say */ } },
+  };
+})();
+window.__sfx = SFX;
+const sfx = (n, d) => SFX.play(n, d);
+
+/** Masa güncellemesinden ses üretir: kart dağıtımı, bahis, sıra, sonuç. */
+function sfxFromUpdate(prev, next) {
+  if (!prev || prev.empty || next.empty) return;
+  const count = (st) => st.seats.reduce((a, s) => a + (s ? s.hands.reduce((b, h) => b + h.cards.length, 0) : 0), 0) + st.dealer.cards.length;
+  const dc = count(next) - count(prev);
+  for (let i = 0; i < Math.min(dc, 4); i++) sfx('card', i * 0.14);
+  const me = mySeat(next), meP = mySeat(prev);
+  const myBet = (me && me.bet) || 0, myPrev = (meP && meP.bet) || 0;
+  if (myBet > myPrev) sfx('chip');
+  else {
+    const tot = (st) => st.seats.reduce((a, s) => a + ((s && s.bet) || 0), 0);
+    if (tot(next) > tot(prev)) sfx('chipSoft');
+  }
+  // Sonuç: sadece benim elim; bust+lose aynı sayılır, böylece çift ses çıkmaz.
+  const sigOf = (seat) => (seat ? seat.hands.map((h) => h.result || seat.result).filter((r) => r && r !== 'stand').map((r) => (r === 'bust' ? 'lose' : r)).join(',') : '');
+  const sn = sigOf(me), sp = sigOf(meP);
+  if (sn && sn !== sp) {
+    const rs = (me.hands.map((h) => h.result || me.result)).filter(Boolean);
+    const name = rs.includes('blackjack') ? 'blackjack' : rs.includes('win') ? 'win' : rs.includes('push') && !rs.includes('lose') && !rs.includes('bust') ? 'push'
+      : rs.includes('bust') && !(meP && meP.hands.some((h) => h.result === 'bust')) && next.phaseKey === 'player' ? 'bust' : 'lose';
+    sfx(name, dc > 0 ? 0.35 : 0);
+  }
+}
+
 /* ---------- Ana menü (Masalar · Mağaza · Arkadaşlar · Profil · Sıralama · Görevler) ---------- */
 const VIEW_TITLES = { shop: 'Mağaza', friends: 'Arkadaşlar', profile: 'Profil', ranking: 'Sıralama', quests: 'Görevler' };
 const SOCIAL_EVENTS = new Set(['get_leaderboard', 'get_profile', 'get_quests', 'claim_quest', 'get_friends', 'friend_request', 'friend_respond', 'friend_remove']);
@@ -1683,6 +1766,7 @@ function bindSocial(sock) {
     if (!m) return;
     const msg = { claimed: `+${fmtN(m.amount)} bakiyenize eklendi.`, already: 'Bu görevin ödülü bugün zaten alındı.', not_ready: 'Görev henüz tamamlanmadı.', guest: 'Misafir hesaplar görev ödülü alamaz.' }[m.status];
     toast(msg || 'Görev ödülü alınamadı.', m.status === 'claimed' ? 'success' : 'warn', { title: 'Görev' });
+    if (m.status === 'claimed') sfx('coin');
     if (m.status === 'claimed' && Number.isFinite(m.balance)) S.wallet = m.balance;
     renderMenu();
   });
@@ -1820,6 +1904,7 @@ function initMenu() {
   m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); });
   $('#menuLogout').addEventListener('click', () => AUTH.sb.auth.signOut());
   $('#tablesBack').addEventListener('click', () => setView('home'));
+  $('#backToTable').addEventListener('click', () => { S.settingsOpen = false; layout(); });
 }
 
 function layout() {
@@ -1831,7 +1916,8 @@ function layout() {
   els.connectCard.hidden = gate || menuOn;
   menuEls().card.hidden = gate || !menuOn;
   els.logoutBtn.hidden = !(AUTH.on && AUTH.session);
-  $('#tablesBack').hidden = !(AUTH.on && AUTH.session) || S.wantJoined;
+  $('#tablesBack').hidden = !(AUTH.on && AUTH.session);
+  $('#backToTable').hidden = !S.wantJoined;
   document.body.classList.toggle('in-lobby', (!els.connectCard.hidden || !menuEls().card.hidden) && !S.wantJoined);
   if (!menuEls().card.hidden && AUTH.on && AUTH.session && !S.socket && !lobbySock && Date.now() - lobbyTry > 4000) { lobbyTry = Date.now(); void ensureLobbySock(baseUrl()); }
   renderMenu();
@@ -2122,9 +2208,10 @@ function handleUpdate(raw) {
     }
   }
   S.pendingStand = false;
-  if (next.isMyTurn && !S.lastTurn) toast('Sıra sizde.', 'info', { ms: 2200 });
+  if (next.isMyTurn && !S.lastTurn) { toast('Sıra sizde.', 'info', { ms: 2200 }); sfx('turn'); }
   S.lastTurn = next.isMyTurn;
   dealerReact(prev, next);
+  sfxFromUpdate(prev, next);
   render();
 }
 
@@ -2458,6 +2545,10 @@ function init() {
   [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ($('#authLogin').hidden ? $('#authSignup') : $('#authLogin')).click(); }));
   initChat();
   initMenu();
+  const sb = $('#soundBtn'); const paint = () => { sb.textContent = SFX.enabled ? '🔊' : '🔇'; sb.setAttribute('aria-pressed', String(!SFX.enabled)); };
+  paint(); sb.addEventListener('click', () => { SFX.set(!SFX.enabled); paint(); if (SFX.enabled) { SFX.unlock(); sfx('chip'); } });
+  const unlock = () => SFX.unlock(); window.addEventListener('pointerdown', unlock, { once: true }); window.addEventListener('keydown', unlock, { once: true });
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn:not(#soundBtn), .mtile, .tgo') && !e.target.closest('[disabled]')) sfx('click'); }, true);
   void initAuth();
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
   els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) S.view = 'tables'; layout(); });
