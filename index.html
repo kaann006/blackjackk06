@@ -649,6 +649,31 @@
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   }
 
+  /* ---------- Yumuşak, dolgun butonlar ---------- */
+  .btn.soft:not(.primary) {
+    padding: 9px 20px; border-radius: 999px; font-weight: 700; font-size: .9rem; letter-spacing: .01em; color: #5a4a2c;
+    background: linear-gradient(180deg, #fffdf6, #f2e8d0); border: 1px solid #e3d5b2;
+    box-shadow: 0 2px 0 rgba(163, 122, 36, .12), 0 6px 14px rgba(86, 66, 30, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+  }
+  .btn.soft:not(.primary):hover:not(:disabled) { transform: translateY(-2px); border-color: #d6c08a; box-shadow: 0 3px 0 rgba(163, 122, 36, .14), 0 10px 20px rgba(86, 66, 30, .14), inset 0 1px 0 rgba(255, 255, 255, .9); }
+  .btn.soft:not(.primary):active:not(:disabled) { transform: translateY(1px) scale(.98); box-shadow: 0 1px 0 rgba(163, 122, 36, .12), inset 0 1px 2px rgba(86, 66, 30, .08); }
+  #settingsBtn { padding: 7px 12px; }
+  #settingsBtn svg { display: block; width: 20px; height: 20px; }
+  /* Koltuktaki bakiye: üstteki bakiye hapıyla aynı yumuşak görünüm */
+  .seat-bal { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 13px; border-radius: 999px; font-size: .8rem; font-weight: 600; color: #6d5316;
+    background: linear-gradient(180deg, #fbf1d6, #f3e3b6); border: 1px solid #e3cf98; box-shadow: 0 2px 0 rgba(163, 122, 36, .1), var(--shadow-sm); }
+  .seat-bal b { color: #4f3b0e; font-weight: 800; font-size: .92rem; }
+  /* Onay penceresi */
+  .modal-back { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(40, 32, 18, .45); backdrop-filter: blur(3px); animation: mbIn .2s ease both; }
+  .modal { width: min(380px, 100%); padding: 26px 22px 20px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); text-align: center; animation: betPop .35s var(--ease) both; }
+  .modal .m-ico { font-size: 2.1rem; line-height: 1; }
+  .modal h3 { margin: 10px 0 6px; font-size: 1.15rem; }
+  .modal p { margin: 0 0 20px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  .modal .m-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .modal .m-btns .btn { flex: 1 1 130px; padding: 11px 16px; border-radius: 999px; font-weight: 700; }
+  @keyframes mbIn { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .modal-back, .modal { animation: none; } }
+
   /* ---------- Tema düğmesi ---------- */
   #themeBtn { font-size: 1rem; line-height: 1; padding: 6px 11px; }
 
@@ -726,6 +751,11 @@
   html[data-theme="dark"] .bet-done { border-color: color-mix(in srgb, var(--olive) 55%, var(--line)); }
   html[data-theme="dark"] .au-field:focus-within { box-shadow: 0 0 0 3px rgba(201, 154, 60, .3); }
   html[data-theme="dark"] .mh-title span { color: var(--gold); }
+  html[data-theme="dark"] .btn.soft:not(.primary) { background: linear-gradient(180deg, #343d44, #282f35); border-color: #46535c; color: #ece6d6; box-shadow: 0 2px 0 rgba(0, 0, 0, .25), 0 6px 14px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .07); }
+  html[data-theme="dark"] .btn.soft:not(.primary):hover:not(:disabled) { border-color: #5d6d78; }
+  html[data-theme="dark"] .seat-bal { background: linear-gradient(180deg, #3b3220, #2f2818); border-color: #5d4d25; color: #e8d49b; box-shadow: 0 2px 0 rgba(0, 0, 0, .2), var(--shadow-sm); }
+  html[data-theme="dark"] .seat-bal b { color: #f6e4ad; }
+  html[data-theme="dark"] .modal-back { background: rgba(0, 0, 0, .6); }
 </style>
 <style></style></head>
 <body class="">
@@ -762,7 +792,7 @@
       <div class="balance">Bakiye <strong id="myBalance" class="num" data-key="bal:me:53eecb55-731c-4d86-8837-5c8036dbc7bf" data-val="980">980</strong><span id="balanceDelta" class="delta">+980</span></div>
       <button id="themeBtn" class="btn small ghost" type="button" aria-label="Karanlık temaya geç" title="Tema">🌙</button>
       <button id="soundBtn" class="btn small ghost" type="button" aria-label="Sesi aç/kapat" title="Ses">🔊</button>
-      <button id="settingsBtn" class="btn small ghost" type="button">Masalar</button>
+      <button id="settingsBtn" class="btn small ghost" type="button" aria-label="Menü" title="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
 
@@ -815,7 +845,7 @@
     <div id="menuHome">
       <div class="mh-top">
         <div class="mh-user"><div id="mhAv" class="mh-av">?</div><div><b id="mhName">Oyuncu</b><small id="mhBal"></small></div></div>
-        <button id="menuLogout" class="btn small ghost" type="button">Çıkış yap</button>
+        <button id="menuLogout" class="btn small ghost soft" type="button">Çıkış yap</button>
       </div>
       <button id="backToTable" class="btn primary" type="button" hidden style="width:100%;margin:10px 0 0">↩ Masaya dön</button>
       <h2 class="mh-title">BLACKJACK <span>CLUB</span></h2>
@@ -830,7 +860,7 @@
       </div>
     </div>
     <div id="menuSub" hidden>
-      <div class="sub-head"><button id="menuBack" class="btn small ghost" type="button">← Menü</button><h2 id="subTitle"></h2></div>
+      <div class="sub-head"><button id="menuBack" class="btn small ghost soft" type="button">← Menü</button><h2 id="subTitle"></h2></div>
       <div id="vshop" class="sv" hidden>
         <div class="soon"><div class="big" aria-hidden="true">🛍️</div><h3>Çok yakında</h3><p>Mağaza hazırlanıyor. Şimdilik bakiyeni günlük ödül ve görevlerle artırabilirsin.</p><button class="btn primary" type="button" data-go="quests">Görevlere git</button></div>
       </div>
@@ -857,7 +887,7 @@
         <h2>Masalar</h2>
         <p class="lobby-sub">Katılmak istediğiniz masaya dokunun. Yeşil nokta, masada krupiyenin görevde olduğunu gösterir.</p>
       </div>
-      <div class="inline"><button id="tablesBack" class="btn small ghost" type="button">← Menü</button><button id="logoutBtn" class="btn small ghost" type="button">Çıkış yap</button></div>
+      <div class="inline"><button id="tablesBack" class="btn small ghost soft" type="button">← Menü</button><button id="logoutBtn" class="btn small ghost soft" type="button">Çıkış yap</button></div>
     </div>
     <div id="tableGrid" class="table-grid" role="list"></div>
     <div id="devFields" class="dev-fields">
@@ -2728,14 +2758,44 @@ function placeBet() {
 function doAction(a) {
   if (send('player_action', { action: a })) { setBusy(true); render(); }
 }
-function leaveTable() {
+/* Bahis koyulduysa (el bitmeden) masadan kalkılamaz. */
+function liveBetBlock() {
+  const st = view(); const mine = mySeat(st);
+  return !!(mine && mine.bet > 0 && st.phaseKey !== 'result');
+}
+const BET_LOCK_TOAST = () => toast('Bahsinizi koydunuz, el bitmeden masadan kalkamazsınız.', 'warn', { title: 'Masa' });
+function askConfirm({ icon = '🤔', title, text, yes = 'Evet', no = 'Vazgeç' }) {
+  return new Promise((resolve) => {
+    const back = document.createElement('div');
+    back.className = 'modal-back';
+    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="m-ico" aria-hidden="true">${icon}</div><h3 id="mTitle">${esc(title)}</h3><p>${esc(text)}</p><div class="m-btns"><button type="button" class="btn soft" data-r="0">${esc(no)}</button><button type="button" class="btn primary" data-r="1">${esc(yes)}</button></div></div>`;
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } };
+    const done = (v) => { document.removeEventListener('keydown', onKey, true); back.remove(); resolve(v); };
+    back.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) done(b.dataset.r === '1'); else if (e.target === back) done(false); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    back.querySelector('[data-r="1"]').focus();
+  });
+}
+/** Menü / "Masadan ayrıl": oturuyorsa sorar, bahis varsa izin vermez. */
+async function requestLeave({ toMenu = false, ask = false } = {}) {
+  if (!S.wantJoined) { setView(AUTH.on ? 'home' : 'tables'); return; }
+  if (liveBetBlock()) return BET_LOCK_TOAST();
+  if (ask && mySeat(view())) {
+    const ok = await askConfirm({ icon: '🪑', title: 'Masadan kalkmak istiyor musunuz?', text: 'Koltuğunuzu bırakıp ana menüye döneceksiniz.', yes: 'Evet, kalk', no: 'Vazgeç' });
+    if (!ok || !S.wantJoined) return;
+    if (liveBetBlock()) return BET_LOCK_TOAST();
+  }
+  leaveTable({ toMenu });
+}
+function leaveTable({ toMenu = false } = {}) {
   send('leave_table', {});
   S.wantJoined = false;
   S.dealerId = S.dealerName = S.pending = S.vote = null; lastDealerName = null;
   chatReset(); chatSetOpen(false);
   S.state = null;
   S.settingsOpen = false;
-  S.view = 'tables';
+  S.view = toMenu && AUTH.on ? 'home' : 'tables';
   S.lastBalance = null;
   clearTimeout(S.joinTimer);
   skipAnim = true;
@@ -2798,8 +2858,8 @@ function init() {
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn:not(#soundBtn), .mtile, .tgo') && !e.target.closest('[disabled]')) sfx('click'); }, true);
   void initAuth();
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
-  els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) S.view = 'tables'; layout(); });
-  els.leaveBtn.addEventListener('click', leaveTable);
+  els.settingsBtn.addEventListener('click', () => requestLeave({ toMenu: true, ask: true }));
+  els.leaveBtn.addEventListener('click', () => requestLeave({}));
   els.dealerBtn.addEventListener('click', () => { if (!els.dealerBtn.disabled) send('dealer_vote_start', { tableId: S.tableId }); });
   els.voteYes.addEventListener('click', () => { if (!els.voteYes.disabled) send('dealer_vote_cast', { tableId: S.tableId, voteId: S.vote?.voteId, choice: 'yes' }); });
   els.voteNo.addEventListener('click', () => { if (!els.voteNo.disabled) send('dealer_vote_cast', { tableId: S.tableId, voteId: S.vote?.voteId, choice: 'no' }); });
@@ -2824,6 +2884,7 @@ function init() {
     if (b.dataset.act === 'sit') {
       if (send('sit_down', { seatIndex: Number(b.dataset.seat) })) { setBusy(true); render(); }
     } else if (b.dataset.act === 'stand_up') {
+      if (liveBetBlock()) return BET_LOCK_TOAST();
       S.pendingStand = true;
       if (send('stand_up', {})) { setBusy(true); render(); } else S.pendingStand = false;
     }
