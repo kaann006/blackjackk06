@@ -2146,7 +2146,7 @@ function initMenu() {
   m.card.addEventListener('submit', (e) => { if (e.target.id === 'dmForm') { e.preventDefault(); sendDm(); } });
   m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); });
   $('#menuLogout').addEventListener('click', () => AUTH.sb.auth.signOut());
-  $('#tablesBack').addEventListener('click', () => setView('home'));
+  $('#tablesBack').addEventListener('click', () => requestLeave({ toMenu: true, ask: true }));
   $('#backToTable').addEventListener('click', () => { S.settingsOpen = false; layout(); });
 }
 
@@ -2858,7 +2858,7 @@ function init() {
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.btn:not(#soundBtn), .mtile, .tgo') && !e.target.closest('[disabled]')) sfx('click'); }, true);
   void initAuth();
   [els.serverUrl, els.playerId, els.tableId].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); }));
-  els.settingsBtn.addEventListener('click', () => requestLeave({ toMenu: true, ask: true }));
+  els.settingsBtn.addEventListener('click', () => { S.settingsOpen = !S.settingsOpen; if (S.settingsOpen) S.view = 'tables'; layout(); });
   els.leaveBtn.addEventListener('click', () => requestLeave({}));
   els.dealerBtn.addEventListener('click', () => { if (!els.dealerBtn.disabled) send('dealer_vote_start', { tableId: S.tableId }); });
   els.voteYes.addEventListener('click', () => { if (!els.voteYes.disabled) send('dealer_vote_cast', { tableId: S.tableId, voteId: S.vote?.voteId, choice: 'yes' }); });
