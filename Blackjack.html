@@ -1664,7 +1664,7 @@ async function ensureLobbySock(base) {
   lobbyPending = (async () => {
     await loadSocketClient(base);
     const auth = AUTH.on ? { token: AUTH.session.access_token } : { playerId: els.playerId.value.trim() };
-    const sock = window.io(base, { auth, reconnection: false, forceNew: true });
+    const sock = window.io(base, { transports: ['websocket', 'polling'], auth, reconnection: false, forceNew: true });
     lobbySock = sock;
     await new Promise((res, rej) => { sock.once('connect', res); sock.once('connect_error', rej); setTimeout(() => rej(new Error('zaman aşımı')), 6000); });
     sock.on('lobby_update', onLobbyUpdate);
@@ -2712,7 +2712,7 @@ async function connect() {
   S.connected = false;
   S.stale = false;
   // Giriş modunda token her (yeniden) bağlanmada güncel haliyle okunur.
-  S.socket = window.io(url, { auth: (cb) => cb(AUTH.on ? { token: AUTH.session?.access_token } : { playerId }), reconnectionDelayMax: 5000 });
+  S.socket = window.io(url, { transports: ['websocket', 'polling'], auth: (cb) => cb(AUTH.on ? { token: AUTH.session?.access_token } : { playerId }), reconnectionDelayMax: 5000 });
   bindSocket(S.socket);
   render();
 }
