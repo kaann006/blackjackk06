@@ -3,6 +3,8 @@
 <html lang="tr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var _t=localStorage.getItem('bj_theme');document.documentElement.dataset.theme=_t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}</script>
 <title>Blackjack</title>
 <style>
   :root {
@@ -436,12 +438,21 @@
     box-shadow: 0 3px 8px rgba(70, 55, 25, .25), inset 0 -3px 5px rgba(0, 0, 0, .12);
     transition: transform .22s var(--ease), box-shadow .25s var(--ease), opacity .25s, filter .25s;
   }
+  .chip { position: relative; }
+  .chip::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid rgba(255, 250, 235, .6); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), rgba(0,0,0,.12)); pointer-events: none; }
+  .chip span { position: relative; z-index: 1; text-shadow: 0 1px 2px rgba(0,0,0,.45); letter-spacing: -.01em; }
+  .chip.sm { font-size: .74rem; }
+  .chip.gold { border-color: #e8c46a; box-shadow: 0 3px 8px rgba(70, 55, 25, .35), 0 0 0 2px rgba(232, 196, 106, .55), inset 0 -3px 5px rgba(0, 0, 0, .2); }
+  .chip.gold::after { border-color: #e8c46a; }
+  .chip.gold span { color: #f6dc8a; }
+  .chips { gap: 9px; }
+  @media (max-width: 520px) { .chip { width: 46px; height: 46px; } .chip::after { inset: 5px; } .chips { gap: 7px; } }
   .chip:hover:not(:disabled) { transform: translateY(-3px) rotate(-4deg); box-shadow: 0 8px 14px rgba(70, 55, 25, .28), inset 0 -3px 5px rgba(0, 0, 0, .12); }
   .chip:active:not(:disabled) { transform: translateY(0) scale(.94); }
   .chip:disabled { opacity: .5; cursor: not-allowed; filter: saturate(.5); }
   .bet-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; transition: opacity .3s; }
   .bet-row input {
-    width: 120px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffcf4; font-variant-numeric: tabular-nums;
+    width: 150px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fffcf4; font-variant-numeric: tabular-nums;
     transition: border-color .25s, box-shadow .25s;
   }
   .bet-row input:disabled { opacity: .55; }
@@ -521,7 +532,7 @@
   .foot { gap: 10px; flex-wrap: wrap; }
 
   /* ---------- Giriş ekranı ---------- */
-  body.on-auth .topright { display: none; }
+  body.on-auth .topright > :not(#themeBtn) { display: none; }
   .au { position: relative; min-height: calc(100vh - 120px); display: grid; place-items: center; padding: 24px 12px 40px; overflow: hidden; }
   .au[hidden] { display: none; }
   .au-bg { position: absolute; inset: 0; pointer-events: none; }
@@ -637,6 +648,84 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   }
+
+  /* ---------- Tema düğmesi ---------- */
+  #themeBtn { font-size: 1rem; line-height: 1; padding: 6px 11px; }
+
+  /* ---------- Karanlık tema ---------- */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #14181b; --bg-2: #0e1113; --surface: #1c2226; --surface-2: #232a2f; --line: #364047;
+    --ink: #ece6d6; --muted: #a29d8f; --card: #262d32; --gold-l: #4a3d1c;
+    --felt-a: #2f5d42; --felt-b: #1f4430;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .25);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, .42), 0 1px 3px rgba(0, 0, 0, .3);
+    --shadow-lg: 0 14px 40px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .35);
+  }
+  html[data-theme="dark"] body { background: radial-gradient(1100px 520px at 50% -8%, #212a2e 0%, transparent 70%), linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%); background-attachment: fixed; }
+  html[data-theme="dark"] .balance { background: linear-gradient(180deg, #3b3220, #2f2818); border-color: #5d4d25; color: #e8d49b; }
+  html[data-theme="dark"] .balance strong { color: #f6e4ad; }
+  html[data-theme="dark"] .btn { background: linear-gradient(180deg, #2d353b, #252c31); box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.05); }
+  html[data-theme="dark"] .btn:hover:not(:disabled) { border-color: #566670; box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.06); }
+  html[data-theme="dark"] .btn.ghost { background: transparent; box-shadow: none; }
+  html[data-theme="dark"] .btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .07); }
+  html[data-theme="dark"] .btn.primary { background: linear-gradient(180deg, #e6bd62, #cf9f3e); border-color: #b98d2f; }
+  html[data-theme="dark"] .mtile { background: linear-gradient(180deg, #283036, #21282d); }
+  html[data-theme="dark"] .mtile.main { background: linear-gradient(180deg, var(--felt-a), var(--felt-b)); border-color: #3f6a4c; }
+  html[data-theme="dark"] .mtile .mi { border-color: #5a4d28; }
+  html[data-theme="dark"] .mtile.main .mi { border-color: rgba(255, 250, 240, .35); }
+  html[data-theme="dark"] .mbadge { box-shadow: 0 0 0 3px #1c2226, 0 4px 10px rgba(216, 69, 59, .45); }
+  html[data-theme="dark"] .rank-row.me { background: #3b3320; }
+  html[data-theme="dark"] .rank-row .rb, html[data-theme="dark"] .quest .qt em, html[data-theme="dark"] .codebox code, html[data-theme="dark"] .reward-head h3 { color: #f0d98c; }
+  html[data-theme="dark"] .badge { color: #7fd1a0; }
+  html[data-theme="dark"] .badge.guest { background: #3a3626; color: #c9b98a; }
+  html[data-theme="dark"] .codebox { background: #332c1a; border-color: #7a6730; }
+  html[data-theme="dark"] .qbar { background: #333c42; }
+  html[data-theme="dark"] .addrow input, html[data-theme="dark"] .dm-form input, html[data-theme="dark"] .fields input, html[data-theme="dark"] .bet-row input { background: #161b1e; color: var(--ink); }
+  html[data-theme="dark"] .fields input:hover { border-color: #566670; }
+  html[data-theme="dark"] .dm-msg { background: #2c353b; }
+  html[data-theme="dark"] .dm-msg.mine { background: linear-gradient(180deg, var(--olive), var(--olive-d)); }
+  html[data-theme="dark"] .fdot { background: #5d665f; }
+  html[data-theme="dark"] .reward { background: linear-gradient(180deg, #35301f, #2b2718); border-color: #5d4d25; }
+  html[data-theme="dark"] .rday { background: rgba(255, 255, 255, .05); border-color: #4a4430; color: #c9b98a; }
+  html[data-theme="dark"] .rday b { color: #f0e4b8; }
+  html[data-theme="dark"] .rday.done { background: #24382b; border-color: #3f6a4c; color: #9fd1ae; }
+  html[data-theme="dark"] .rday.done b { color: #bfe8cb; }
+  html[data-theme="dark"] .rday.next { background: #3d3519; color: #f0d98c; }
+  html[data-theme="dark"] .tcard { background: linear-gradient(180deg, #283036, #21282d); }
+  html[data-theme="dark"] .tcard .tface { border-color: #3a444b; background: radial-gradient(circle at 50% 30%, #4a4128, #2f2a1a); }
+  html[data-theme="dark"] .tcard .tstate { color: #7fd1a0; }
+  html[data-theme="dark"] .tocc { background: rgba(255, 255, 255, .06); }
+  html[data-theme="dark"] .tocc .pips i { background: rgba(255, 255, 255, .18); }
+  html[data-theme="dark"] .tocc .pips i.on { background: var(--gold); }
+  html[data-theme="dark"] .tcard .skb { background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.14), rgba(255,255,255,.06)); background-size: 200% 100%; }
+  html[data-theme="dark"] .steps li { background: rgba(28, 34, 38, .7); }
+  html[data-theme="dark"] .steps li.on { background: linear-gradient(180deg, #4a3d1c, #3a3016); border-color: #7a6730; color: #f0d98c; }
+  html[data-theme="dark"] .felt { border-color: #2f5a43; }
+  html[data-theme="dark"] .tag { background: rgba(28, 34, 38, .88); color: #d6cfbd; border-color: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] .status { background: rgba(28, 34, 38, .92); color: #e6dfcc; border-color: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] .status.turn { background: linear-gradient(180deg, #5a4718, #483a12); color: #f8e9bc; }
+  html[data-theme="dark"] .timer { background: rgba(28, 34, 38, .92); border-color: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] .timer .t-label { color: #d6cfbd; }
+  html[data-theme="dark"] .timer .t-track { background: rgba(255, 255, 255, .12); }
+  html[data-theme="dark"] .pc:not(.back) { background: #f4ecdc; border-color: #d9cbaa; }
+  html[data-theme="dark"] .d-avatar { border-color: rgba(255, 255, 255, .22); }
+  html[data-theme="dark"] .bubble { background: #272e33; border-color: rgba(255, 255, 255, .14); }
+  html[data-theme="dark"] .bubble::before { background: #272e33; border-color: rgba(255, 255, 255, .14); }
+  html[data-theme="dark"] .seat { background: rgba(28, 34, 38, .94); border-color: rgba(255, 255, 255, .1); }
+  html[data-theme="dark"] .seat.empty { background: rgba(28, 34, 38, .42); border-color: rgba(240, 222, 174, .4); }
+  html[data-theme="dark"] .me-tag { background: #4a3d1c; color: #f0d98c; border-color: #7a6730; }
+  html[data-theme="dark"] .total.bust, html[data-theme="dark"] .res.lose, html[data-theme="dark"] .res.bust { background: #4a2420; border-color: #7a3a33; color: #f0b0a8; }
+  html[data-theme="dark"] .betchip, html[data-theme="dark"] .bet-done .amt { background: linear-gradient(180deg, #4f4120, #3f3418); border-color: #7a6730; color: #f4e1a0; }
+  html[data-theme="dark"] .res.win { background: #1f3a2a; border-color: #3f6a4c; color: #9fd9b3; }
+  html[data-theme="dark"] .res.blackjack { background: linear-gradient(180deg, #5c4a18, #493a12); border-color: #8a7230; color: #f8e7b0; }
+  html[data-theme="dark"] .res.push, html[data-theme="dark"] .res.stand { background: #2f373c; border-color: #444f56; color: #b9b3a3; }
+  html[data-theme="dark"] .act { background: linear-gradient(180deg, color-mix(in srgb, var(--a) 22%, #252c31), color-mix(in srgb, var(--a) 34%, #1f2529)); box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.05); }
+  html[data-theme="dark"] .banner { background: #4a3d1c; color: #f8e9bc; border-color: #7a6730; }
+  html[data-theme="dark"] .cm .who, html[data-theme="dark"] .chat-peek b, html[data-theme="dark"] .bet-done .tx b, html[data-theme="dark"] .au-foot a, html[data-theme="dark"] .au-msg.ok { color: #9fd19a; }
+  html[data-theme="dark"] .bet-done { border-color: color-mix(in srgb, var(--olive) 55%, var(--line)); }
+  html[data-theme="dark"] .au-field:focus-within { box-shadow: 0 0 0 3px rgba(201, 154, 60, .3); }
+  html[data-theme="dark"] .mh-title span { color: var(--gold); }
 </style>
 <style></style></head>
 <body class="">
@@ -671,6 +760,7 @@
     <div class="topright">
       <div id="connPill" class="pill online"><span class="dot"></span><span id="connText">Bağlı</span></div>
       <div class="balance">Bakiye <strong id="myBalance" class="num" data-key="bal:me:53eecb55-731c-4d86-8837-5c8036dbc7bf" data-val="980">980</strong><span id="balanceDelta" class="delta">+980</span></div>
+      <button id="themeBtn" class="btn small ghost" type="button" aria-label="Karanlık temaya geç" title="Tema">🌙</button>
       <button id="soundBtn" class="btn small ghost" type="button" aria-label="Sesi aç/kapat" title="Ses">🔊</button>
       <button id="settingsBtn" class="btn small ghost" type="button">Masalar</button>
     </div>
@@ -886,10 +976,23 @@
 const DEFAULT_SERVER_URL =
   window.BLACKJACK_SERVER_URL || (/^https?:$/.test(location.protocol) ? location.origin : 'http://localhost:3000');
 const SEAT_COUNT = 5;
+// Gerçek casino çipleri gibi: küçükten büyüğe, her değerin kendi rengi var.
 const CHIPS = [
-  { v: 5, c: '#9a8f7b' }, { v: 10, c: '#6c8c68' }, { v: 25, c: '#b9805a' },
-  { v: 50, c: '#c99a3c' }, { v: 100, c: '#7a7396' },
+  { v: 5, c: '#c0453a' },        // kırmızı
+  { v: 10, c: '#3f77b5' },       // mavi
+  { v: 25, c: '#3f8f5c' },       // yeşil
+  { v: 50, c: '#d98a2b' },       // turuncu
+  { v: 100, c: '#2f3236' },      // siyah
+  { v: 500, c: '#7a4fa3' },      // mor
+  { v: 1000, c: '#c99a3c' },     // altın
+  { v: 5000, c: '#b8566f' },     // gül
+  { v: 10000, c: '#2f8f94' },    // turkuaz
+  { v: 50000, c: '#6a5acd' },    // çivit
+  { v: 100000, c: '#8a2d3b' },   // bordo
+  { v: 500000, c: '#4a6a3a' },   // koyu yeşil
+  { v: 1000000, c: '#1f1f24', gold: true }, // milyonluk: siyah + altın kenar
 ];
+const chipLabel = (v) => (v >= 1e6 ? `${v / 1e6}M` : v >= 1e3 ? `${v / 1e3}K` : String(v));
 const PLAYER_ID_RE = /^[\w:.@-]{1,128}$/;
 const TABLE_ID_RE = /^[\w:.-]{1,64}$/;
 const CDN_FALLBACK = 'https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js';
@@ -2640,13 +2743,32 @@ function leaveTable() {
   render();
 }
 
+function applyTheme(t) {
+  const dark = t === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  store.set('bj_theme', dark ? 'dark' : 'light');
+  const b = document.getElementById('themeBtn');
+  if (b) {
+    b.textContent = dark ? '☀️' : '🌙';
+    b.setAttribute('aria-label', dark ? 'Aydınlık temaya geç' : 'Karanlık temaya geç');
+    b.title = dark ? 'Aydınlık tema' : 'Karanlık tema';
+  }
+  const m = document.querySelector('meta[name="theme-color"]') || Object.assign(document.head.appendChild(document.createElement('meta')), { name: 'theme-color' });
+  m.content = dark ? '#14181b' : '#f1eadc';
+}
+function initTheme() {
+  const b = document.getElementById('themeBtn');
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  if (b) b.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+}
+
 function init() {
   const params = new URLSearchParams(location.search);
   els.serverUrl.value = params.get('server') || store.get('bj_server') || DEFAULT_SERVER_URL;
   els.playerId.value = store.get('bj_player', true) || randomId();
   els.tableId.value = store.get('bj_table') || 'table-1';
 
-  els.chips.innerHTML = CHIPS.map((c) => `<button class="chip" type="button" data-chip="${c.v}" style="--c:${c.c}" aria-label="${c.v} ekle" disabled>${c.v}</button>`).join('');
+  els.chips.innerHTML = CHIPS.map((c) => `<button class="chip${c.gold ? ' gold' : ''}${String(chipLabel(c.v)).length > 3 ? ' sm' : ''}" type="button" data-chip="${c.v}" style="--c:${c.c}" aria-label="${fmt(c.v)} ekle" title="${fmt(c.v)}" disabled><span>${chipLabel(c.v)}</span></button>`).join('');
 
   els.randId.addEventListener('click', () => { els.playerId.value = randomId(); });
   els.connectBtn.addEventListener('click', connect);
@@ -2667,6 +2789,7 @@ function init() {
   document.querySelectorAll('.au-tab').forEach((t) => t.addEventListener('click', () => setAuthTab(t.dataset.tab)));
   $('#authEye').addEventListener('click', () => { const show = els.authPass.type === 'password'; els.authPass.type = show ? 'text' : 'password'; $('#authEye').setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); });
   [els.authEmail, els.authPass].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ($('#authLogin').hidden ? $('#authSignup') : $('#authLogin')).click(); }));
+  initTheme();
   initChat();
   initMenu();
   const sb = $('#soundBtn'); const paint = () => { sb.textContent = SFX.enabled ? '🔊' : '🔇'; sb.setAttribute('aria-pressed', String(!SFX.enabled)); };
