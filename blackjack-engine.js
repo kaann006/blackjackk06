@@ -25,7 +25,7 @@ const { Shoe, cardValue, cardView, evaluateHand, isNaturalBlackjack } = require(
 /** Varsayılan masa yapılandırması. */
 const DEFAULT_CONFIG = Object.freeze({
   minBet: 10,
-  maxBet: 1000,
+  maxBet: Number.MAX_SAFE_INTEGER, // üst limit yok: bahis yalnızca bakiye ile sınırlıdır
   numDecks: 6,
   penetration: 0.75, // shoe %75 tükenince karıştır
   blackjackPayout: 1.5, // 3:2
@@ -265,7 +265,8 @@ class BlackjackEngine extends EventEmitter {
     this.#assertPhase(PHASES.BETTING);
     const seat = this.#requireSeat(playerId);
     if (!Number.isInteger(amount) || amount < this.#cfg.minBet || amount > this.#cfg.maxBet) {
-      throw new GameError('INVALID_BET', `Bahis ${this.#cfg.minBet}-${this.#cfg.maxBet} arasında tam sayı olmalı.`);
+      const unlimited = this.#cfg.maxBet >= Number.MAX_SAFE_INTEGER;
+      throw new GameError('INVALID_BET', unlimited ? `Bahis en az ${this.#cfg.minBet} olan bir tam sayı olmalı.` : `Bahis ${this.#cfg.minBet}-${this.#cfg.maxBet} arasında tam sayı olmalı.`);
     }
     if (seat.balance + seat.pendingBet < amount) {
       throw new GameError('INSUFFICIENT_FUNDS', 'Bakiye yetersiz.');

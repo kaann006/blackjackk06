@@ -8,12 +8,22 @@
  *
  * Olaylar (istemci -> sunucu): get_leaderboard, get_profile, get_quests, claim_quest {questId},
  *   get_friends, friend_request {code}, friend_respond {code, accept}, friend_remove {code}
- * Olaylar (sunucu -> istemci): leaderboard, profile, quests, quest_claimed, friends, friend_result
+ *   get_badges, dm_open {code}, dm_send {code, text}, dm_read {code}
+ * Olaylar (sunucu -> istemci): leaderboard, profile, quests, quest_claimed, friends, friend_result,
+ *   badges {requests, unread}, friends_changed, dm_history, dm_message
  */
 
 /** Arkadaş kodu biçimi: 8 karakter (görsel için "XXXX-XXXX" yazılabilir). */
 const CODE_RE = /^[A-Za-z0-9-\s]{1,20}$/;
 const QUEST_IDS = new Set(['play5', 'win3', 'play15']);
+const DM_MIN_INTERVAL_MS = 400;
+
+/** Özel mesaj metni: kontrol karakterleri atılır, boşluklar toparlanır, en çok 300 karakter. */
+function sanitizeDm(v) {
+  if (typeof v !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  return v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+}
 
 /**
  * Bir tur raporundan oyuncu başına el/galibiyet özeti çıkarır.
@@ -85,6 +95,23 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
     return { online: true, tableId: s.data.tableId ?? null };
   }
 
+  /** Hesabın aktif soketi (varsa). */
+  const socketOf = (playerId) => {
+    const s = activeSessions.get(playerId);
+    return s && s.connected && !s.data.replaced ? s : null;
+  };
+
+  /** Hesabın rozetlerini (istek + okunmamış mesaj) yeniden hesaplayıp aktif soketine yollar. */
+  async function pushBadges(playerId, extra) {
+    const s = socketOf(playerId);
+    if (!s) return;
+    try {
+      const b = await call('get_badges', { p_player_id: playerId });
+      if (extra) s.emit(extra);
+      s.emit('badges', b);
+    } catch { /* rozet hatası oyunu etkilemez */ }
+  }
+
   function registerSocket(socket) {
     const user = socket.data.user;
     if (!user) return;
@@ -92,6 +119,7 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       if (socket.data.ready) await socket.data.ready;
       await call('ensure_profile', { p_player_id: user.id, p_name: user.name, p_is_guest: !!user.isGuest });
     })().catch(() => {});
+    ready.then(() => pushBadges(user.id));
     const h = (event, fn) => on(socket, event, async (ctx) => { await ready; await fn(ctx); }, { requireTable: false });
     const pid = () => socket.data.user.id;
 
@@ -112,45 +140,69 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       if (typeof questId !== 'string' || !QUEST_IDS.has(questId)) throw new ClientError('UNKNOWN_QUEST', 'Bilinmeyen görev.');
       // Masadaki bakiye bellekte tutulur; ödül yalnızca masa dışındayken cüzdana eklenir.
       if (socket.data.tableId) throw new ClientError('LEAVE_TABLE_FIRST', 'Ödülü almak için önce masadan ayrılın.');
-      const result = await call('claim_quest', { p_player_id: pid(), p_quest_id: questId });
-      socket.emit('quest_claimed', result);
-      if (result.status === 'claimed') await sendSession(socket);
-      socket.emit('quests', await call('get_quests', { p_player_id: pid() }));
+      const out = await call('claim_quest_full', { p_player_id: pid(), p_quest_id: questId });
+      socket.emit('quest_claimed', out.result);
+      socket.emit('quests', out.quests);
     });
 
-    const sendFriends = async () => {
-      const data = await call('get_friends', { p_player_id: pid() });
-      if (data.status !== 'ok') return void socket.emit('friends', data);
-      socket.emit('friends', {
-        status: 'ok',
-        friends: data.friends.map(({ player_id, code, name }) => ({ code, name, ...presence(player_id) })),
-        incoming: data.incoming,
-        outgoing: data.outgoing,
-      });
-    };
+    const shapeFriends = (data) => (data.status !== 'ok' ? data : {
+      status: 'ok',
+      friends: data.friends.map(({ player_id, code, name, unread }) => ({ code, name, unread: Number(unread) || 0, ...presence(player_id) })),
+      incoming: data.incoming,
+      outgoing: data.outgoing,
+    });
+    const sendFriends = async () => { socket.emit('friends', shapeFriends(await call('get_friends', { p_player_id: pid() }))); };
 
     h('get_friends', sendFriends);
 
-    h('friend_request', async ({ payload }) => {
+    const friendAct = (action, extra = {}) => async ({ payload }) => {
       const code = cleanCode(payload.code);
-      socket.emit('friend_result', { action: 'request', ...(await call('friend_request', { p_player_id: pid(), p_code: code })) });
-      await sendFriends();
+      const out = await call('friends_act', { p_player_id: pid(), p_action: action, p_code: code, p_accept: payload.accept === true, ...extra });
+      socket.emit('friend_result', { action, ...out.result });
+      socket.emit('friends', shapeFriends(out.list));
+      // Karşı taraf çevrimiçiyse rozet ve listesi hemen güncellensin.
+      if (out.target_id && ['sent', 'accepted', 'removed', 'declined'].includes(out.result.status)) void pushBadges(out.target_id, 'friends_changed');
+      void pushBadges(pid());
+    };
+    h('friend_request', friendAct('request'));
+    h('friend_respond', friendAct('respond'));
+    h('friend_remove', friendAct('remove'));
+
+    h('get_badges', async () => { socket.emit('badges', await call('get_badges', { p_player_id: pid() })); });
+
+    // ---- Özel sohbet ----
+    h('dm_open', async ({ payload }) => {
+      const code = cleanCode(payload.code);
+      const out = await call('get_friend_messages', { p_player_id: pid(), p_code: code, p_limit: 60 });
+      if (out.status !== 'ok') throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
+      socket.emit('dm_history', { code, name: out.name, messages: out.messages });
+      void pushBadges(pid());
     });
 
-    h('friend_respond', async ({ payload }) => {
-      const code = cleanCode(payload.code);
-      socket.emit('friend_result', { action: 'respond', ...(await call('friend_respond', { p_player_id: pid(), p_code: code, p_accept: payload.accept === true })) });
-      await sendFriends();
+    h('dm_read', async ({ payload }) => {
+      await call('mark_friend_read', { p_player_id: pid(), p_code: cleanCode(payload.code) });
+      void pushBadges(pid());
     });
 
-    h('friend_remove', async ({ payload }) => {
+    h('dm_send', async ({ payload }) => {
       const code = cleanCode(payload.code);
-      socket.emit('friend_result', { action: 'remove', ...(await call('friend_remove', { p_player_id: pid(), p_code: code })) });
-      await sendFriends();
+      const text = sanitizeDm(payload.text);
+      if (!text) throw new ClientError('EMPTY_MESSAGE', 'Boş mesaj gönderilemez.');
+      const now = Date.now();
+      if (now - (socket.data.lastDmAt ?? 0) < DM_MIN_INTERVAL_MS) throw new ClientError('RATE_LIMITED', 'Çok hızlı mesaj yazıyorsunuz, lütfen yavaşlayın.');
+      socket.data.lastDmAt = now;
+      const r = await call('send_friend_message', { p_player_id: pid(), p_code: code, p_body: text });
+      if (r.status !== 'sent') throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
+      socket.emit('dm_message', { code, id: r.id, mine: true, text: r.text, at: r.at });
+      const target = socketOf(r.to_id);
+      if (target) {
+        target.emit('dm_message', { code: r.from_code, name: r.from_name, id: r.id, mine: false, text: r.text, at: r.at });
+        void pushBadges(r.to_id);
+      }
     });
   }
 
   return { registerSocket };
 }
 
-module.exports = { attachSocial, summarizeBatch };
+module.exports = { attachSocial, summarizeBatch, sanitizeDm };

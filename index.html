@@ -176,6 +176,19 @@
   .fdot.on { background: #3fbf6a; box-shadow: 0 0 0 3px rgba(63, 191, 106, .2); }
   .frow .fa { display: flex; gap: 6px; }
 
+  .mtile { position: relative; }
+  .mbadge { position: absolute; top: 10px; right: 12px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #d8453b; color: #fff; font: 800 .8rem/24px inherit; font-style: normal; text-align: center; box-shadow: 0 0 0 3px #fffaf0, 0 4px 10px rgba(216, 69, 59, .45); animation: bpop .35s var(--ease); }
+  .mbadge[hidden] { display: none; }
+  @keyframes bpop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .ubadge { display: inline-block; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #d8453b; color: #fff; font-size: .72rem; font-weight: 800; line-height: 20px; text-align: center; margin-left: 6px; }
+  .dm { display: flex; flex-direction: column; height: min(62vh, 520px); }
+  .dm-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  .dm-msg { max-width: 78%; padding: 8px 12px; border-radius: 16px; line-height: 1.35; word-break: break-word; white-space: pre-wrap; font-size: .93rem; background: #efe6cf; align-self: flex-start; border-bottom-left-radius: 5px; }
+  .dm-msg.mine { align-self: flex-end; background: linear-gradient(180deg, var(--olive), var(--olive-d)); color: #fffaf0; border-bottom-left-radius: 16px; border-bottom-right-radius: 5px; }
+  .dm-msg small { display: block; opacity: .65; font-size: .68rem; margin-top: 2px; }
+  .dm-form { display: flex; gap: 8px; margin-top: 10px; }
+  .dm-form input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fffdf7; font: inherit; }
+
   /* ---------- Panels ---------- */
   .panel {
     background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px; box-shadow: var(--shadow-md);
@@ -709,7 +722,7 @@
       <div class="mgrid">
         <button class="mtile main" type="button" data-go="tables"><span class="mi" aria-hidden="true">♠</span><b>Masalar</b><span class="ms">Oyun alanı</span></button>
         <button class="mtile" type="button" data-go="shop"><span class="mi" aria-hidden="true">🛍️</span><b>Mağaza</b><span class="ms">Ürünler</span></button>
-        <button class="mtile" type="button" data-go="friends"><span class="mi" aria-hidden="true">👥</span><b>Arkadaşlar</b><span class="ms">Sosyal alan</span></button>
+        <button class="mtile" type="button" data-go="friends"><span class="mi" aria-hidden="true">👥</span><i class="mbadge" id="badgeFriends" hidden></i><b>Arkadaşlar</b><span class="ms">Sosyal alan</span></button>
         <button class="mtile" type="button" data-go="profile"><span class="mi" aria-hidden="true">🪪</span><b>Profil</b><span class="ms">Oyuncu kartı</span></button>
         <button class="mtile" type="button" data-go="ranking"><span class="mi" aria-hidden="true">🏆</span><b>Sıralama</b><span class="ms">Liderlik</span></button>
         <button class="mtile" type="button" data-go="quests"><span class="mi" aria-hidden="true">🎯</span><b>Görevler</b><span class="ms">Ödüller</span></button>
@@ -733,7 +746,7 @@
       </div>
       <div id="vranking" class="sv" hidden><div id="rankBox"></div></div>
       <div id="vprofile" class="sv" hidden><div id="profileBox"></div></div>
-      <div id="vfriends" class="sv" hidden><div id="friendsBox"></div></div>
+      <div id="vfriends" class="sv" hidden><div id="friendsBox"></div><div id="dmBox" hidden></div></div>
     </div>
   </section>
 
@@ -1326,6 +1339,7 @@ function updateControls(st, mine) {
   if (!mine) hint = 'Bahis koymak için önce bir koltuğa oturun.';
   else if (mine.bet > 0) hint = `Mevcut bahsiniz: ${fmt(mine.bet)}`;
   else if (!canBet && online) hint = 'Bahis şu an kapalı; yeni el beklenir.';
+  else if (st.maxBet != null && st.maxBet >= 1e12) hint = st.minBet != null ? `En az ${fmt(st.minBet)} · üst limit yok` : 'Üst limit yok';
   else if (st.minBet != null || st.maxBet != null) hint = `Limit: ${st.minBet != null ? fmt(st.minBet) : '—'} – ${st.maxBet != null ? fmt(st.maxBet) : '—'}`;
   els.betHint.textContent = hint;
 
@@ -1492,8 +1506,8 @@ function claimReward() {
   if (btn.dataset.mode === 'signup') { try { AUTH.sb.auth.signOut(); } catch { /* yok say */ } return; }
   const sk = rewardSock();
   if (!sk) return toast('Sunucuya bağlı değilsiniz. Bağlantı kurulunca tekrar deneyin.', 'warn', { title: 'Günlük ödül' });
-  btn.disabled = true;
-  if (sk === lobbySock) { lobbyBusyUntil = Date.now() + 2500; sk.emit('leave_table', {}); setTimeout(() => sk.emit('claim_daily_reward'), 150); }
+  btn.disabled = true; btn.textContent = 'Alınıyor…';
+  if (sk === lobbySock && probing) { lobbyBusyUntil = Date.now() + 2500; sk.emit('leave_table', {}); setTimeout(() => sk.emit('claim_daily_reward'), 60); }
   else sk.emit('claim_daily_reward');
 }
 setInterval(() => {
@@ -1682,6 +1696,7 @@ const SFX = (() => {
     tick: (t) => { tone(1000, t, 0.04, { type: 'square', gain: 0.09 }); },
     coin: (t) => { tone(988, t, 0.09, { type: 'square', gain: 0.12 }); tone(1319, t + 0.08, 0.35, { type: 'square', gain: 0.12 }); chip(t + 0.15, 0.7); chip(t + 0.24, 0.6); },
     click: (t) => { tone(650, t, 0.03, { gain: 0.07 }); },
+    notify: (t) => { tone(784, t, 0.12, { type: 'triangle', gain: 0.2 }); tone(1047, t + 0.1, 0.22, { type: 'triangle', gain: 0.2 }); },
   };
   return {
     log: [],
@@ -1731,6 +1746,8 @@ S.view = 'home';
 S.user = null;
 S.social = { lb: null, profile: null, quests: null, friends: null };
 S.questBusy = false;
+S.badges = { requests: 0, unread: 0 };
+S.dm = null; // { code, name, messages: [] }
 let lobbyTry = 0;
 
 const menuEls = () => ({ card: $('#menuCard'), home: $('#menuHome'), sub: $('#menuSub') });
@@ -1743,7 +1760,7 @@ async function socialAsk(event, payload = {}) {
   let sk = rewardSock();
   if (!sk) sk = await ensureLobbySock(baseUrl());
   if (!sk) { toast('Sunucuya bağlanılamadı. Biraz sonra tekrar deneyin.', 'warn', { title: VIEW_TITLES[S.view] || 'Menü' }); return false; }
-  if (event === 'claim_quest' && sk === lobbySock) { sk.emit('leave_table', {}); await new Promise((r) => setTimeout(r, 150)); }
+  if (event === 'claim_quest' && sk === lobbySock && probing) { sk.emit('leave_table', {}); await new Promise((r) => setTimeout(r, 60)); }
   sk.emit(event, payload);
   return true;
 }
@@ -1761,6 +1778,27 @@ function bindSocial(sock) {
   sock.on('profile', (m) => { S.social.profile = m; renderMenu(); });
   sock.on('quests', (m) => { S.social.quests = m; renderMenu(); });
   sock.on('friends', (m) => { S.social.friends = m; renderMenu(); });
+  sock.on('badges', (m) => {
+    if (!m) return;
+    const before = S.badges.requests + S.badges.unread;
+    S.badges = { requests: Number(m.requests) || 0, unread: Number(m.unread) || 0 };
+    if (S.badges.requests + S.badges.unread > before && before >= 0 && S.badgesSeen) sfx('notify');
+    S.badgesSeen = true;
+    renderBadges();
+  });
+  sock.on('friends_changed', () => { const m = menuEls(); if (m.card && !m.card.hidden && S.view === 'friends' && !S.dm) void socialAsk('get_friends'); });
+  sock.on('dm_history', (m) => { if (m && S.dm && S.dm.code === m.code) { S.dm.name = m.name || S.dm.name; S.dm.messages = m.messages || []; renderDm(true); } });
+  sock.on('dm_message', (m) => {
+    if (!m) return;
+    if (S.dm && S.dm.code === m.code) {
+      if (S.dm.messages.some((x) => x.id === m.id)) return;
+      S.dm.messages.push(m); renderDm(true);
+      if (!m.mine) void socialAsk('dm_read', { code: m.code });
+    } else if (!m.mine) {
+      const mm = menuEls(); if (mm.card && !mm.card.hidden && S.view === 'friends') void socialAsk('get_friends');
+      toast(`${m.name || 'Arkadaşın'}: ${String(m.text).slice(0, 60)}`, 'info', { title: 'Yeni mesaj', ms: 3500 });
+    }
+  });
   sock.on('quest_claimed', (m) => {
     S.questBusy = false;
     if (!m) return;
@@ -1798,7 +1836,7 @@ function loadView(v) {
   else if (v === 'quests') { void socialAsk('get_quests'); void socialAsk('get_daily_reward'); }
   else if (v === 'friends') { void socialAsk('get_friends'); void socialAsk('get_profile'); }
 }
-setInterval(() => { const m = menuEls(); if (m.card && !m.card.hidden && ['ranking', 'friends', 'quests'].includes(S.view)) loadView(S.view); }, 10000);
+setInterval(() => { const m = menuEls(); if (m.card && !m.card.hidden && ['ranking', 'friends', 'quests'].includes(S.view) && !S.dm) loadView(S.view); }, 10000);
 
 function renderMenu() {
   const { card, home, sub } = menuEls();
@@ -1809,13 +1847,15 @@ function renderMenu() {
   $('#mhName').textContent = name + (S.user && S.user.isGuest ? ' · Misafir' : '');
   $('#mhAv').textContent = name.trim().charAt(0).toUpperCase() || '?';
   $('#mhBal').textContent = Number.isFinite(S.wallet) ? `Bakiye ${fmtN(S.wallet)}` : '';
+  renderBadges();
   if (onHome) return;
   $('#subTitle').textContent = VIEW_TITLES[S.view] || '';
   for (const k of Object.keys(VIEW_TITLES)) $('#v' + k).hidden = k !== S.view;
   if (S.view === 'ranking') renderRanking();
   else if (S.view === 'profile') renderProfile();
   else if (S.view === 'quests') { renderReward(); renderQuests(); }
-  else if (S.view === 'friends') renderFriends();
+  else if (S.view === 'friends') { $('#friendsBox').hidden = !!S.dm; $('#dmBox').hidden = !S.dm; if (S.dm) $('#subTitle').textContent = S.dm.name || 'Sohbet'; else renderFriends(); }
+  renderBadges();
 }
 const guestBox = (what) => `<div class="empty"><p>${what} için e-posta veya Google ile kayıt olmalısın.</p><button class="btn primary" type="button" data-signup>Kayıt ol</button></div>`;
 const loadingBox = '<div class="empty">Yükleniyor…</div>';
@@ -1866,7 +1906,7 @@ function renderFriends() {
   const tname = (id) => 'Masa ' + String(id).replace(/^table-/, '');
   let html = (myCode ? codeBox(myCode) : '') + `<div class="addrow"><input id="friendCode" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Arkadaş kodu (XXXX-XXXX)" aria-label="Arkadaş kodu"><button id="friendAdd" class="btn primary" type="button">Ekle</button></div>`;
   if (f.incoming.length) html += `<h3 class="sec-title">Gelen istekler</h3>` + f.incoming.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Seni arkadaş olarak eklemek istiyor</small></div><div class="fa"><button class="btn small primary" type="button" data-accept="${esc(i.code)}">Kabul</button><button class="btn small" type="button" data-decline="${esc(i.code)}">Reddet</button></div></div>`).join('');
-  html += `<h3 class="sec-title">Arkadaşlarım (${f.friends.length})</h3>` + (f.friends.length ? f.friends.map((x) => `<div class="frow"><span class="fdot${x.online ? ' on' : ''}"></span><div class="fn"><b>${esc(x.name)}</b><small>${x.online ? (x.tableId ? esc(tname(x.tableId)) + "'de oynuyor" : 'Çevrimiçi') : 'Çevrimdışı'}</small></div><button class="btn small ghost" type="button" data-remove="${esc(x.code)}">Çıkar</button></div>`).join('') : '<div class="empty">Henüz arkadaşın yok. Kodunu paylaş ya da bir kod ekle.</div>');
+  html += `<h3 class="sec-title">Arkadaşlarım (${f.friends.length})</h3>` + (f.friends.length ? f.friends.map((x) => `<div class="frow"><span class="fdot${x.online ? ' on' : ''}"></span><div class="fn"><b>${esc(x.name)}</b><small>${x.online ? (x.tableId ? esc(tname(x.tableId)) + "'de oynuyor" : 'Çevrimiçi') : 'Çevrimdışı'}</small></div><div class="fa"><button class="btn small primary" type="button" data-dm="${esc(x.code)}" data-name="${esc(x.name)}">Mesaj${x.unread ? `<span class="ubadge">${x.unread}</span>` : ''}</button><button class="btn small ghost" type="button" data-remove="${esc(x.code)}">Çıkar</button></div></div>`).join('') : '<div class="empty">Henüz arkadaşın yok. Kodunu paylaş ya da bir kod ekle.</div>');
   if (f.outgoing.length) html += `<h3 class="sec-title">Gönderilen istekler</h3>` + f.outgoing.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Yanıt bekleniyor</small></div><button class="btn small ghost" type="button" data-remove="${esc(i.code)}">Geri çek</button></div>`).join('');
   const keep = $('#friendCode') ? $('#friendCode').value : '';
   const focused = document.activeElement && document.activeElement.id === 'friendCode';
@@ -1875,6 +1915,44 @@ function renderFriends() {
   if (focused) $('#friendCode').focus();
 }
 
+
+function renderBadges() {
+  const n = S.badges.requests + S.badges.unread;
+  const el = $('#badgeFriends');
+  if (el) { el.hidden = n <= 0; el.textContent = n > 99 ? '99+' : String(n); }
+}
+const timeText = (iso) => { try { return new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+function renderDm(scroll) {
+  const box = $('#dmBox');
+  if (!S.dm) return;
+  const log = $('.dm-log', box);
+  const stick = !log || scroll || log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const html = S.dm.messages.length ? S.dm.messages.map((m) => `<div class="dm-msg${m.mine ? ' mine' : ''}">${esc(m.text)}<small>${esc(timeText(m.at))}</small></div>`).join('') : '<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
+  if (!log) {
+    box.innerHTML = `<div class="dm"><div class="dm-log">${html}</div><form class="dm-form" id="dmForm"><input id="dmInput" type="text" maxlength="300" autocomplete="off" placeholder="Mesaj yaz…" aria-label="Mesaj"><button class="btn primary" type="submit">Gönder</button></form></div>`;
+  } else log.innerHTML = html;
+  const l2 = $('.dm-log', box);
+  if (stick) l2.scrollTop = l2.scrollHeight;
+}
+function openDm(code, name) {
+  S.dm = { code, name, messages: [] };
+  S.view = 'friends';
+  $('#dmBox').innerHTML = '';
+  renderMenu();
+  renderDm(true);
+  void socialAsk('dm_open', { code });
+  setTimeout(() => { const i = $('#dmInput'); if (i) i.focus(); }, 50);
+}
+function closeDm() { S.dm = null; $('#dmBox').innerHTML = ''; renderMenu(); loadView('friends'); }
+function sendDm() {
+  const i = $('#dmInput'); if (!i || !S.dm) return;
+  const text = i.value.trim(); if (!text) return;
+  i.value = '';
+  void socialAsk('dm_send', { code: S.dm.code, text });
+}
+
+function dropIncoming(code) { const f = S.social.friends; if (f && f.incoming) { f.incoming = f.incoming.filter((x) => x.code !== code); renderFriends(); } }
+function dropFriend(code) { const f = S.social.friends; if (f) { f.friends = (f.friends || []).filter((x) => x.code !== code); f.outgoing = (f.outgoing || []).filter((x) => x.code !== code); renderFriends(); } }
 function copyText(t, btn) {
   const done = () => { if (btn) { const o = btn.textContent; btn.textContent = 'Kopyalandı ✓'; setTimeout(() => { btn.textContent = o; }, 1500); } };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => toast('Kopyalanamadı. Kodu elle seçip kopyalayın.', 'warn'));
@@ -1886,21 +1964,25 @@ function initMenu() {
   m.card.addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]');
     if (go) return setView(go.dataset.go);
-    if (e.target.closest('#menuBack')) return setView('home');
+    if (e.target.closest('#menuBack')) return S.dm ? closeDm() : setView('home');
+    const dmb = e.target.closest('[data-dm]'); if (dmb) return openDm(dmb.dataset.dm, dmb.dataset.name);
     if (e.target.closest('[data-signup]')) { try { AUTH.sb.auth.signOut(); } catch { /* yok say */ } return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) return copyText(cp.dataset.copy, cp);
     const q = e.target.closest('[data-quest]');
-    if (q && !q.disabled) { S.questBusy = true; renderQuests(); void socialAsk('claim_quest', { questId: q.dataset.quest }); return; }
+    if (q && !q.disabled) { S.questBusy = true; const t = S.social.quests && S.social.quests.quests && S.social.quests.quests.find((x) => x.id === q.dataset.quest); if (t) t.claimed = true; renderQuests(); void socialAsk('claim_quest', { questId: q.dataset.quest }); return; }
     if (e.target.closest('#friendAdd')) { const v = ($('#friendCode').value || '').trim(); if (!v) return toast('Bir arkadaş kodu girin.', 'warn', { title: 'Arkadaşlar' }); void socialAsk('friend_request', { code: v }); return; }
-    const ac = e.target.closest('[data-accept]'); if (ac) return void socialAsk('friend_respond', { code: ac.dataset.accept, accept: true });
-    const dc = e.target.closest('[data-decline]'); if (dc) return void socialAsk('friend_respond', { code: dc.dataset.decline, accept: false });
+    const ac = e.target.closest('[data-accept]');
+    if (ac) { dropIncoming(ac.dataset.accept); S.badges.requests = Math.max(0, S.badges.requests - 1); renderBadges(); return void socialAsk('friend_respond', { code: ac.dataset.accept, accept: true }); }
+    const dc = e.target.closest('[data-decline]');
+    if (dc) { dropIncoming(dc.dataset.decline); S.badges.requests = Math.max(0, S.badges.requests - 1); renderBadges(); return void socialAsk('friend_respond', { code: dc.dataset.decline, accept: false }); }
     const rm = e.target.closest('[data-remove]');
     if (rm) {
-      if (rm.dataset.armed) return void socialAsk('friend_remove', { code: rm.dataset.remove });
+      if (rm.dataset.armed) { dropFriend(rm.dataset.remove); return void socialAsk('friend_remove', { code: rm.dataset.remove }); }
       rm.dataset.armed = '1'; rm.textContent = 'Emin misin?'; setTimeout(() => { if (rm.isConnected) { delete rm.dataset.armed; rm.textContent = 'Çıkar'; } }, 3000);
     }
   });
+  m.card.addEventListener('submit', (e) => { if (e.target.id === 'dmForm') { e.preventDefault(); sendDm(); } });
   m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); });
   $('#menuLogout').addEventListener('click', () => AUTH.sb.auth.signOut());
   $('#tablesBack').addEventListener('click', () => setView('home'));
@@ -2381,7 +2463,7 @@ const AUTH = { on: false, sb: null, session: null };
 
 function setSession(sess) {
   AUTH.session = sess || null;
-  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; abortProbe(); }
+  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0 }; S.badgesSeen = false; abortProbe(); }
   if (!sess && S.socket) { S.wantJoined = false; S.socket.disconnect(); S.socket = null; S.connected = false; S.state = null; setConn('offline'); }
   render();
 }
