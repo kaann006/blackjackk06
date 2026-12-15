@@ -1,0 +1,2145 @@
+diff --git a/index.html b/index.html
+index 914198c..d4e67a4 100644
+--- a/index.html
++++ b/index.html
+@@ -680,6 +680,50 @@
+   .chat-fab .fab-label { line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+   .chat-badge { top: -9px; right: -5px; }
+ 
++  /* ---------- Sohbet güvenliği ---------- */
++  .safe-note { flex: none; margin: 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--gold-l) 55%, var(--surface)); font-size: .76rem; line-height: 1.45; }
++  .safe-note > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-weight: 800; letter-spacing: .04em; font-size: .68rem; color: #6a4f10; user-select: none; }
++  .safe-note > summary::-webkit-details-marker { display: none; }
++  .safe-note > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
++  .safe-note .sn-ico { width: 14px; height: 14px; flex: none; }
++  .safe-note .sn-chev { margin-left: auto; opacity: .7; transition: transform .2s var(--ease); }
++  .safe-note[open] .sn-chev { transform: rotate(180deg); }
++  .safe-note .sn-body { padding: 2px 14px 10px; max-height: 180px; overflow-y: auto; color: var(--muted); }
++  .safe-note .sn-body p { margin: 0 0 6px; }
++  .safe-note .sn-body p.sn-end { margin: 0; font-weight: 700; color: var(--olive-d); }
++  .dm .safe-note { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
++  .dm-tools { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 6px; min-height: 28px; }
++  .dm-tools .dm-state { margin-right: auto; font-size: .78rem; color: var(--rose); font-weight: 600; }
++  .dm-first { flex: none; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; padding: 9px 12px; border-radius: 14px; border: 1px solid #e3cf98; background: var(--gold-l); font-size: .8rem; line-height: 1.4; }
++  .dm-first button { flex: none; }
++  .dm-first:empty { display: none; }
++  .dm-msg, .cm .bub { position: relative; }
++  .has-more { padding-right: 28px !important; }
++  .msg-more { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: 0; cursor: pointer; font-size: 1rem; line-height: 1; display: grid; place-items: center; }
++  @media (hover: hover) { .dm-msg:hover .msg-more, .cm .bub:hover .msg-more, .msg-more:focus-visible { opacity: .65; } }
++  @media (hover: none) { .msg-more { opacity: .55; } }
++  .msg-more:hover { opacity: 1 !important; background: rgba(0, 0, 0, .12); }
++  .msg-menu { position: fixed; z-index: 90; min-width: 200px; max-width: calc(100vw - 16px); padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
++  .msg-menu[hidden] { display: none; }
++  .msg-menu button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .88rem; text-align: left; cursor: pointer; }
++  .msg-menu button:hover, .msg-menu button:focus-visible { background: var(--surface-2); outline: none; }
++  .msg-menu button.danger { color: var(--rose); }
++  .msg-menu .mm-note { padding: 2px 12px 6px; font-size: .72rem; line-height: 1.35; color: var(--muted); }
++  .modal.report { text-align: left; max-height: calc(100vh - 40px); overflow-y: auto; }
++  .modal.report .m-ico, .modal.report h3 { text-align: center; }
++  .modal.report p { margin-bottom: 12px; }
++  .rp-reasons { display: grid; gap: 6px; margin-bottom: 10px; }
++  .rp-reasons label { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: .92rem; }
++  .rp-reasons label:has(input:checked) { border-color: var(--gold); background: var(--gold-l); }
++  .rp-reasons input { accent-color: var(--olive); }
++  .rp-note { width: 100%; min-height: 56px; resize: vertical; margin-bottom: 14px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: .88rem; }
++  .prow { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
++  .prow input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--olive); }
++  .prow small { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
++  html[data-theme="dark"] .safe-note > summary { color: var(--gold); }
++  html[data-theme="dark"] .dm-first { border-color: #6b5a28; }
++  html[data-theme="dark"] .msg-more:hover { background: rgba(255, 255, 255, .14); }
++
+   /* ---------- Tema düğmesi ---------- */
+   #themeBtn { font-size: 1rem; line-height: 1; padding: 6px 11px; }
+ 
+@@ -1039,6 +1083,8 @@ const EVENT_LABELS = {
+   join_table: 'Masaya katılım', sit_down: 'Oturma', stand_up: 'Kalkma',
+   place_bet: 'Bahis', player_action: 'Hamle', leave_table: 'Ayrılma', connection: 'Bağlantı',
+   chat_send: 'Sohbet', dealer_vote_start: 'Krupiye oylaması', dealer_vote_cast: 'Oy',
++  chat_report: 'Şikâyet', chat_delete: 'Mesaj silme', block_user: 'Engelleme', unblock_user: 'Engelleme',
++  get_blocks: 'Engelleme', get_privacy: 'Gizlilik', set_privacy: 'Gizlilik', dm_send: 'Mesaj', dm_open: 'Mesaj',
+ };
+ 
+ /* ---------- küçük yardımcılar ---------- */
+@@ -1275,7 +1321,9 @@ function toast(message, type = 'info', { title = '', ms = 4800 } = {}) {
+   el.innerHTML = `<div class="t-ico">${icon}</div><div class="t-body">${title ? `<b>${esc(title)}</b>` : ''}<span>${esc(message)}</span></div>`;
+   el.addEventListener('click', () => removeToast(el));
+   els.toasts.appendChild(el);
+-  while (els.toasts.children.length > 3) removeToast(els.toasts.firstElementChild);
++  // Kapanış animasyonundaki (.out) bildirimler 320 ms daha DOM'da kalır; yalnızca canlı olanlar sayılır (aksi hâlde sonsuz döngü olurdu).
++  const live = [...els.toasts.children].filter((t) => !t.classList.contains('out'));
++  while (live.length > 3) removeToast(live.shift());
+   setTimeout(() => removeToast(el), ms);
+ }
+ function setBanner(text) {
+@@ -1705,7 +1753,10 @@ async function ensureLobbySock(base) {
+     sock.on('lobby_update', onLobbyUpdate);
+     sock.on('daily_reward', handleReward);
+     bindSocial(sock);
+-    sock.on('error_message', (e) => { if (e && e.message && e.code !== 'NOT_IN_TABLE' && lobbySock === sock && (Date.now() < lobbyBusyUntil || SOCIAL_EVENTS.has(e.event))) toast(e.message, 'error', { title: 'Günlük ödül' }); });
++    sock.on('error_message', (e) => {
++      if (e && lobbySock === sock) onSocialError(e);
++      if (e && e.message && e.code !== 'NOT_IN_TABLE' && lobbySock === sock && (Date.now() < lobbyBusyUntil || SOCIAL_EVENTS.has(e.event))) toast(e.message, 'error', { title: EVENT_LABELS[e.event] || 'Günlük ödül' });
++    });
+     sock.on('disconnect', () => { if (lobbySock === sock) { lobbySock = null; lobbyPending = null; renderReward(); } });
+     if (AUTH.on) sock.emit('get_daily_reward');
+     renderReward();
+@@ -1908,14 +1959,17 @@ function sfxFromUpdate(prev, next) {
+ 
+ /* ---------- Ana menü (Masalar · Mağaza · Arkadaşlar · Profil · Sıralama · Görevler) ---------- */
+ const VIEW_TITLES = { shop: 'Mağaza', friends: 'Arkadaşlar', profile: 'Profil', ranking: 'Sıralama', quests: 'Görevler' };
+-const SOCIAL_EVENTS = new Set(['get_leaderboard', 'get_profile', 'get_quests', 'claim_quest', 'get_friends', 'friend_request', 'friend_respond', 'friend_remove']);
++const SOCIAL_EVENTS = new Set(['get_leaderboard', 'get_profile', 'get_quests', 'claim_quest', 'get_friends', 'friend_request', 'friend_respond', 'friend_remove',
++  'dm_open', 'dm_send', 'chat_report', 'chat_delete', 'block_user', 'unblock_user', 'get_blocks', 'get_privacy', 'set_privacy']);
+ const QUEST_TITLES = { play5: '5 el oyna', win3: '3 el kazan', play15: '15 el oyna' };
+ S.view = 'home';
+ S.user = null;
+ S.social = { lb: null, profile: null, quests: null, friends: null };
+ S.questBusy = false;
+ S.badges = { requests: 0, unread: 0 };
+-S.dm = null; // { code, name, messages: [] }
++S.dm = null; // { code, name, messages: [], blocked: 'me'|null, firstNotice, draft }
++S.blocks = { list: [] }; // engellediklerim (sunucudan)
++S.privacy = { hidePresence: false };
+ let lobbyTry = 0;
+ 
+ const menuEls = () => ({ card: $('#menuCard'), home: $('#menuHome'), sub: $('#menuSub') });
+@@ -1955,11 +2009,43 @@ function bindSocial(sock) {
+     renderBadges();
+   });
+   sock.on('friends_changed', () => { const m = menuEls(); if (m.card && !m.card.hidden && S.view === 'friends' && !S.dm) void socialAsk('get_friends'); });
+-  sock.on('dm_history', (m) => { if (m && S.dm && S.dm.code === m.code) { S.dm.name = m.name || S.dm.name; S.dm.messages = m.messages || []; renderDm(true); } });
++  sock.on('dm_history', (m) => {
++    if (!(m && S.dm && S.dm.code === m.code)) return;
++    S.dm.name = m.name || S.dm.name; S.dm.messages = m.messages || [];
++    S.dm.blocked = m.blocked || null;
++    if (m.firstNotice) S.dm.firstNotice = true;
++    renderDm(true);
++  });
++  sock.on('dm_deleted', (m) => {
++    if (!m || !S.dm) return;
++    const n = S.dm.messages.length;
++    S.dm.messages = S.dm.messages.filter((x) => String(x.id) !== String(m.id));
++    if (S.dm.messages.length !== n) renderDm(false);
++  });
++  sock.on('blocks', (m) => { S.blocks = { list: (m && m.blocks) || [] }; renderMenu(); });
++  sock.on('privacy', (m) => { S.privacy = { hidePresence: !!(m && m.hidePresence) }; renderMenu(); });
++  sock.on('block_result', (m) => {
++    if (!m) return;
++    const nm = m.name || 'Kullanıcı';
++    const map = { blocked: [`${nm} engellendi. Artık mesajlarını görmeyeceksin.`, 'success'], already: ['Bu kullanıcı zaten engelli.', 'info'], self: ['Kendinizi engelleyemezsiniz.', 'warn'], limit: ['Engel listesi dolu.', 'warn'] };
++    const [text, kind] = map[m.status] || ['İşlem tamamlanamadı.', 'warn'];
++    toast(text, kind, { title: 'Engelleme' });
++    if (m.status === 'blocked' || m.status === 'already') {
++      if (m.playerId) chatPurgeFrom(m.playerId);
++      if (S.dm && S.dm.blocking) { S.dm.blocking = false; S.dm.blocked = 'me'; S.dm.messages = S.dm.messages.filter((x) => x.mine); renderDm(true); }
++    }
++  });
++  sock.on('report_result', (m) => {
++    if (!m) return;
++    const map = { reported: ['Şikâyetiniz yönetime iletildi. Teşekkürler.', 'success'], duplicate: ['Bu mesajı zaten şikâyet ettiniz.', 'info'], too_many: ['Çok fazla şikâyet gönderdiniz, lütfen daha sonra tekrar deneyin.', 'warn'], self: ['Kendi mesajınızı şikâyet edemezsiniz.', 'warn'] };
++    const [text, kind] = map[m.status] || ['Şikâyet gönderilemedi.', 'warn'];
++    toast(text, kind, { title: 'Şikâyet' });
++  });
+   sock.on('dm_message', (m) => {
+     if (!m) return;
+     if (S.dm && S.dm.code === m.code) {
+       if (S.dm.messages.some((x) => x.id === m.id)) return;
++      if (m.mine) S.dm.draft = null;
+       S.dm.messages.push(m); renderDm(true);
+       if (!m.mine) void socialAsk('dm_read', { code: m.code });
+     } else if (!m.mine) {
+@@ -1996,6 +2082,7 @@ function setView(v) {
+   if (v === 'tables') S.settingsOpen = S.wantJoined ? S.settingsOpen : false;
+   layout();
+   loadView(v);
++  if (v === 'friends') { void socialAsk('get_privacy'); void socialAsk('get_blocks'); }
+   window.scrollTo?.({ top: 0 });
+ }
+ function loadView(v) {
+@@ -2076,6 +2163,9 @@ function renderFriends() {
+   if (f.incoming.length) html += `<h3 class="sec-title">Gelen istekler</h3>` + f.incoming.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Seni arkadaş olarak eklemek istiyor</small></div><div class="fa"><button class="btn small primary" type="button" data-accept="${esc(i.code)}">Kabul</button><button class="btn small" type="button" data-decline="${esc(i.code)}">Reddet</button></div></div>`).join('');
+   html += `<h3 class="sec-title">Arkadaşlarım (${f.friends.length})</h3>` + (f.friends.length ? f.friends.map((x) => `<div class="frow"><span class="fdot${x.online ? ' on' : ''}"></span><div class="fn"><b>${esc(x.name)}</b><small>${x.online ? (x.tableId ? esc(tname(x.tableId)) + "'de oynuyor" : 'Çevrimiçi') : 'Çevrimdışı'}</small></div><div class="fa"><button class="btn small primary" type="button" data-dm="${esc(x.code)}" data-name="${esc(x.name)}">Mesaj${x.unread ? `<span class="ubadge">${x.unread}</span>` : ''}</button><button class="btn small ghost" type="button" data-remove="${esc(x.code)}">Çıkar</button></div></div>`).join('') : '<div class="empty">Henüz arkadaşın yok. Kodunu paylaş ya da bir kod ekle.</div>');
+   if (f.outgoing.length) html += `<h3 class="sec-title">Gönderilen istekler</h3>` + f.outgoing.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Yanıt bekleniyor</small></div><button class="btn small ghost" type="button" data-remove="${esc(i.code)}">Geri çek</button></div>`).join('');
++  const blocked = (S.blocks && S.blocks.list) || [];
++  html += `<h3 class="sec-title">Gizlilik</h3><label class="prow"><input type="checkbox" id="privHide"${S.privacy.hidePresence ? ' checked' : ''}><span><b>Çevrimiçi durumumu gizle</b><small>Açıkken arkadaşların çevrimiçi olduğunu ve hangi masada oynadığını göremez.</small></span></label>`;
++  html += `<h3 class="sec-title">Engellenenler (${blocked.length})</h3>` + (blocked.length ? blocked.map((b) => `<div class="frow"><div class="fn"><b>${esc(b.name)}</b><small>Mesaj gönderemez, mesajları sana gösterilmez</small></div><button class="btn small" type="button" data-unblock="${esc(b.playerId)}">Engeli kaldır</button></div>`).join('') : '<div class="empty">Engellediğin kimse yok.</div>');
+   const keep = $('#friendCode') ? $('#friendCode').value : '';
+   const focused = document.activeElement && document.activeElement.id === 'friendCode';
+   box.innerHTML = html;
+@@ -2090,17 +2180,145 @@ function renderBadges() {
+   if (el) { el.hidden = n <= 0; el.textContent = n > 99 ? '99+' : String(n); }
+ }
+ const timeText = (iso) => { try { return new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
++/* ---------- Sohbet güvenliği: bilgilendirme kutusu (masa sohbeti + DM ortak) ---------- */
++const SAFE_NOTE_KEY = 'bj.safeNote.open';
++function safeNoteHtml() {
++  const open = store.get(SAFE_NOTE_KEY) === '1' ? ' open' : '';
++  return `<details class="safe-note" data-safe${open}><summary><svg class="sn-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1 14-3.5-3.5 1.4-1.4L11 13.2l4.1-4.1 1.4 1.4L11 16Z"/></svg><span>GÜVENLİ SOHBET BİLGİLENDİRMESİ</span><span class="sn-chev" aria-hidden="true">▾</span></summary>`
++    + '<div class="sn-body"><p>Bu platformdaki sohbet alanları kullanıcıların iletişim kurması amacıyla sunulmaktadır.</p>'
++    + '<p>Yasadışı faaliyetlerin, tehditlerin, tacizin, dolandırıcılığın ve hukuka aykırı içeriklerin paylaşılması yasaktır.</p>'
++    + '<p>Kişisel bilgilerinizi, şifrelerinizi ve ödeme bilgilerinizi tanımadığınız kişilerle paylaşmayın.</p>'
++    + '<p>Kurallara aykırı davranışlar hesap kısıtlaması veya kalıcı hesap kapatma ile sonuçlanabilir.</p>'
++    + '<p>Şüpheli ya da rahatsız edici mesajları yönetime bildirin.</p>'
++    + '<p class="sn-end">Saygılı olun, güvenliğinizi koruyun.</p></div></details>';
++}
++// Açık/kapalı tercihi hatırlanır ve masa sohbeti ile DM'deki kutular birlikte değişir.
++document.addEventListener('toggle', (e) => {
++  const d = e.target;
++  if (!(d && d.matches && d.matches('details[data-safe]'))) return;
++  store.set(SAFE_NOTE_KEY, d.open ? '1' : '0');
++  document.querySelectorAll('details[data-safe]').forEach((o) => { if (o.open !== d.open) o.open = d.open; });
++}, true);
++
++const moreBtn = '<button class="msg-more" type="button" data-more aria-label="Mesaj seçenekleri" aria-haspopup="menu">⋯</button>';
+ function renderDm(scroll) {
+   const box = $('#dmBox');
+   if (!S.dm) return;
+-  const log = $('.dm-log', box);
++  let log = $('.dm-log', box);
+   const stick = !log || scroll || log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+-  const html = S.dm.messages.length ? S.dm.messages.map((m) => `<div class="dm-msg${m.mine ? ' mine' : ''}">${esc(m.text)}<small>${esc(timeText(m.at))}</small></div>`).join('') : '<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
++  const html = S.dm.messages.length ? S.dm.messages.map((m) => `<div class="dm-msg has-more${m.mine ? ' mine' : ''}" data-mid="${esc(m.id)}">${esc(m.text)}<small>${esc(timeText(m.at))}</small>${moreBtn}</div>`).join('') : '<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
+   if (!log) {
+-    box.innerHTML = `<div class="dm"><div class="dm-log">${html}</div><form class="dm-form" id="dmForm"><input id="dmInput" type="text" maxlength="300" autocomplete="off" placeholder="Mesaj yaz…" aria-label="Mesaj"><button class="btn primary" type="submit">Gönder</button></form></div>`;
+-  } else log.innerHTML = html;
+-  const l2 = $('.dm-log', box);
+-  if (stick) l2.scrollTop = l2.scrollHeight;
++    box.innerHTML = `<div class="dm">${safeNoteHtml()}<div class="dm-tools" id="dmTools"></div><div id="dmFirst" class="dm-first-wrap"></div><div class="dm-log"></div><form class="dm-form" id="dmForm"><input id="dmInput" type="text" maxlength="300" autocomplete="off" placeholder="Mesaj yaz…" aria-label="Mesaj"><button class="btn primary" type="submit">Gönder</button></form></div>`;
++    log = $('.dm-log', box);
++  }
++  log.innerHTML = html;
++  const blocked = S.dm.blocked === 'me';
++  $('#dmTools').innerHTML = blocked
++    ? '<span class="dm-state">Bu kullanıcıyı engellediniz</span><button class="btn small" type="button" data-dm-unblock>Engeli kaldır</button>'
++    : '<button class="btn small ghost" type="button" data-dm-block>Engelle</button>';
++  // İlk özel mesaj uyarısı: yalnızca ilk açılışta, kapatılana kadar (korkutmadan, kısa).
++  $('#dmFirst').innerHTML = S.dm.firstNotice && !S.dm.firstDismissed
++    ? '<div class="dm-first"><span>👋 İlk kez yazışıyorsunuz. Kişisel bilgilerinizi, şifrenizi ve ödeme bilgilerinizi paylaşmamaya özen gösterin. Rahatsız olursanız mesajı şikâyet edebilir ya da kullanıcıyı engelleyebilirsiniz.</span><button class="btn small" type="button" data-dm-first-ok>Anladım</button></div>'
++    : '';
++  const inp = $('#dmInput');
++  inp.disabled = blocked; $('#dmForm button').disabled = blocked;
++  inp.placeholder = blocked ? 'Engeli kaldırmadan mesaj yazamazsınız' : 'Mesaj yaz…';
++  if (stick) log.scrollTop = log.scrollHeight;
++}
++/** Sunucudan gelen sosyal hatalar için ek davranışlar (toast ayrıca gösterilir). */
++function onSocialError(e) {
++  if (!e) return;
++  if (e.event === 'dm_send' && S.dm) {
++    if (e.code === 'USER_BLOCKED') { S.dm.blocked = 'me'; renderDm(false); }
++    const i = $('#dmInput');
++    if (S.dm.draft && i && !i.value) i.value = S.dm.draft; // reddedilen mesaj kaybolmasın, düzenlenebilsin
++  }
++  if (e.event === 'set_privacy') void socialAsk('get_privacy'); // anahtarı gerçek değere döndür
++  if (e.event === 'block_user' && S.dm) S.dm.blocking = false;
++}
++
++/* ---------- Mesaj menüsü (Şikâyet et / Engelle / Sil) ve şikâyet penceresi ---------- */
++const REPORT_REASONS = [['harassment', 'Taciz'], ['threat', 'Tehdit'], ['fraud', 'Dolandırıcılık'], ['illegal', 'Yasadışı içerik'], ['spam', 'Spam'], ['other', 'Diğer']];
++const MM = { el: null, ctx: null };
++function mmEl() {
++  if (MM.el) return MM.el;
++  const el = document.createElement('div');
++  el.className = 'msg-menu'; el.id = 'msgMenu'; el.setAttribute('role', 'menu'); el.hidden = true;
++  document.body.append(el);
++  el.addEventListener('click', (e) => {
++    const b = e.target.closest('[data-act]'); if (!b || !MM.ctx) return;
++    const act = b.dataset.act;
++    if (act !== 'report' && !b.dataset.armed) { // silme/engelleme: ikinci dokunuşta uygulanır
++      b.dataset.armed = '1';
++      b.textContent = 'Emin misin? Tekrar dokun';
++      const n = el.querySelector('.mm-note'); n.hidden = false;
++      n.textContent = act === 'delete' ? 'Mesaj sohbetten kaldırılır. Şikâyet edilmişse inceleme kayıtları korunabilir.' : 'Mesajlarını görmezsin ve sana mesaj gönderemez.';
++      return;
++    }
++    const ctx = MM.ctx; mmClose(); mmRun(act, ctx);
++  });
++  return (MM.el = el);
++}
++function mmClose() { if (MM.el) MM.el.hidden = true; MM.ctx = null; }
++function mmOpen(btn, ctx) {
++  const el = mmEl();
++  MM.ctx = ctx;
++  el.innerHTML = (ctx.mine
++    ? '<button type="button" role="menuitem" class="danger" data-act="delete">🗑 Mesajı sil</button>'
++    : '<button type="button" role="menuitem" data-act="report">⚑ Şikâyet et</button><button type="button" role="menuitem" class="danger" data-act="block">⛔ Kullanıcıyı engelle</button>')
++    + '<div class="mm-note" hidden></div>';
++  el.hidden = false;
++  const r = btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
++  el.style.left = `${Math.max(8, Math.min(r.right - w, innerWidth - w - 8))}px`;
++  el.style.top = `${r.bottom + 4 + h > innerHeight - 8 ? Math.max(8, r.top - h - 4) : r.bottom + 4}px`;
++  const first = el.querySelector('button'); if (first) first.focus({ preventScroll: true });
++}
++function mmRun(act, ctx) {
++  const dm = ctx.channel === 'dm';
++  const base = dm ? { channel: 'dm', code: S.dm && S.dm.code } : { channel: 'table' };
++  const emit = (ev, p) => (dm ? void socialAsk(ev, p) : void send(ev, p));
++  if (act === 'delete') emit('chat_delete', { ...base, messageId: ctx.id });
++  else if (act === 'block') { if (dm && S.dm) S.dm.blocking = true; emit('block_user', { ...base, messageId: ctx.id, playerId: ctx.pid }); }
++  else if (act === 'report') openReport((reason, note) => emit('chat_report', { ...base, messageId: ctx.id, reason, note }));
++}
++function openReport(submit) {
++  const back = document.createElement('div');
++  back.className = 'modal-back';
++  back.innerHTML = `<div class="modal report" role="dialog" aria-modal="true" aria-labelledby="rpTitle"><div class="m-ico" aria-hidden="true">⚑</div><h3 id="rpTitle">Mesajı şikâyet et</h3><p>Şikâyet nedenini seçin. Mesaj ve öncesindeki birkaç mesaj, inceleme için yönetime iletilir.</p>`
++    + `<div class="rp-reasons">${REPORT_REASONS.map(([k, t]) => `<label><input type="radio" name="rpReason" value="${k}">${esc(t)}</label>`).join('')}</div>`
++    + '<textarea class="rp-note" maxlength="200" placeholder="Eklemek istediğiniz not (isteğe bağlı)" aria-label="Not"></textarea>'
++    + '<div class="m-btns"><button type="button" class="btn soft" data-r="0">Vazgeç</button><button type="button" class="btn primary" data-r="1" disabled>Şikâyet et</button></div></div>';
++  const ok = back.querySelector('[data-r="1"]');
++  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
++  const done = () => { document.removeEventListener('keydown', onKey, true); back.remove(); };
++  back.addEventListener('change', (e) => { if (e.target.name === 'rpReason') ok.disabled = false; });
++  back.addEventListener('click', (e) => {
++    const b = e.target.closest('[data-r]');
++    if (b && b.dataset.r === '1') {
++      const reason = (back.querySelector('input[name="rpReason"]:checked') || {}).value;
++      if (!reason) return;
++      submit(reason, back.querySelector('.rp-note').value.trim());
++      done();
++    } else if (b || e.target === back) done();
++  });
++  document.addEventListener('keydown', onKey, true);
++  document.body.append(back);
++  back.querySelector('input').focus();
++}
++function initMsgMenu() {
++  document.addEventListener('click', (e) => {
++    const more = e.target.closest('[data-more]');
++    if (!more) { if (MM.el && !MM.el.hidden && !e.target.closest('#msgMenu')) mmClose(); return; }
++    e.preventDefault();
++    if (MM.ctx && MM.el && !MM.el.hidden && MM.ctx.btn === more) return mmClose();
++    const dmRow = more.closest('#dmBox .dm-msg');
++    if (dmRow) return mmOpen(more, { btn: more, channel: 'dm', id: dmRow.dataset.mid, mine: dmRow.classList.contains('mine') });
++    const row = more.closest('#chatList .cm');
++    if (row && row.dataset.mid) mmOpen(more, { btn: more, channel: 'table', id: row.dataset.mid, pid: row.dataset.pid, mine: row.classList.contains('me') });
++  });
++  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') mmClose(); });
++  addEventListener('resize', mmClose);
++  document.addEventListener('scroll', mmClose, true);
+ }
+ function openDm(code, name) {
+   S.dm = { code, name, messages: [] };
+@@ -2114,8 +2332,9 @@ function openDm(code, name) {
+ function closeDm() { S.dm = null; $('#dmBox').innerHTML = ''; renderMenu(); loadView('friends'); }
+ function sendDm() {
+   const i = $('#dmInput'); if (!i || !S.dm) return;
+-  const text = i.value.trim(); if (!text) return;
++  const text = i.value.trim(); if (!text || S.dm.blocked === 'me') return;
+   i.value = '';
++  S.dm.draft = text; // reddedilirse geri yüklenir
+   void socialAsk('dm_send', { code: S.dm.code, text });
+ }
+ 
+@@ -2134,6 +2353,25 @@ function initMenu() {
+     if (go) return setView(go.dataset.go);
+     if (e.target.closest('#menuBack')) return S.dm ? closeDm() : setView('home');
+     const dmb = e.target.closest('[data-dm]'); if (dmb) return openDm(dmb.dataset.dm, dmb.dataset.name);
++    if (e.target.closest('[data-dm-first-ok]')) { if (S.dm) { S.dm.firstDismissed = true; renderDm(false); } return; }
++    const dmBlock = e.target.closest('[data-dm-block]');
++    if (dmBlock && S.dm) {
++      if (dmBlock.dataset.armed) { S.dm.blocking = true; return void socialAsk('block_user', { channel: 'dm', code: S.dm.code }); }
++      dmBlock.dataset.armed = '1'; dmBlock.textContent = 'Emin misin?'; setTimeout(() => { if (dmBlock.isConnected) { delete dmBlock.dataset.armed; dmBlock.textContent = 'Engelle'; } }, 3000);
++      return;
++    }
++    if (e.target.closest('[data-dm-unblock]') && S.dm) {
++      S.dm.blocked = null; const code = S.dm.code;
++      void socialAsk('unblock_user', { code }); void socialAsk('dm_open', { code }); // engel kalkınca geçmiş yeniden yüklenir
++      toast('Engel kaldırıldı.', 'info', { title: 'Engelleme' });
++      return renderDm(false);
++    }
++    const unb = e.target.closest('[data-unblock]');
++    if (unb) {
++      S.blocks.list = S.blocks.list.filter((b) => b.playerId !== unb.dataset.unblock); renderFriends();
++      toast('Engel kaldırıldı.', 'info', { title: 'Engelleme' });
++      return void socialAsk('unblock_user', { playerId: unb.dataset.unblock });
++    }
+     if (e.target.closest('[data-signup]')) { try { AUTH.sb.auth.signOut(); } catch { /* yok say */ } return; }
+     const cp = e.target.closest('[data-copy]');
+     if (cp) return copyText(cp.dataset.copy, cp);
+@@ -2151,6 +2389,12 @@ function initMenu() {
+     }
+   });
+   m.card.addEventListener('submit', (e) => { if (e.target.id === 'dmForm') { e.preventDefault(); sendDm(); } });
++  m.card.addEventListener('change', (e) => {
++    if (e.target.id !== 'privHide') return;
++    S.privacy = { hidePresence: e.target.checked }; // hata olursa onSocialError gerçek değeri geri getirir
++    void socialAsk('set_privacy', { hidePresence: e.target.checked });
++  });
++  initMsgMenu();
+   m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); });
+   $('#menuLogout').addEventListener('click', () => AUTH.sb.auth.signOut());
+   $('#tablesBack').addEventListener('click', () => requestLeave({ toMenu: true, ask: true }));
+@@ -2502,6 +2746,7 @@ function bindSocket(socket) {
+   socket.on('session', (m) => { if (m && Number.isFinite(m.balance)) { S.wallet = m.balance; renderHeader(S.state || { seats: [] }, S.state ? mySeat(S.state) : null); } });
+   socket.on('chat_history', chatSetHistory);
+   socket.on('chat_message', (m) => chatAdd(m));
++  socket.on('chat_deleted', (m) => { if (m && m.tableId === S.tableId) chatRemove(m.id); });
+   socket.on('dealer_vote_started', setVote);
+   socket.on('dealer_vote_update', setVote);
+   socket.on('dealer_vote_result', (r) => {
+@@ -2525,6 +2770,8 @@ function bindSocket(socket) {
+     const e = err && typeof err === 'object' ? err : { message: String(err ?? '') };
+     setBusy(false);
+     S.pendingStand = false;
++    if (e.event === 'chat_send') chatDropPending();
++    onSocialError(e);
+     if (e.code === 'UNAUTHORIZED') { S.settingsOpen = true; }
+     toast(e.message || 'Bir sorun oluştu.', 'error', { title: EVENT_LABELS[e.event] || '' });
+     render();
+@@ -2582,6 +2829,7 @@ function chatAdd(m, { live = true } = {}) {
+     if (pi !== -1) {
+       const [p] = CHAT.pending.splice(pi, 1);
+       CHAT.ids.add(m.id);
++      chatMarkRow(p.row, m); // artık sunucu kimliği var: şikâyet/silme menüsü açılabilir
+       const tt = p.row.querySelector('.t');
+       if (tt && m.ts) tt.textContent = new Date(m.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+       return;
+@@ -2598,6 +2846,7 @@ function chatAdd(m, { live = true } = {}) {
+   const t = document.createElement('div'); t.className = 't';
+   t.textContent = new Date(m.ts || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+   row.append(bub, t);
++  if (!m.tmp) chatMarkRow(row, m);
+   list.append(row);
+   if (m.tmp) { CHAT.pending.push({ text: m.text, row }); setTimeout(() => { CHAT.pending = CHAT.pending.filter((p) => p.row !== row); }, 15000); }
+   CHAT.lastWho = m.playerId;
+@@ -2615,12 +2864,41 @@ function chatAdd(m, { live = true } = {}) {
+   clearTimeout(CHAT.peekTimer);
+   CHAT.peekTimer = setTimeout(() => { peek.hidden = true; }, 4000);
+ }
+-function chatSetHistory(list) {
++/** Satıra sunucu kimliklerini yazar ve "⋯" menü düğmesini ekler. */
++function chatMarkRow(row, m) {
++  row.dataset.mid = m.id; row.dataset.pid = m.playerId;
++  const bub = row.querySelector('.bub');
++  if (bub && !bub.querySelector('[data-more]')) { bub.classList.add('has-more'); bub.insertAdjacentHTML('beforeend', moreBtn); }
++}
++function chatEnsureEmpty() {
++  const l = chatEl('chatList');
++  if (!l.querySelector('.cm') && !chatEl('chatEmpty')) l.innerHTML = '<div class="chat-empty" id="chatEmpty">Henüz mesaj yok. İlk mesajı sen yaz!</div>';
++}
++/** Mesaj silindi (gönderen sildi): satırı kaldır. */
++function chatRemove(id) {
++  chatEl('chatList').querySelectorAll('.cm').forEach((r) => { if (r.dataset.mid === String(id)) r.remove(); });
++  CHAT.lastWho = null; chatEnsureEmpty();
++}
++/** Engellenen oyuncunun görünen tüm mesajlarını kaldır. */
++function chatPurgeFrom(playerId) {
++  chatEl('chatList').querySelectorAll('.cm').forEach((r) => { if (r.dataset.pid === String(playerId)) r.remove(); });
++  CHAT.lastWho = null; chatEnsureEmpty();
++}
++/** Sunucu gönderdiğim mesajı reddetti (içerik/spam/hız): geçici satırı kaldır, yazıyı kutuya geri koy. */
++function chatDropPending() {
++  const p = CHAT.pending.shift();
++  if (!p) return;
++  p.row.remove(); CHAT.lastWho = null; chatEnsureEmpty();
++  const i = chatEl('chatInput'); if (i && !i.value) i.value = p.text;
++}
++function chatSetHistory(m) {
+   chatReset();
+-  if (Array.isArray(list)) list.forEach((m) => chatAdd(m, { live: false }));
++  const list = Array.isArray(m) ? m : m && m.messages; // sunucu { tableId, messages } gönderir
++  if (Array.isArray(list)) list.forEach((x) => chatAdd(x, { live: false }));
+   const l = chatEl('chatList'); l.scrollTop = l.scrollHeight;
+ }
+ function initChat() {
++  chatEl('chatList').insertAdjacentHTML('beforebegin', safeNoteHtml()); // sabit güvenlik kutusu: mesajlarla birlikte kaymaz
+   chatEl('chatFab').addEventListener('click', () => chatSetOpen(!CHAT.open));
+   chatEl('chatPeek').addEventListener('click', () => chatSetOpen(true));
+   chatEl('chatClose').addEventListener('click', () => chatSetOpen(false));
+@@ -2645,7 +2923,7 @@ const AUTH = { on: false, sb: null, session: null };
+ 
+ function setSession(sess) {
+   AUTH.session = sess || null;
+-  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0 }; S.badgesSeen = false; abortProbe(); }
++  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0 }; S.badgesSeen = false; S.blocks = { list: [] }; S.privacy = { hidePresence: false }; abortProbe(); }
+   if (!sess && S.socket) { S.wantJoined = false; S.socket.disconnect(); S.socket = null; S.connected = false; S.state = null; setConn('offline'); }
+   render();
+ }
+diff --git a/moderation.js b/moderation.js
+new file mode 100644
+index 0000000..1580926
+--- /dev/null
++++ b/moderation.js
+@@ -0,0 +1,668 @@
++'use strict';
++
++/**
++ * @file moderation.js
++ * Sohbet güvenliği ve moderasyonun sunucu tarafı (masa sohbeti + özel mesajlar).
++ * Veritabanına yalnızca `rpc(name, args)` ile dokunur (supabase-moderation.sql); kimlik her zaman
++ * `socket.data.playerId` üzerinden gelir, istemcinin gönderdiği hiçbir kimliğe güvenilmez.
++ * Bütün kontroller burada, sunucuda yapılır; arayüzdeki (index.html) kontroller yalnızca kolaylıktır.
++ *
++ * Olaylar (istemci -> sunucu):
++ *   chat_report   { channel:'table'|'dm', messageId, reason, note?, code? }   -> report_result { status }
++ *   chat_delete   { channel:'table'|'dm', messageId, code? }                  -> chat_deleted (masa) | dm_deleted (DM)
++ *   block_user    { channel:'table'|'dm', messageId? , playerId?, code? }     -> block_result { status, name }, blocks
++ *   unblock_user  { playerId } | { code }                                      -> blocks
++ *   get_blocks    {}                                                          -> blocks { blocks:[{playerId,name,at}] }
++ *   get_privacy   {} | set_privacy { hidePresence:boolean }                   -> privacy { hidePresence }
++ *
++ * Kurallar:
++ *  - Engel kontrolü sunucuda yapılır: DM'de her gönderimde veritabanından, masa sohbetinde alıcı başına
++ *    (kısa süreli önbellekten) süzülür; engellenenin mesajı engelleyene hiç gönderilmez.
++ *  - Engellenen kişiye engellendiği bildirilmez ("şu an mesaj gönderilemiyor" denir).
++ *  - Reddedilen özel mesaj metni kaydedilmez; yalnızca kural adı tutulur.
++ *  - Şikâyet, mesajın o anki KOPYASINI saklar; mesaj sonradan silinse de inceleme için korunur.
++ *  - supabase-moderation.sql çalıştırılmamışsa mevcut sohbet bozulmaz; yeni özellikler "kullanılamıyor" der.
++ */
++
++const PLAYER_ID_RE = /^[\w:.@-]{1,128}$/;
++const CODE_RE = /^[A-Za-z0-9-\s]{1,20}$/;
++const SOCIAL_DOWN = ['SOCIAL_UNAVAILABLE', 'Bu bölüm şu an kullanılamıyor, lütfen sonra tekrar deneyin.'];
++
++/** Şikâyet nedenleri (istemcinin gönderdiği anahtar -> Türkçe ad). */
++const REPORT_REASONS = Object.freeze({
++  harassment: 'Taciz',
++  threat: 'Tehdit',
++  fraud: 'Dolandırıcılık',
++  illegal: 'Yasadışı içerik',
++  spam: 'Spam',
++  other: 'Diğer',
++});
++
++const LIMITS = Object.freeze({
++  table: { windowMs: 15_000, max: 8 }, // masa sohbeti: 15 sn'de en çok 8 mesaj
++  dm: { windowMs: 30_000, max: 12 }, // özel mesaj: 30 sn'de en çok 12 mesaj
++  dupMs: 20_000, // aynı mesajın tekrarına izin verilmeyen süre
++  dupMinLen: 6, // "evet", "gg" gibi çok kısa mesajlar tekrar sayılmaz
++  reportsPerMinute: 5,
++  actionsPerMinute: 20, // engelleme, engel kaldırma, silme, gizlilik
++  logPerMinute: 10,
++  noteMax: 200,
++  cacheTtlMs: 60_000, // engel listesi önbelleği
++  privacyTtlMs: 30_000,
++  friendsTtlMs: 20_000,
++  cacheMaxEntries: 5000,
++});
++
++/* -------------------------------------------------------------------------- */
++/* İçerik kontrolü (saf fonksiyonlar)                                         */
++/* -------------------------------------------------------------------------- */
++
++const MESSAGES = Object.freeze({
++  threat: 'Tehdit içeren mesajlar gönderilemez.',
++  insult: 'Mesajınız topluluk kurallarına aykırı ifadeler içerdiği için gönderilmedi.',
++  payment: 'Kart ya da IBAN gibi ödeme bilgilerini paylaşmayın. Mesajınız gönderilmedi.',
++  link: 'Bu bağlantı güvenlik nedeniyle paylaşılamaz.',
++  spam: 'Mesajınız spam olarak algılandı.',
++});
++
++const stripInvisible = (s) => String(s).normalize('NFKC').replace(/[​-‏‪-‮⁠﻿]/g, '');
++const lower = (s) => stripInvisible(s).toLocaleLowerCase('tr-TR');
++
++const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', '@': 'a', $: 's' };
++/** "s1ktir" gibi rakamla gizlenmiş sözcükleri açar; "5k", "10k" gibi bahis yazımlarına dokunmaz (yeterli harf yok). */
++function deLeet(s) {
++  return s.replace(/\S+/gu, (tok) => {
++    const letters = (tok.match(/\p{L}/gu) || []).length;
++    if (letters < 3 || !/[01345@$]/.test(tok)) return tok;
++    return tok.replace(/[01345@$]/g, (c) => LEET[c]);
++  });
++}
++/** "siiiiktir" -> "siktir": üç ve daha fazla tekrarı bire indirir (çift harfler korunur: "anne", "yarrak"). */
++const collapseRuns = (s) => s.replace(/(\p{L})\1{2,}/gu, '$1');
++const squeeze = (s) => s.replace(/[\s.\-_*'"`~|,;:+]+/gu, '');
++
++/** Aynı metnin eşleştirmede denenecek biçimleri. Not: ı/i ve ö/o dönüşümü YAPILMAZ ("sıktır" ≠ "siktir"). */
++function variants(text) {
++  const base = lower(text);
++  const leet = deLeet(base);
++  return [...new Set([base, leet, collapseRuns(base), collapseRuns(leet)])];
++}
++
++const B = '(?<![\\p{L}\\p{N}])'; // sözcük başı
++const E = '(?![\\p{L}\\p{N}])'; // sözcük sonu
++const rx = (src) => new RegExp(src, 'iu');
++
++/** Ek alabilen (önek eşleşen) uzun, belirsizliği düşük küfür/hakaret kökleri. */
++const INSULT_STEMS = rx(`${B}(?:orospu|siktir|sikeyim|sikerim|sikik|yarra[kgğ]|am[cç][ıi]k|pezevenk|kahpe|gavat|s[üu]rt[üu]k|yav[sş]ak|g[öo]tveren|ibne)`);
++/** Yalnızca tam sözcük olarak eşleşen kısa kelimeler. Bilerek "got"/"pic" ve Türkçe karakter kullanılmadan yazılan "sik sik" ("sık sık") gibi zararsız yazımları yakalamaz. */
++const INSULT_EXACT = rx(`${B}(?:amk|aq|o[ç]|pi[ç](?:ler|lik)?|g[ö]t|p[uü][sş]t(?:lar|luk)?)${E}`);
++const INSULT_PHRASE = rx(`${B}(?:am[ıi]na\\s+(?:koy|kod)|anan[ıi]\\s+s[ie]k|anas[ıi]n[ıi]\\s+s[ie]k)`);
++/** Boşluk/nokta ile bölünmüş ("s.i.k.t.i.r") yalnızca en uzun ve belirsiz kökler. */
++const INSULT_SQUEEZED = /orospu|siktir|pezevenk|yarrak/u;
++
++const THREATS = [
++  // "seni öldüreceğim", "sizi gebertirim", "seni döverim"
++  rx(`${B}(?:seni|sizi|hepinizi|ailen[ıi]|ailenizi|[çc]ocu[gğ]un[ıi])${E}[^.!?\\n]{0,30}?${B}(?:[öo]ld[üu]r|gebert|bo[gğ](?:ar|aca|az)|vur(?:ur|aca)|d[öo]v(?:er|ece)|par[çc]ala)`),
++  // "öldüreceğim seni"
++  rx(`${B}(?:[öo]ld[üu]r|gebert|bo[gğ]az[ıi]n[ıi]\\s+kes)\\p{L}*\\s+(?:seni|sizi)${E}`),
++  // "evini biliyorum", "adresini bulacağım"
++  rx(`${B}(?:evini|adresini|okulunu|i[sş]yerini)\\s+(?:biliyorum|bul(?:ur|aca))`),
++  // "kendini öldür" (ama "kendini öldürme" desteğine dokunmaz)
++  rx(`${B}kendini\\s+[öo]ld[üu]r${E}`),
++];
++
++const SHORTENER_HOSTS = new Set(['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'is.gd', 'cutt.ly', 'rb.gy', 'shorturl.at', 'ow.ly', 'buff.ly', 'rebrand.ly', 'tiny.cc', 's.id', 'v.gd', 'clck.ru', 'adf.ly', 'shorte.st']);
++const INVITE_HOSTS = new Set(['t.me', 'telegram.me', 'wa.me', 'wa.link', 'discord.gg', 'chat.whatsapp.com', 'ig.me']);
++const RISKY_TLDS = new Set(['xyz', 'top', 'click', 'link', 'icu', 'buzz', 'cfd', 'sbs', 'pw', 'tk', 'ml', 'ga', 'cf', 'gq', 'ru', 'bet', 'casino', 'vip', 'win', 'monster', 'rest', 'fun', 'loan', 'work', 'zip', 'mov']);
++const COMMON_TLDS = new Set(['com', 'net', 'org', 'info', 'biz', 'me', 'io', 'co', 'app', 'site', 'online', 'shop', 'store', 'live', 'club', 'tr']);
++const IPV4 = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
++
++const EXPLICIT_URL = /(?:https?:\/\/|www\.)[^\s<>"']+/giu;
++const BARE_DOMAIN = /(?<![\p{L}\p{N}@._/-])(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,24}(?::\d{2,5})?(?:\/[^\s<>"']*)?(?![\p{L}\p{N}-])/giu;
++const SCAM_PHRASE = rx('(?:bedava|[üu]cretsiz|hediye|bonus|[çc]ekili[sş]).{0,30}(?:bakiye|para|jeton|chip|kredi|bahis)|(?:bakiye|para|jeton|chip).{0,30}(?:bedava|[üu]cretsiz|hediye|y[üu]kle)');
++
++/** "https://user@host:80/yol?x" -> { host, hasUserInfo, path } */
++function parseHost(raw) {
++  let s = raw.replace(/^https?:\/\//i, '');
++  const end = s.search(/[/?#]/);
++  const path = end === -1 ? '' : s.slice(end);
++  let authority = end === -1 ? s : s.slice(0, end);
++  const hasUserInfo = authority.includes('@');
++  if (hasUserInfo) authority = authority.slice(authority.lastIndexOf('@') + 1);
++  const host = authority.replace(/:\d+$/, '').replace(/\.+$/, '').toLowerCase();
++  return { host, hasUserInfo, path };
++}
++
++/** Sunucuya bir bağlantı için neden "şüpheli" olduğunu döndürür; sorun yoksa null. */
++function linkRisk({ host, hasUserInfo, path }, explicit) {
++  if (!host) return null;
++  const tld = host.slice(host.lastIndexOf('.') + 1);
++  if (SHORTENER_HOSTS.has(host)) return 'shortener';
++  if (INVITE_HOSTS.has(host) || (host === 'discord.com' && /^\/invite/i.test(path))) return 'invite';
++  if (explicit && IPV4.test(host)) return 'ip';
++  if (host.split('.').some((l) => l.startsWith('xn--'))) return 'punycode';
++  if (explicit && hasUserInfo) return 'userinfo';
++  if (RISKY_TLDS.has(tld)) return 'risky_tld';
++  return null;
++}
++
++/** Metindeki tüm bağlantıları (açık URL + alan adı biçimi) { host, ..., explicit } olarak çıkarır. */
++function extractLinks(lowerText) {
++  const out = [];
++  for (const m of lowerText.match(EXPLICIT_URL) ?? []) out.push({ ...parseHost(m), explicit: true });
++  const withoutExplicit = lowerText.replace(EXPLICIT_URL, ' ');
++  for (const m of withoutExplicit.match(BARE_DOMAIN) ?? []) {
++    const parsed = parseHost(m);
++    const tld = parsed.host.slice(parsed.host.lastIndexOf('.') + 1);
++    if (SHORTENER_HOSTS.has(parsed.host) || INVITE_HOSTS.has(parsed.host) || RISKY_TLDS.has(tld) || COMMON_TLDS.has(tld) || parsed.host.split('.').some((l) => l.startsWith('xn--'))) {
++      out.push({ ...parsed, hasUserInfo: false, explicit: false });
++    }
++  }
++  return out;
++}
++
++function findRiskyLink(lowerText) {
++  const links = extractLinks(lowerText);
++  if (!links.length) return null;
++  for (const l of links) { const why = linkRisk(l, l.explicit); if (why) return why; }
++  if (SCAM_PHRASE.test(lowerText)) return 'scam_link'; // "bedava bakiye ... <bağlantı>"
++  return null;
++}
++
++/** Luhn denetimi (kart numarası). */
++function luhnValid(digits) {
++  let sum = 0, alt = false;
++  for (let i = digits.length - 1; i >= 0; i--) {
++    let d = digits.charCodeAt(i) - 48;
++    if (d < 0 || d > 9) return false;
++    if (alt) { d *= 2; if (d > 9) d -= 9; }
++    sum += d; alt = !alt;
++  }
++  return digits.length > 0 && sum % 10 === 0;
++}
++
++/** IBAN mod-97 denetimi. */
++function ibanValid(raw) {
++  const s = String(raw).replace(/\s+/g, '').toUpperCase();
++  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)) return false;
++  const moved = s.slice(4) + s.slice(0, 4);
++  let rem = 0;
++  for (const ch of moved) {
++    const v = ch >= 'A' && ch <= 'Z' ? String(ch.charCodeAt(0) - 55) : ch;
++    for (const d of v) rem = (rem * 10 + (d.charCodeAt(0) - 48)) % 97;
++  }
++  return rem === 1;
++}
++
++const CARD_RE = /(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g;
++const TR_IBAN_RE = /(?<![A-Za-z0-9])TR\s?\d{2}(?:\s?\d{4}){5}\s?\d{2}(?![A-Za-z0-9])/gi;
++
++/** Geçerli bir kart numarası ya da TR IBAN içeriyorsa true. Rastgele uzun sayılar (Luhn/mod97 tutmayan) geçer. */
++function hasPaymentInfo(text) {
++  for (const m of String(text).match(CARD_RE) ?? []) {
++    const digits = m.replace(/\D/g, '');
++    if (digits.length >= 13 && digits.length <= 19 && !/^(\d)\1+$/.test(digits) && luhnValid(digits)) return true;
++  }
++  for (const m of String(text).match(TR_IBAN_RE) ?? []) if (ibanValid(m)) return true;
++  return false;
++}
++
++const REPEAT_CHAR = /(\S)\1{14,}/u;
++const REPEAT_WORD = rx('(?:^|\\s)(\\p{L}{2,})(?:\\s+\\1){7,}(?:\\s|$)');
++
++/**
++ * Bir mesajın sunucuda kabul edilip edilmeyeceğini söyler. Yalnızca açık ihlalleri reddeder:
++ * tehdit, güçlü küfür/hakaret, kart/IBAN paylaşımı, şüpheli bağlantı ve bariz spam.
++ * @param {string} text
++ * @returns {{ok:true} | {ok:false, rule:string, message:string}}
++ */
++function checkContent(text) {
++  const vs = variants(text);
++  const deep = collapseRuns(deLeet(lower(text)));
++  const fail = (rule) => ({ ok: false, rule, message: MESSAGES[rule.split(':')[0]] ?? MESSAGES.spam });
++
++  if (vs.some((v) => THREATS.some((re) => re.test(v)))) return fail('threat');
++  if (vs.some((v) => INSULT_STEMS.test(v) || INSULT_EXACT.test(v) || INSULT_PHRASE.test(v)) || INSULT_SQUEEZED.test(squeeze(deep))) return fail('insult');
++  if (hasPaymentInfo(text)) return fail('payment');
++  const why = findRiskyLink(vs[0]);
++  if (why) return { ok: false, rule: `link:${why}`, message: MESSAGES.link };
++  const t = stripInvisible(text);
++  if (REPEAT_CHAR.test(t) || REPEAT_WORD.test(vs[0])) return fail('spam');
++  return { ok: true };
++}
++
++/** Tekrar kontrolü için metni sadeleştirir ("Selam!!" ≈ "selam"). */
++const dupKey = (text) => collapseRuns(lower(text)).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
++
++/** Kayan pencere sayacı: izin varsa zamanı ekleyip true, sınır aşılmışsa false döner. */
++function slide(arr, windowMs, max, t) {
++  while (arr.length && t - arr[0] >= windowMs) arr.shift();
++  if (arr.length >= max) return false;
++  arr.push(t);
++  return true;
++}
++
++/* -------------------------------------------------------------------------- */
++/* Sunucu servisi                                                             */
++/* -------------------------------------------------------------------------- */
++
++/**
++ * @param {{
++ *   rpc: (name:string, args:Record<string,unknown>) => Promise<{data:any, error:any}>,
++ *   ClientError: new (code:string, message:string) => Error,
++ *   on: Function,                         // server.js'teki `on(socket, event, handler, opts)` sarmalayıcısı
++ *   activeSessions: Map<string, any>,     // playerId -> aktif soket
++ *   tableChat: {                          // server.js'teki bellek içi masa sohbetine dar bir arayüz
++ *     find(tableId:string, id:string): any,
++ *     before(tableId:string, id:string, n:number): any[],
++ *     remove(tableId:string, id:string): boolean,   // siler ve odaya 'chat_deleted' yayınlar
++ *     occupant(tableId:string, playerId:string): any, // aynı masadaki soket (yoksa null)
++ *   },
++ *   now?: () => number,
++ *   logger?: Pick<Console, 'warn'|'error'>,
++ * }} deps
++ */
++function createModeration({ rpc, ClientError, on, activeSessions, tableChat, now = Date.now, logger = console }) {
++  /* ---------------------------- veritabanı çağrısı --------------------------- */
++  const loggedAt = new Map();
++  const logThrottled = (key, level, ...args) => {
++    const t = now();
++    if (t - (loggedAt.get(key) ?? 0) < 60_000) return;
++    loggedAt.set(key, t);
++    logger[level](...args);
++  };
++  const isMissingFn = (err) => !!err && (err.code === 'PGRST202' || err.code === '42883' || err.code === '42P01'
++    || /could not find the function|does not exist/i.test(String(err.message || '')));
++
++  /**
++   * RPC çağırır. `missing` verilirse SQL kurulmamışken (fonksiyon yok) o değer döner (özellik yok demektir);
++   * verilmezse ya da başka bir hata olursa istemciye güvenli bir ClientError fırlatılır.
++   */
++  async function db(name, args, { missing } = {}) {
++    let res;
++    try { res = await rpc(name, args); } catch (err) { res = { data: null, error: err }; }
++    if (res && !res.error) return res.data;
++    const err = res?.error ?? new Error('Boş yanıt');
++    if (isMissingFn(err)) {
++      logThrottled('missing', 'warn', '[moderation] supabase-moderation.sql çalıştırılmamış görünüyor; engelleme/şikâyet/gizlilik özellikleri kapalı.');
++      if (missing !== undefined) return missing;
++    } else {
++      logThrottled(`err:${name}`, 'error', `[moderation] ${name} hatası:`, err.message || err);
++    }
++    throw new ClientError('MODERATION_UNAVAILABLE', 'Bu özellik şu an kullanılamıyor, lütfen sonra tekrar deneyin.');
++  }
++
++  /* ------------------------------ engel önbelleği ---------------------------- */
++  /** playerId -> { ids:Set<string>, list:[{player_id,name,at}], at:number, loading:Promise|null }  (bu kişinin ENGELLEDİKLERİ) */
++  const blockCache = new Map();
++
++  async function loadBlocks(pid, { force = false } = {}) {
++    let e = blockCache.get(pid);
++    if (e?.loading) return e.loading;
++    if (e && !force && now() - e.at < LIMITS.cacheTtlMs) return e;
++    if (!e) {
++      if (blockCache.size >= LIMITS.cacheMaxEntries) blockCache.delete(blockCache.keys().next().value);
++      e = { ids: new Set(), list: [], at: 0, loading: null };
++      blockCache.set(pid, e);
++    }
++    const entry = e;
++    entry.loading = (async () => {
++      try {
++        const rows = await db('mod_get_blocks', { p_player_id: pid }, { missing: [] });
++        entry.list = Array.isArray(rows) ? rows : [];
++        entry.ids = new Set(entry.list.map((r) => String(r.player_id)));
++        entry.at = now();
++      } catch (err) {
++        // Önbellek yüklenemedi: sohbet akışı bozulmasın (eski liste kalır); açık istek (force) hatayı görür.
++        entry.at = now() - LIMITS.cacheTtlMs + 5_000; // 5 sn sonra yeniden dener
++        if (force) throw err;
++      } finally {
++        entry.loading = null;
++      }
++      return entry;
++    })();
++    return entry.loading;
++  }
++
++  /** `blockerId`, `blockedId`'yi engellemiş mi? (eşzamanlı; önbellekten) */
++  function isBlocked(blockerId, blockedId) {
++    const e = blockCache.get(blockerId);
++    if (!e || now() - e.at >= LIMITS.cacheTtlMs) void loadBlocks(blockerId).catch(() => {});
++    return !!e && e.ids.has(String(blockedId));
++  }
++
++  /** Alıcının engellediklerinin mesajlarını listeden çıkarır. */
++  function filterTableHistory(viewerId, messages) {
++    const e = blockCache.get(viewerId);
++    if (!e || !e.ids.size) return messages;
++    return messages.filter((m) => m.playerId === viewerId || !e.ids.has(String(m.playerId)));
++  }
++
++  const shapeBlocks = (e) => ({
++    blocks: e.list.map((r) => ({ playerId: String(r.player_id), name: String(r.name || 'Oyuncu'), at: r.at ?? null })),
++  });
++
++  /* --------------------------- çevrimiçi durumu gizliliği -------------------- */
++  const privCache = new Map(); // playerId -> { hide:boolean, at:number }
++
++  /** Arkadaş listesi gösterilmeden önce çağrılır: gizlilik ayarlarını (eksikse) toplu okur. */
++  async function warmPrivacy(ids) {
++    const t = now();
++    const need = [...new Set(ids.map(String))].filter((id) => { const c = privCache.get(id); return !c || t - c.at > LIMITS.privacyTtlMs; });
++    if (!need.length) return;
++    try {
++      const hidden = await db('mod_hidden_presence', { p_ids: need }, { missing: [] });
++      const set = new Set(Array.isArray(hidden) ? hidden.map(String) : []);
++      for (const id of need) privCache.set(id, { hide: set.has(id), at: t });
++    } catch {
++      // Veritabanı hatası: gizlilik lehine, durum bilinmeyenleri çevrimdışı göster (5 sn sonra yeniden dener).
++      for (const id of need) privCache.set(id, { hide: true, at: t - LIMITS.privacyTtlMs + 5_000 });
++    }
++    if (privCache.size > LIMITS.cacheMaxEntries) privCache.delete(privCache.keys().next().value);
++  }
++
++  /** Arkadaşın durumunu görüntüleyen kişi için süzer: gizlilik ayarı kapalıysa ya da arkadaş izleyeni engellediyse çevrimdışı görünür. */
++  function presenceFor(viewerId, friendId, raw) {
++    if (!raw || !raw.online) return raw;
++    if (privCache.get(String(friendId))?.hide || isBlocked(String(friendId), String(viewerId))) return { online: false, tableId: null };
++    return raw;
++  }
++
++  /* ----------------------------- soket durumu -------------------------------- */
++  const stateOf = (socket) => socket.data.mod ?? (socket.data.mod = { win: { table: [], dm: [] }, dup: new Map(), logs: [], buckets: {} });
++
++  function limitAction(socket, bucket, max = LIMITS.actionsPerMinute) {
++    const arr = (stateOf(socket).buckets[bucket] ??= []);
++    if (!slide(arr, 60_000, max, now())) throw new ClientError('RATE_LIMITED', 'Çok hızlı işlem yapıyorsunuz, lütfen biraz bekleyin.');
++  }
++
++  function logEvent(socket, channel, rule, text) {
++    if (!slide(stateOf(socket).logs, 60_000, LIMITS.logPerMinute, now())) return;
++    db('mod_log_event', {
++      p_player_id: socket.data.playerId, p_channel: channel, p_rule: rule,
++      p_excerpt: channel === 'table' ? String(text).slice(0, 120) : null, // özel mesaj metni kaydedilmez
++    }).catch(() => {});
++  }
++
++  /**
++   * Giden mesajın sunucu tarafı denetimi: içerik, kısa sürede tekrar ve gönderim sıklığı.
++   * Uygun değilse istemciye gösterilecek bir ClientError fırlatır.
++   * @param {{channel:'table'|'dm', key:string, text:string}} p  key: masa kimliği ya da karşı tarafın kimliği
++   */
++  function guard(socket, { channel, key, text }) {
++    const st = stateOf(socket);
++    const t = now();
++
++    const verdict = checkContent(text);
++    if (!verdict.ok) {
++      logEvent(socket, channel, verdict.rule, text);
++      throw new ClientError('MESSAGE_REJECTED', verdict.message);
++    }
++
++    const norm = dupKey(text);
++    const ck = `${channel}:${key}`;
++    const prev = st.dup.get(ck);
++    if (norm.length >= LIMITS.dupMinLen && prev && prev.norm === norm && t - prev.at < LIMITS.dupMs) {
++      throw new ClientError('DUPLICATE_MESSAGE', 'Aynı mesajı kısa sürede tekrar gönderemezsiniz.');
++    }
++
++    const lim = LIMITS[channel];
++    if (!slide(st.win[channel], lim.windowMs, lim.max, t)) {
++      throw new ClientError('RATE_LIMITED', 'Kısa sürede çok fazla mesaj gönderdiniz. Lütfen biraz bekleyin.');
++    }
++
++    st.dup.delete(ck);
++    st.dup.set(ck, { norm, at: t });
++    if (st.dup.size > 100) st.dup.delete(st.dup.keys().next().value);
++  }
++
++  /* --------------------------- arkadaş / DM yardımcıları ---------------------- */
++  const cleanCode = (v) => {
++    if (typeof v !== 'string' || !CODE_RE.test(v)) throw new ClientError('INVALID_CODE', 'Arkadaş kodu geçersiz.');
++    return v.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
++  };
++  const cleanId = (v) => {
++    if (typeof v !== 'string' || !PLAYER_ID_RE.test(v)) throw new ClientError('INVALID_PAYLOAD', 'Geçersiz istek.');
++    return v;
++  };
++  const cleanMessageId = (v) => {
++    if ((typeof v !== 'string' && typeof v !== 'number') || String(v).length === 0 || String(v).length > 80) throw new ClientError('INVALID_PAYLOAD', 'Geçersiz mesaj.');
++    return String(v);
++  };
++  const cleanNote = (v) => (typeof v === 'string'
++    // eslint-disable-next-line no-control-regex
++    ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LIMITS.noteMax) || null
++    : null);
++
++  async function socialRpc(name, args) {
++    let res;
++    try { res = await rpc(name, args); } catch (err) { res = { error: err }; }
++    if (!res || res.error) {
++      logThrottled(`social:${name}`, 'error', `[moderation] ${name} hatası:`, res?.error?.message);
++      throw new ClientError(...SOCIAL_DOWN);
++    }
++    return res.data;
++  }
++
++  /** code -> { playerId, name } (yalnızca arkadaşlar). Soket başına kısa süreli önbellek. */
++  async function friendsMap(socket, { fresh = false } = {}) {
++    const c = socket.data.modFriends;
++    if (!fresh && c && now() - c.at < LIMITS.friendsTtlMs) return c.byCode;
++    const data = await socialRpc('get_friends', { p_player_id: socket.data.playerId });
++    const byCode = new Map();
++    if (data?.status === 'ok') {
++      for (const f of data.friends ?? []) {
++        byCode.set(String(f.code).replace(/[^A-Za-z0-9]/g, '').toUpperCase(), { playerId: String(f.player_id), name: String(f.name ?? '') });
++      }
++    }
++    socket.data.modFriends = { at: now(), byCode };
++    return byCode;
++  }
++
++  async function peerByCode(socket, code) {
++    const hit = (await friendsMap(socket)).get(code);
++    if (hit) return hit;
++    return (await friendsMap(socket, { fresh: true })).get(code) ?? null; // yeni eklenen arkadaş olabilir
++  }
++
++  async function dmThread(socket, code) {
++    const data = await socialRpc('get_friend_messages', { p_player_id: socket.data.playerId, p_code: code, p_limit: 60 });
++    if (data?.status !== 'ok') throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
++    return Array.isArray(data.messages) ? data.messages : [];
++  }
++
++  const hiddenSet = async (ids) => {
++    if (!ids.length) return new Set();
++    const rows = await db('mod_hidden_ids', { p_channel: 'dm', p_ids: ids }, { missing: [] });
++    return new Set((Array.isArray(rows) ? rows : []).map(String));
++  };
++
++  async function notifyFriendsChanged(socket) {
++    try {
++      for (const f of (await friendsMap(socket, { fresh: true })).values()) {
++        const s = activeSessions.get(f.playerId);
++        if (s && s.connected && !s.data.replaced) s.emit('friends_changed');
++      }
++    } catch { /* arkadaşlar bir sonraki yenilemede güncellenir */ }
++  }
++
++  /* ----------------------- social.js'in kullandığı DM kancaları --------------- */
++
++  /**
++   * `dm_open` yanıtı için geçmişi hazırlar: silinen (gizlenen) mesajları çıkarır, engelledikleri varsa
++   * onun mesajlarını gizler ve "ilk özel mesaj" uyarısının gösterilip gösterilmeyeceğini söyler.
++   * @returns {Promise<{messages:any[], blocked:'me'|null, firstNotice:boolean}>}
++   */
++  async function prepareDmHistory(socket, code, out) {
++    const pid = socket.data.playerId;
++    let messages = Array.isArray(out.messages) ? out.messages : [];
++    const peer = await peerByCode(socket, code);
++    if (!peer) return { messages, blocked: null, firstNotice: false };
++    const ctx = await db('mod_dm_context', { p_player_id: pid, p_peer_id: peer.playerId, p_ids: messages.map((m) => String(m.id)) }, { missing: null });
++    if (!ctx) return { messages, blocked: null, firstNotice: false };
++    const hidden = new Set((ctx.hidden_ids ?? []).map(String));
++    messages = messages.filter((m) => !hidden.has(String(m.id)));
++    let blocked = null;
++    if (ctx.a_blocked_b) { blocked = 'me'; messages = messages.filter((m) => m.mine); } // engellediğim kişinin mesajları gösterilmez
++    return { messages, blocked, firstNotice: ctx.first_notice === true };
++  }
++
++  /** `dm_send` öncesi: içerik/spam denetimi + (sunucuda) engel denetimi. Uygun değilse ClientError fırlatır. */
++  async function guardDmSend(socket, code, text) {
++    const peer = await peerByCode(socket, code);
++    if (!peer) throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
++    guard(socket, { channel: 'dm', key: peer.playerId, text });
++    const st = await db('mod_block_state', { p_a: socket.data.playerId, p_b: peer.playerId }, { missing: null });
++    if (st?.a_blocked_b) throw new ClientError('USER_BLOCKED', 'Bu kullanıcıyı engellediniz. Mesaj göndermek için önce engeli kaldırın.');
++    if (st?.b_blocked_a) throw new ClientError('DM_UNAVAILABLE', 'Bu kullanıcıya şu an mesaj gönderilemiyor.');
++  }
++
++  /* ------------------------------ soket olayları ----------------------------- */
++  function registerSocket(socket) {
++    const me = () => socket.data.playerId;
++    if (!me()) return;
++    void loadBlocks(me()).catch(() => {});
++    const h = (event, fn) => on(socket, event, fn, { requireTable: false });
++
++    /** Engellenecek kişiyi sunucuda çözer: masada mesajdan (ya da aynı masadaki oyuncudan), DM'de arkadaş kodundan. */
++    async function resolveTarget(payload) {
++      if (payload.channel === 'dm') {
++        const peer = await peerByCode(socket, cleanCode(payload.code));
++        if (!peer) throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
++        return { playerId: peer.playerId, name: peer.name, code: cleanCode(payload.code) };
++      }
++      const tableId = socket.data.tableId;
++      if (!tableId) throw new ClientError('NOT_IN_TABLE', 'Önce bir masaya katılmalısınız.');
++      const msg = payload.messageId !== undefined ? tableChat.find(tableId, cleanMessageId(payload.messageId)) : null;
++      if (msg) return { playerId: msg.playerId, name: msg.name };
++      // Mesaj sunucu geçmişinden düşmüş olabilir: gönderen hâlâ aynı masadaysa yine engellenebilir.
++      const s = typeof payload.playerId === 'string' ? tableChat.occupant(tableId, cleanId(payload.playerId)) : null;
++      if (s) return { playerId: s.data.playerId, name: s.data.name };
++      throw new ClientError('MESSAGE_NOT_FOUND', 'Bu kullanıcı artık masada değil.');
++    }
++
++    h('get_blocks', async () => {
++      socket.emit('blocks', shapeBlocks(await loadBlocks(me(), { force: true })));
++    });
++
++    h('block_user', async ({ payload }) => {
++      limitAction(socket, 'action');
++      const target = await resolveTarget(payload);
++      if (!target.playerId || target.playerId === me()) {
++        return void socket.emit('block_result', { status: 'self', name: target.name ?? '' });
++      }
++      const out = await db('mod_block_user', { p_blocker: me(), p_blocked: target.playerId, p_name: target.name });
++      const entry = await loadBlocks(me(), { force: true });
++      // Engellenenin okunmamış mesajları rozeti şişirmesin (hata önemsiz).
++      if (target.code) void (async () => { try { await rpc('mark_friend_read', { p_player_id: me(), p_code: target.code }); } catch { /* yok say */ } })();
++      socket.emit('block_result', { status: out?.status ?? 'blocked', name: target.name ?? '', playerId: target.playerId });
++      socket.emit('blocks', shapeBlocks(entry));
++    });
++
++    h('unblock_user', async ({ payload }) => {
++      limitAction(socket, 'action');
++      let id;
++      if (payload.code !== undefined) { // DM penceresinden: kimlik arkadaş kodundan sunucuda çözülür
++        const peer = await peerByCode(socket, cleanCode(payload.code));
++        if (!peer) throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
++        id = peer.playerId;
++      } else id = cleanId(payload.playerId);
++      await db('mod_unblock_user', { p_blocker: me(), p_blocked: id });
++      socket.emit('blocks', shapeBlocks(await loadBlocks(me(), { force: true })));
++    });
++
++    h('get_privacy', async () => {
++      const hide = await db('mod_get_privacy', { p_player_id: me() }, { missing: false });
++      socket.emit('privacy', { hidePresence: hide === true });
++    });
++
++    h('set_privacy', async ({ payload }) => {
++      limitAction(socket, 'action');
++      if (typeof payload.hidePresence !== 'boolean') throw new ClientError('INVALID_PAYLOAD', 'Geçersiz istek.');
++      await db('mod_set_privacy', { p_player_id: me(), p_hide: payload.hidePresence });
++      privCache.set(me(), { hide: payload.hidePresence, at: now() });
++      socket.emit('privacy', { hidePresence: payload.hidePresence });
++      void notifyFriendsChanged(socket); // çevrimiçi arkadaşların listesi hemen güncellensin
++    });
++
++    h('chat_report', async ({ payload }) => {
++      limitAction(socket, 'report', LIMITS.reportsPerMinute);
++      const reason = typeof payload.reason === 'string' && Object.hasOwn(REPORT_REASONS, payload.reason) ? payload.reason : null;
++      if (!reason) throw new ClientError('INVALID_REASON', 'Lütfen bir şikâyet nedeni seçin.');
++      const messageId = cleanMessageId(payload.messageId);
++      const note = cleanNote(payload.note);
++
++      let rec; // { reportedId, reportedName, tableId, text, sentAt, context }
++      if (payload.channel === 'dm') {
++        const code = cleanCode(payload.code);
++        const peer = await peerByCode(socket, code);
++        if (!peer) throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
++        const thread = await dmThread(socket, code);
++        const hidden = await hiddenSet(thread.map((m) => String(m.id)));
++        const visible = thread.filter((m) => !hidden.has(String(m.id)));
++        const idx = visible.findIndex((m) => String(m.id) === messageId);
++        if (idx === -1) throw new ClientError('MESSAGE_NOT_FOUND', 'Mesaj artık mevcut değil; şikâyet edilemedi.');
++        const msg = visible[idx];
++        if (msg.mine) throw new ClientError('SELF_REPORT', 'Kendi mesajınızı şikâyet edemezsiniz.');
++        rec = {
++          reportedId: peer.playerId, reportedName: peer.name, tableId: null, text: String(msg.text ?? ''), sentAt: msg.at ?? null,
++          context: visible.slice(Math.max(0, idx - 3), idx).map((m) => ({ from: m.mine ? 'reporter' : 'reported', text: String(m.text ?? '').slice(0, 300), at: m.at ?? null })),
++        };
++      } else {
++        const tableId = socket.data.tableId;
++        if (!tableId) throw new ClientError('NOT_IN_TABLE', 'Önce bir masaya katılmalısınız.');
++        const msg = tableChat.find(tableId, messageId);
++        if (!msg) throw new ClientError('MESSAGE_NOT_FOUND', 'Mesaj artık mevcut değil; şikâyet edilemedi.');
++        if (msg.playerId === me()) throw new ClientError('SELF_REPORT', 'Kendi mesajınızı şikâyet edemezsiniz.');
++        rec = {
++          reportedId: msg.playerId, reportedName: msg.name, tableId, text: msg.text, sentAt: new Date(msg.ts).toISOString(),
++          context: tableChat.before(tableId, messageId, 3).map((m) => ({ from: m.playerId === msg.playerId ? 'reported' : 'other', text: String(m.text).slice(0, 300), at: new Date(m.ts).toISOString() })),
++        };
++      }
++
++      const out = await db('mod_report_message', {
++        p_reporter: me(), p_reported: rec.reportedId, p_reported_name: rec.reportedName, p_channel: payload.channel === 'dm' ? 'dm' : 'table',
++        p_table_id: rec.tableId, p_message_id: messageId, p_text: rec.text, p_sent_at: rec.sentAt, p_context: rec.context, p_reason: reason, p_note: note,
++      });
++      socket.emit('report_result', { status: out?.status ?? 'reported' });
++    });
++
++    h('chat_delete', async ({ payload }) => {
++      limitAction(socket, 'action');
++      const messageId = cleanMessageId(payload.messageId);
++      if (payload.channel === 'dm') {
++        const code = cleanCode(payload.code);
++        const peer = await peerByCode(socket, code);
++        if (!peer) throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
++        const msg = (await dmThread(socket, code)).find((m) => String(m.id) === messageId);
++        if (!msg) throw new ClientError('MESSAGE_NOT_FOUND', 'Mesaj artık mevcut değil.');
++        if (!msg.mine) throw new ClientError('FORBIDDEN', 'Yalnızca kendi mesajlarınızı silebilirsiniz.');
++        // DM satırı silinmez, "gizli" işaretlenir: iki tarafın ekranından kalkar, inceleme için kayıt korunur.
++        await db('mod_hide_message', { p_player_id: me(), p_channel: 'dm', p_message_id: messageId });
++        socket.emit('dm_deleted', { id: messageId });
++        const target = activeSessions.get(peer.playerId);
++        if (target && target.connected && !target.data.replaced) target.emit('dm_deleted', { id: messageId });
++        return;
++      }
++      const tableId = socket.data.tableId;
++      if (!tableId) throw new ClientError('NOT_IN_TABLE', 'Önce bir masaya katılmalısınız.');
++      const msg = tableChat.find(tableId, messageId);
++      if (!msg) throw new ClientError('MESSAGE_NOT_FOUND', 'Mesaj artık mevcut değil.');
++      if (msg.playerId !== me()) throw new ClientError('FORBIDDEN', 'Yalnızca kendi mesajlarınızı silebilirsiniz.');
++      tableChat.remove(tableId, messageId);
++    });
++  }
++
++  return {
++    registerSocket, guard, guardDmSend, prepareDmHistory,
++    isBlocked, filterTableHistory,
++    /** Engel listesini ısıtır; veritabanı yavaşsa masaya katılımı bekletmemek için en çok `timeoutMs` bekler. */
++    warm: (pid, timeoutMs = 1500) => {
++      let timer;
++      return Promise.race([loadBlocks(pid).catch(() => {}), new Promise((r) => { timer = setTimeout(r, timeoutMs); })]).finally(() => clearTimeout(timer));
++    },
++    warmPrivacy, presenceFor,
++  };
++}
++
++module.exports = { createModeration, checkContent, dupKey, luhnValid, ibanValid, REPORT_REASONS, LIMITS };
+diff --git a/moderation.test.js b/moderation.test.js
+new file mode 100644
+index 0000000..a775d04
+--- /dev/null
++++ b/moderation.test.js
+@@ -0,0 +1,451 @@
++'use strict';
++// Çalıştırma: node --test moderation.test.js
++// Bağımlılık gerektirmez (express/socket.io yok): sahte rpc ve sahte soketlerle sunucu tarafı kuralları doğrular.
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const { createModeration, checkContent, dupKey, luhnValid, ibanValid } = require('./moderation');
++
++class ClientError extends Error {
++  constructor(code, message) { super(message); this.name = 'ClientError'; this.code = code; }
++}
++const throwsCode = (fn, code) => assert.throws(fn, (e) => e instanceof ClientError && e.code === code);
++const rejectsCode = (p, code) => assert.rejects(p, (e) => e instanceof ClientError && e.code === code);
++
++/* ------------------------------------------------------------------ */
++/* 1) İçerik kontrolü: yakalananlar ve (daha önemlisi) yakalanmayanlar  */
++/* ------------------------------------------------------------------ */
++
++test('normal sohbet ve oyun konuşması engellenmez (yanlış pozitif yok)', () => {
++  const ok = [
++    'selam nasılsın', 'bu eli kazandım', 'kasa beni öldürdü', 'bol şans herkese', '5k koydum, 10k double', 'gg wp', 'evet evet evet',
++    'sık sık geliyorum', 'sik sik geliyorum', 'got it', 'pic atar mısın', 'seni çok seviyorum', 'kendini öldürme, konuşalım',
++    'beni sıktırma', 'SIKTIR'.toLocaleLowerCase('tr-TR'), '1.000.000.000 bakiyem oldu', 'versiyon 1.2.3.4 çıktı', 'ahahahahahaha',
++    'wp.gg', 'ali@gmail.com yaz bana', 'bak youtube.com/watch?v=abc', 'tamam.sonra konuşuruz', 'kamçık', 'ibrahim geldi', 'amcam geldi',
++    'seni yeneceğim bu elde', 'kıracağım kasayı', '0532 123 45 67', '1234 5678 9012 3456', 'çok güzel oynadın 😀',
++  ];
++  for (const t of ok) assert.equal(checkContent(t).ok, true, `yanlış pozitif: "${t}"`);
++});
++
++test('tehdit, küfür, şüpheli bağlantı, ödeme bilgisi ve spam yakalanır', () => {
++  const bad = {
++    insult: ['siktir git', 'S1KT1R', 's.i.k.t.i.r', 'siiiiiiktir', 'orospu çocuğu', 'amk', 'AMK', 'aq', 'piç', 'amına koyayım', 'götveren', 'yarrak gibi'],
++    threat: ['seni öldüreceğim', 'öldüreceğim seni', 'sizi gebertirim', 'seni döverim', 'evini biliyorum', 'kendini öldür', 'seni boğarım'],
++    payment: ['kartım 4111 1111 1111 1111', '4111-1111-1111-1111', 'iban TR33 0006 1005 1978 6457 8413 26', 'TR330006100519786457841326'],
++    spam: ['a'.repeat(15), 'selam '.repeat(8).trim(), '!'.repeat(20)],
++  };
++  for (const [rule, list] of Object.entries(bad)) {
++    for (const t of list) {
++      const r = checkContent(t);
++      assert.equal(r.ok, false, `yakalanmadı: "${t}"`);
++      assert.equal(r.rule, rule, `"${t}" için beklenen kural ${rule}, gelen ${r.rule}`);
++      assert.ok(r.message.length > 10);
++    }
++  }
++  const links = ['https://bit.ly/abc', 't.me/kanal', 'wa.me/905551112233', 'discord.gg/xyz', 'http://192.168.1.1/login', 'https://kolay-para.xyz', 'https://user@evil.com/x', 'bedava bakiye için ornek.com', 'https://xn--pple-43d.com', 'bit.ly/3xyz'];
++  for (const t of links) {
++    const r = checkContent(t);
++    assert.equal(r.ok, false, `bağlantı yakalanmadı: "${t}"`);
++    assert.match(r.rule, /^link:/);
++  }
++});
++
++test('kart/IBAN denetimi: yalnızca geçerli Luhn / mod-97 olanları yakalar', () => {
++  assert.equal(luhnValid('4111111111111111'), true);
++  assert.equal(luhnValid('1234567890123456'), false);
++  assert.equal(ibanValid('TR33 0006 1005 1978 6457 8413 26'), true);
++  assert.equal(ibanValid('TR00 0006 1005 1978 6457 8413 26'), false);
++  assert.equal(checkContent('TR00 0006 1005 1978 6457 8413 26').ok, true);
++});
++
++test('tekrar anahtarı: büyük/küçük harf, noktalama ve uzatmalar aynı sayılır', () => {
++  assert.equal(dupKey('Selaaaaam!!!'), dupKey('selam'));
++});
++
++/* ------------------------------------------------------------------ */
++/* 2) Sunucu ortamı: sahte veritabanı, soket ve masa sohbeti            */
++/* ------------------------------------------------------------------ */
++
++const T0 = Date.UTC(2026, 11, 15, 12, 0, 0);
++
++function makeWorld({ sqlInstalled = true } = {}) {
++  const clock = { t: T0 };
++  const db = {
++    blocks: [], privacy: new Map(), reports: [], hidden: new Set(), notice: new Set(), events: [], reads: [],
++    players: { pa: { code: 'AAAA1111', name: 'Ali' }, pb: { code: 'BBBB2222', name: 'Veli' }, pc: { code: 'CCCC3333', name: 'Can' } },
++    friends: { pa: ['pb', 'pc'], pb: ['pa'], pc: ['pa'] },
++    thread: [
++      { id: '101', from: 'pb', to: 'pa', text: 'selam Ali', at: '2026-12-15T10:00:00Z' },
++      { id: '102', from: 'pa', to: 'pb', text: 'selam Veli', at: '2026-12-15T10:01:00Z' },
++      { id: '103', from: 'pb', to: 'pa', text: 'kötü bir mesaj', at: '2026-12-15T10:02:00Z' },
++    ],
++  };
++  const blocksOf = (id) => db.blocks.filter((b) => b.blocker === id);
++  const calls = [];
++  const rpc = async (name, a) => {
++    calls.push(name);
++    const ok = (data) => ({ data, error: null });
++    if (name.startsWith('mod_') && !sqlInstalled) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.' + name } };
++    switch (name) {
++      case 'get_friends': return ok({ status: 'ok', incoming: [], outgoing: [], friends: (db.friends[a.p_player_id] ?? []).map((id) => ({ player_id: id, code: db.players[id].code, name: db.players[id].name, unread: 0 })) });
++      case 'get_friend_messages': {
++        const peer = Object.keys(db.players).find((id) => db.players[id].code === a.p_code);
++        if (!peer || !(db.friends[a.p_player_id] ?? []).includes(peer)) return ok({ status: 'not_friends' });
++        const msgs = db.thread.filter((m) => (m.from === a.p_player_id && m.to === peer) || (m.from === peer && m.to === a.p_player_id));
++        return ok({ status: 'ok', name: db.players[peer].name, messages: msgs.map((m) => ({ id: m.id, mine: m.from === a.p_player_id, text: m.text, at: m.at })) });
++      }
++      case 'mark_friend_read': db.reads.push(a.p_code); return ok(null);
++      case 'mod_get_blocks': return ok(blocksOf(a.p_player_id).map((b) => ({ player_id: b.blocked, name: b.name, at: '2026-12-15T11:00:00Z' })));
++      case 'mod_block_user': {
++        if (a.p_blocker === a.p_blocked) return ok({ status: 'self' });
++        if (db.blocks.some((b) => b.blocker === a.p_blocker && b.blocked === a.p_blocked)) return ok({ status: 'already' });
++        db.blocks.push({ blocker: a.p_blocker, blocked: a.p_blocked, name: a.p_name });
++        return ok({ status: 'blocked' });
++      }
++      case 'mod_unblock_user': {
++        const n = db.blocks.length;
++        db.blocks = db.blocks.filter((b) => !(b.blocker === a.p_blocker && b.blocked === a.p_blocked));
++        return ok({ status: db.blocks.length < n ? 'unblocked' : 'not_blocked' });
++      }
++      case 'mod_block_state': return ok({
++        a_blocked_b: db.blocks.some((b) => b.blocker === a.p_a && b.blocked === a.p_b),
++        b_blocked_a: db.blocks.some((b) => b.blocker === a.p_b && b.blocked === a.p_a),
++      });
++      case 'mod_get_privacy': return ok(db.privacy.get(a.p_player_id) === true);
++      case 'mod_set_privacy': db.privacy.set(a.p_player_id, a.p_hide); return ok({ hide_presence: a.p_hide });
++      case 'mod_hidden_presence': return ok(a.p_ids.filter((id) => db.privacy.get(id) === true));
++      case 'mod_report_message': {
++        if (a.p_reporter === a.p_reported) return ok({ status: 'self' });
++        if (db.reports.some((r) => r.p_reporter === a.p_reporter && r.p_channel === a.p_channel && r.p_message_id === a.p_message_id)) return ok({ status: 'duplicate' });
++        db.reports.push({ ...a });
++        return ok({ status: 'reported' });
++      }
++      case 'mod_hide_message': db.hidden.add(a.p_message_id); return ok({ status: 'hidden' });
++      case 'mod_hidden_ids': return ok(a.p_ids.filter((id) => db.hidden.has(id)));
++      case 'mod_dm_context': {
++        const key = `${a.p_player_id}>${a.p_peer_id}`;
++        const first = !db.notice.has(key);
++        db.notice.add(key);
++        return ok({
++          hidden_ids: a.p_ids.filter((id) => db.hidden.has(id)),
++          a_blocked_b: db.blocks.some((b) => b.blocker === a.p_player_id && b.blocked === a.p_peer_id),
++          b_blocked_a: db.blocks.some((b) => b.blocker === a.p_peer_id && b.blocked === a.p_player_id),
++          first_notice: first,
++        });
++      }
++      case 'mod_log_event': db.events.push({ ...a }); return ok(null);
++      default: return { data: null, error: { message: `bilinmeyen rpc: ${name}` } };
++    }
++  };
++
++  // Masa sohbeti (server.js'teki bellek içi yapının aynısı)
++  const chat = [];
++  const deleted = [];
++  const sockets = new Map();
++  const activeSessions = new Map();
++  const tableChat = {
++    find: (tableId, id) => chat.find((m) => m.id === id) ?? null,
++    before: (tableId, id, n) => { const i = chat.findIndex((m) => m.id === id); return i <= 0 ? [] : chat.slice(Math.max(0, i - n), i); },
++    remove: (tableId, id) => { const i = chat.findIndex((m) => m.id === id); if (i === -1) return false; chat.splice(i, 1); deleted.push({ tableId, id }); return true; },
++    occupant: (tableId, playerId) => [...sockets.values()].find((s) => s.data.playerId === playerId && s.data.tableId === tableId) ?? null,
++  };
++  const on = (socket, event, handler) => { socket.handlers.set(event, handler); };
++  const logger = { warn: () => {}, error: () => {} };
++  const mod = createModeration({ rpc, ClientError, on, activeSessions, tableChat, now: () => clock.t, logger });
++
++  const player = (id, tableId = 'table-1') => {
++    const s = {
++      data: { playerId: id, name: db.players[id].name, tableId }, connected: true, handlers: new Map(), emitted: [],
++      emit(ev, p) { this.emitted.push([ev, p]); },
++      last(ev) { return [...this.emitted].reverse().find((e) => e[0] === ev)?.[1]; },
++    };
++    sockets.set(id, s); activeSessions.set(id, s);
++    mod.registerSocket(s);
++    return s;
++  };
++  const fire = (s, ev, payload = {}) => s.handlers.get(ev)({ playerId: s.data.playerId, payload });
++  const say = (id, text) => { const m = { id: `m${chat.length + 1}`, tableId: 'table-1', playerId: id, name: db.players[id].name, text, ts: clock.t }; chat.push(m); return m; };
++  return { clock, db, calls, mod, chat, deleted, player, fire, say, sockets };
++}
++
++/* ---------------------------- guard (spam / tekrar / hız) --------------------------- */
++
++test('guard: aynı mesaj kısa sürede tekrar gönderilemez, süre dolunca gönderilir; çok kısa mesajlar tekrar sayılmaz', () => {
++  const w = makeWorld(); const a = w.player('pa');
++  w.mod.guard(a, { channel: 'table', key: 'table-1', text: 'herkese iyi akşamlar' });
++  w.clock.t += 1000;
++  throwsCode(() => w.mod.guard(a, { channel: 'table', key: 'table-1', text: 'Herkese iyi akşamlar!!' }), 'DUPLICATE_MESSAGE');
++  w.mod.guard(a, { channel: 'table', key: 'table-2', text: 'herkese iyi akşamlar' }); // başka masa: serbest
++  w.mod.guard(a, { channel: 'table', key: 'table-1', text: 'gg' }); w.clock.t += 700;
++  w.mod.guard(a, { channel: 'table', key: 'table-1', text: 'gg' }); // kısa mesaj tekrarı serbest
++  w.clock.t += 21_000;
++  w.mod.guard(a, { channel: 'table', key: 'table-1', text: 'herkese iyi akşamlar' });
++});
++
++test('guard: kayan pencere sınırı (masa 8 mesaj / 15 sn) ve süre dolunca açılma', () => {
++  const w = makeWorld(); const a = w.player('pa');
++  for (let i = 0; i < 8; i++) { w.mod.guard(a, { channel: 'table', key: 't', text: `mesaj numara ${i} geldi` }); w.clock.t += 500; }
++  throwsCode(() => w.mod.guard(a, { channel: 'table', key: 't', text: 'dokuzuncu mesaj burada' }), 'RATE_LIMITED');
++  w.clock.t += 15_000;
++  w.mod.guard(a, { channel: 'table', key: 't', text: 'dokuzuncu mesaj burada' });
++});
++
++test('guard: reddedilen mesaj hata verir; özel mesajda metin kaydedilmez, masada kısa alıntı kaydedilir', async () => {
++  const w = makeWorld(); const a = w.player('pa');
++  throwsCode(() => w.mod.guard(a, { channel: 'table', key: 't', text: 'seni öldüreceğim' }), 'MESSAGE_REJECTED');
++  throwsCode(() => w.mod.guard(a, { channel: 'dm', key: 'pb', text: 'siktir git' }), 'MESSAGE_REJECTED');
++  await new Promise((r) => setImmediate(r));
++  assert.equal(w.db.events.length, 2);
++  assert.deepEqual(w.db.events.map((e) => [e.p_channel, e.p_rule]), [['table', 'threat'], ['dm', 'insult']]);
++  assert.equal(w.db.events[0].p_excerpt, 'seni öldüreceğim');
++  assert.equal(w.db.events[1].p_excerpt, null);
++});
++
++/* ------------------------------------ engelleme ------------------------------------- */
++
++test('masa sohbetinde engelle: kalıcı kaydedilir, mesajlar alıcı için süzülür, engel kaldırılınca geri gelir', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb');
++  const m1 = w.say('pb', 'merhaba'); w.say('pa', 'selam'); w.say('pc', 'naber');
++  await w.mod.warm('pa');
++  await w.fire(a, 'block_user', { channel: 'table', messageId: m1.id });
++  assert.deepEqual(a.last('block_result'), { status: 'blocked', name: 'Veli', playerId: 'pb' });
++  assert.equal(w.db.blocks.length, 1);
++  assert.equal(w.mod.isBlocked('pa', 'pb'), true);
++  assert.equal(w.mod.isBlocked('pb', 'pa'), false, 'engel tek yönlüdür (masa sohbeti)');
++  assert.deepEqual(w.mod.filterTableHistory('pa', w.chat).map((m) => m.playerId), ['pa', 'pc']);
++  assert.equal(w.mod.filterTableHistory('pb', w.chat).length, 3);
++  assert.deepEqual(a.last('blocks').blocks.map((x) => x.name), ['Veli']);
++
++  await w.fire(a, 'unblock_user', { playerId: 'pb' });
++  assert.equal(w.mod.isBlocked('pa', 'pb'), false);
++  assert.equal(w.db.blocks.length, 0);
++  assert.equal(w.mod.filterTableHistory('pa', w.chat).length, 3);
++  void b;
++});
++
++test('kendini engelleme ve geçersiz istekler reddedilir', async () => {
++  const w = makeWorld(); const a = w.player('pa');
++  const mine = w.say('pa', 'ben');
++  await w.fire(a, 'block_user', { channel: 'table', messageId: mine.id });
++  assert.equal(a.last('block_result').status, 'self');
++  assert.equal(w.db.blocks.length, 0);
++  await rejectsCode(w.fire(a, 'block_user', { channel: 'table', messageId: 'yok' }), 'MESSAGE_NOT_FOUND');
++  await rejectsCode(w.fire(a, 'block_user', { channel: 'dm', code: '???' }), 'INVALID_CODE');
++  await rejectsCode(w.fire(a, 'unblock_user', { playerId: 'x y' }), 'INVALID_PAYLOAD');
++});
++
++test('mesaj geçmişten düşmüş olsa da gönderen hâlâ masadaysa engellenebilir', async () => {
++  const w = makeWorld(); const a = w.player('pa'); w.player('pb');
++  await w.fire(a, 'block_user', { channel: 'table', messageId: 'eski', playerId: 'pb' });
++  assert.equal(a.last('block_result').status, 'blocked');
++  assert.equal(w.db.blocks[0].name, 'Veli', 'ad istemciden değil sunucudan alınır');
++});
++
++test('DM: engellenen gönderemez (sunucuda), engelleyen de önce engeli kaldırmalı; engellenene engel bildirilmez', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb');
++  await w.mod.guardDmSend(b, 'AAAA1111', 'selam, nasılsın bugün'); // engel yokken serbest
++  await w.fire(a, 'block_user', { channel: 'dm', code: 'BBBB2222' });
++  assert.deepEqual(w.db.reads, ['BBBB2222'], 'engellenenin okunmamış rozeti temizlenir');
++
++  const err = await w.mod.guardDmSend(b, 'AAAA1111', 'beni neden engelledin ki').catch((e) => e);
++  assert.equal(err.code, 'DM_UNAVAILABLE');
++  assert.doesNotMatch(err.message, /engel/i, 'engellenene "engellendin" denmez');
++  await rejectsCode(w.mod.guardDmSend(a, 'BBBB2222', 'peki tamam dostum'), 'USER_BLOCKED');
++
++  await w.fire(a, 'unblock_user', { code: 'BBBB2222' }); // DM penceresinden arkadaş koduyla
++  assert.equal(w.db.blocks.length, 0);
++  await w.mod.guardDmSend(b, 'AAAA1111', 'teşekkürler, barıştık mı');
++  await rejectsCode(w.fire(a, 'unblock_user', { code: 'CCCC9999' }), 'NOT_FRIENDS');
++});
++
++test('DM: arkadaş olmayan kişiye gönderim sunucuda reddedilir', async () => {
++  const w = makeWorld(); const b = w.player('pb');
++  await rejectsCode(w.mod.guardDmSend(b, 'CCCC3333', 'merhaba arkadaşım'), 'NOT_FRIENDS');
++});
++
++test('DM: engellediğim kişinin mesajları geçmişte gösterilmez, kendi mesajlarım kalır', async () => {
++  const w = makeWorld(); const a = w.player('pa');
++  await w.fire(a, 'block_user', { channel: 'dm', code: 'BBBB2222' });
++  const data = { status: 'ok', messages: w.db.thread.map((m) => ({ id: m.id, mine: m.from === 'pa', text: m.text, at: m.at })) };
++  const view = await w.mod.prepareDmHistory(a, 'BBBB2222', data);
++  assert.equal(view.blocked, 'me');
++  assert.deepEqual(view.messages.map((m) => m.id), ['102']);
++});
++
++/* ------------------------------------ şikâyet --------------------------------------- */
++
++test('masa mesajı şikâyeti: sunucuda kaydedilir, bağlam eklenir, tekrar şikâyet "duplicate" döner', async () => {
++  const w = makeWorld(); const a = w.player('pa'); w.player('pb');
++  w.say('pc', 'önceki mesaj 1'); w.say('pa', 'önceki mesaj 2');
++  const bad = w.say('pb', 'rahatsız edici mesaj');
++  await w.fire(a, 'chat_report', { channel: 'table', messageId: bad.id, reason: 'harassment' });
++  assert.equal(a.last('report_result').status, 'reported');
++  const rep = w.db.reports[0];
++  assert.equal(rep.p_reporter, 'pa'); assert.equal(rep.p_reported, 'pb'); assert.equal(rep.p_reason, 'harassment');
++  assert.equal(rep.p_text, 'rahatsız edici mesaj'); assert.equal(rep.p_table_id, 'table-1'); assert.equal(rep.p_channel, 'table');
++  assert.equal(rep.p_context.length, 2);
++
++  await w.fire(a, 'chat_report', { channel: 'table', messageId: bad.id, reason: 'spam' });
++  assert.equal(a.last('report_result').status, 'duplicate');
++  assert.equal(w.db.reports.length, 1);
++});
++
++test('şikâyet doğrulamaları: geçersiz neden, kendi mesajı, olmayan mesaj, masada olmayan', async () => {
++  const w = makeWorld(); const a = w.player('pa');
++  const mine = w.say('pa', 'benim mesajım'); const theirs = w.say('pb', 'onların mesajı');
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'table', messageId: theirs.id, reason: 'bilinmeyen' }), 'INVALID_REASON');
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'table', messageId: theirs.id }), 'INVALID_REASON');
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'table', messageId: mine.id, reason: 'spam' }), 'SELF_REPORT');
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'table', messageId: 'yok', reason: 'spam' }), 'MESSAGE_NOT_FOUND');
++  a.data.tableId = null;
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'table', messageId: theirs.id, reason: 'spam' }), 'NOT_IN_TABLE');
++  assert.equal(w.db.reports.length, 0);
++});
++
++test('şikâyet neden listesi: altı neden de kabul edilir; not 200 karaktere kırpılır', async () => {
++  const w = makeWorld(); const a = w.player('pa');
++  const reasons = ['harassment', 'threat', 'fraud', 'illegal', 'spam', 'other'];
++  for (const reason of reasons) {
++    const m = w.say('pb', `mesaj ${reason}`);
++    await w.fire(a, 'chat_report', { channel: 'table', messageId: m.id, reason, note: 'x'.repeat(500) });
++    w.clock.t += 20_000; // dakikada 5 şikâyet sınırına takılmamak için
++  }
++  assert.deepEqual(w.db.reports.map((r) => r.p_reason), reasons);
++  assert.equal(w.db.reports[0].p_note.length, 200);
++});
++
++test('şikâyet sıklığı sınırlanır (dakikada 5)', async () => {
++  const w = makeWorld(); const a = w.player('pa');
++  for (let i = 0; i < 5; i++) { const m = w.say('pb', `m${i}`); await w.fire(a, 'chat_report', { channel: 'table', messageId: m.id, reason: 'spam' }); }
++  const m = w.say('pb', 'altıncı');
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'table', messageId: m.id, reason: 'spam' }), 'RATE_LIMITED');
++});
++
++test('DM şikâyeti: yalnızca kendi konuşmasındaki karşı taraf mesajı; sonradan silinse bile kayıt kalır', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb');
++  await w.fire(a, 'chat_report', { channel: 'dm', code: 'BBBB2222', messageId: '103', reason: 'threat' });
++  assert.equal(a.last('report_result').status, 'reported');
++  const rep = w.db.reports[0];
++  assert.equal(rep.p_reported, 'pb'); assert.equal(rep.p_text, 'kötü bir mesaj'); assert.equal(rep.p_table_id, null);
++  assert.deepEqual(rep.p_context.map((c) => [c.from, c.text]), [['reporter', 'selam Veli'], ['reported', 'selam Ali']].reverse());
++
++  // gönderen mesajı siler: moderasyon kaydı yerinde durur
++  await w.fire(b, 'chat_delete', { channel: 'dm', code: 'AAAA1111', messageId: '103' });
++  assert.equal(w.db.reports.length, 1);
++  assert.equal(w.db.reports[0].p_text, 'kötü bir mesaj');
++
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'dm', code: 'BBBB2222', messageId: '102', reason: 'spam' }), 'SELF_REPORT');
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'dm', code: 'BBBB2222', messageId: '103', reason: 'spam' }), 'MESSAGE_NOT_FOUND'); // silinmiş mesaj artık görünmez
++  const c = w.player('pc');
++  await rejectsCode(w.fire(c, 'chat_report', { channel: 'dm', code: 'BBBB2222', messageId: '101', reason: 'spam' }), 'NOT_FRIENDS'); // başkasının konuşmasını şikâyet edemez
++});
++
++/* ------------------------------------ mesaj silme ----------------------------------- */
++
++test('masa mesajı silme: yalnızca kendi mesajı; oda bilgilendirilir; şikâyet kaydı korunur', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb');
++  const mine = w.say('pa', 'benim mesajım'); const theirs = w.say('pb', 'onun mesajı');
++  await rejectsCode(w.fire(a, 'chat_delete', { channel: 'table', messageId: theirs.id }), 'FORBIDDEN');
++  await w.fire(b, 'chat_report', { channel: 'table', messageId: mine.id, reason: 'spam' });
++  await w.fire(a, 'chat_delete', { channel: 'table', messageId: mine.id });
++  assert.deepEqual(w.deleted, [{ tableId: 'table-1', id: mine.id }]);
++  assert.equal(w.chat.some((m) => m.id === mine.id), false);
++  assert.equal(w.db.reports.length, 1);
++  assert.equal(w.db.reports[0].p_text, 'benim mesajım', 'silinse de inceleme kopyası durur');
++  await rejectsCode(w.fire(a, 'chat_delete', { channel: 'table', messageId: mine.id }), 'MESSAGE_NOT_FOUND');
++});
++
++test('DM mesajı silme: iki tarafa bildirilir, geçmişten çıkar; başkasının mesajı silinemez', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb');
++  await rejectsCode(w.fire(a, 'chat_delete', { channel: 'dm', code: 'BBBB2222', messageId: '101' }), 'FORBIDDEN');
++  await w.fire(a, 'chat_delete', { channel: 'dm', code: 'BBBB2222', messageId: '102' });
++  assert.deepEqual(a.last('dm_deleted'), { id: '102' });
++  assert.deepEqual(b.last('dm_deleted'), { id: '102' });
++  assert.ok(w.db.hidden.has('102'));
++  assert.equal(w.db.thread.some((m) => m.id === '102'), true, 'DM satırı fiziksel olarak silinmez');
++  const data = { status: 'ok', messages: w.db.thread.map((m) => ({ id: m.id, mine: m.from === 'pa', text: m.text, at: m.at })) };
++  const view = await w.mod.prepareDmHistory(a, 'BBBB2222', data);
++  assert.deepEqual(view.messages.map((m) => m.id), ['101', '103']);
++});
++
++/* ------------------------------ ilk DM uyarısı --------------------------------------- */
++
++test('ilk özel mesaj uyarısı yalnızca ilk açılışta gösterilir, ikinci taraf için ayrıca bir kez', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb');
++  const data = { status: 'ok', messages: [] };
++  assert.equal((await w.mod.prepareDmHistory(a, 'BBBB2222', data)).firstNotice, true);
++  assert.equal((await w.mod.prepareDmHistory(a, 'BBBB2222', data)).firstNotice, false);
++  assert.equal((await w.mod.prepareDmHistory(b, 'AAAA1111', data)).firstNotice, true);
++  assert.equal((await w.mod.prepareDmHistory(b, 'AAAA1111', data)).firstNotice, false);
++});
++
++/* ------------------------------ çevrimiçi gizliliği ---------------------------------- */
++
++test('gizlilik: ayar kapalıyken arkadaşlar çevrimiçi/masa bilgisini görmez; açılınca görür; engelleyene de görünmez', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb'); w.player('pc');
++  const live = { online: true, tableId: 'table-3' };
++  await w.mod.warmPrivacy(['pb']);
++  assert.deepEqual(w.mod.presenceFor('pa', 'pb', live), live, 'varsayılan: görünür');
++
++  await w.fire(b, 'set_privacy', { hidePresence: true });
++  assert.deepEqual(b.last('privacy'), { hidePresence: true });
++  assert.deepEqual(w.mod.presenceFor('pa', 'pb', live), { online: false, tableId: null });
++  assert.deepEqual(w.mod.presenceFor('pa', 'pb', { online: false, tableId: null }), { online: false, tableId: null });
++  await new Promise((r) => setImmediate(r)); // friends_changed arka planda yayınlanır
++  assert.ok(a.emitted.some(([ev]) => ev === 'friends_changed'), 'çevrimiçi arkadaşın listesi hemen yenilenir');
++
++  await w.fire(b, 'set_privacy', { hidePresence: false });
++  assert.deepEqual(w.mod.presenceFor('pa', 'pb', live), live);
++
++  await w.fire(b, 'block_user', { channel: 'dm', code: 'AAAA1111' }); // pb, pa'yı engelledi -> pa artık pb'yi çevrimiçi göremez
++  assert.deepEqual(w.mod.presenceFor('pa', 'pb', live), { online: false, tableId: null });
++  assert.deepEqual(w.mod.presenceFor('pc', 'pb', live), live);
++
++  await rejectsCode(w.fire(b, 'set_privacy', { hidePresence: 'evet' }), 'INVALID_PAYLOAD');
++  await w.fire(b, 'get_privacy');
++  assert.deepEqual(b.last('privacy'), { hidePresence: false });
++});
++
++/* --------------------- SQL kurulmadan önce mevcut sohbet bozulmamalı ---------------- */
++
++test('supabase-moderation.sql kurulu değilse: sohbet ve DM çalışır, yeni özellikler "kullanılamıyor" der', async () => {
++  const w = makeWorld({ sqlInstalled: false }); const a = w.player('pa'); const b = w.player('pb');
++  await w.mod.warm('pa');
++  assert.equal(w.mod.isBlocked('pa', 'pb'), false);
++  assert.equal(w.mod.filterTableHistory('pa', [{ playerId: 'pb' }]).length, 1);
++  w.mod.guard(a, { channel: 'table', key: 't', text: 'normal bir mesaj geldi' }); // içerik/spam kuralları SQL gerektirmez
++  throwsCode(() => w.mod.guard(a, { channel: 'table', key: 't', text: 'seni öldüreceğim' }), 'MESSAGE_REJECTED');
++  await w.mod.guardDmSend(b, 'AAAA1111', 'merhaba, nasılsın bugün'); // DM engellenmez
++  const view = await w.mod.prepareDmHistory(a, 'BBBB2222', { status: 'ok', messages: [{ id: '1', mine: false, text: 'x' }] });
++  assert.equal(view.messages.length, 1); assert.equal(view.firstNotice, false);
++  await w.mod.warmPrivacy(['pb']);
++  assert.deepEqual(w.mod.presenceFor('pa', 'pb', { online: true, tableId: null }), { online: true, tableId: null });
++  await rejectsCode(w.fire(a, 'block_user', { channel: 'dm', code: 'BBBB2222' }), 'MODERATION_UNAVAILABLE');
++  const m = w.say('pb', 'bir mesaj');
++  await rejectsCode(w.fire(a, 'chat_report', { channel: 'table', messageId: m.id, reason: 'spam' }), 'MODERATION_UNAVAILABLE');
++});
++
++test('veritabanı hatasında engel kontrolü sohbet akışını durdurmaz (önbellek), DM gönderimi ise güvenli tarafta kalır', async () => {
++  const w = makeWorld(); const a = w.player('pa'); const b = w.player('pb');
++  await w.fire(a, 'block_user', { channel: 'dm', code: 'BBBB2222' });
++  const realCalls = w.calls.length; void realCalls;
++  // veritabanı bozulur
++  const broken = createModeration({
++    rpc: async (name) => (name === 'get_friends' ? { data: { status: 'ok', friends: [{ player_id: 'pa', code: 'AAAA1111', name: 'Ali', unread: 0 }] }, error: null } : { data: null, error: { message: 'bağlantı koptu' } }),
++    ClientError, on: () => {}, activeSessions: new Map(), tableChat: {}, logger: { warn() {}, error() {} },
++  });
++  await broken.warm('pb');
++  assert.equal(broken.isBlocked('pb', 'pa'), false, 'önbellek yüklenemezse masa sohbeti kesilmez');
++  await rejectsCode(broken.guardDmSend(b, 'AAAA1111', 'veritabanı hatasında gönderme'), 'MODERATION_UNAVAILABLE');
++});
++
++test('masa sohbeti: engel önbelleği süresi dolunca arka planda yenilenir', async () => {
++  const w = makeWorld(); const a = w.player('pa');
++  await w.mod.warm('pa');
++  w.db.blocks.push({ blocker: 'pa', blocked: 'pc', name: 'Can' }); // başka bir süreçte/panelde eklendi
++  assert.equal(w.mod.isBlocked('pa', 'pc'), false);
++  w.clock.t += 61_000;
++  w.mod.isBlocked('pa', 'pc'); // yenilemeyi tetikler
++  await w.mod.warm('pa');
++  assert.equal(w.mod.isBlocked('pa', 'pc'), true);
++  void a;
++});
+diff --git a/server.js b/server.js
+index 754d3d6..71aaa5f 100644
+--- a/server.js
++++ b/server.js
+@@ -10,15 +10,17 @@
+  *   stand_up      {}
+  *   place_bet     { amount }
+  *   player_action { action: 'hit' | 'stand' | 'double' | 'split' }
+- *   chat_send     { text }   (en fazla 200 karakter)
++ *   chat_send     { text }   (en fazla 200 karakter; sunucuda içerik/spam/hız denetimi yapılır)
++ *   chat_report, chat_delete, block_user, unblock_user, get_blocks, get_privacy, set_privacy  (moderation.js)
+  *   get_session   {}         -> 'session'
+  *   get_daily_reward {}      -> 'daily_reward'
+  *   claim_daily_reward {}    -> 'daily_reward' (+ 'session')  (yalnızca masada değilken)
+  *   leave_table   {}
+  *
+  * Sunucu -> istemci:
+- *   chat_message  { id, tableId, playerId, name, text, ts }  (yalnızca o masanın odasına)
+- *   chat_history  { tableId, messages: [...] }  (masaya katılan sokete, son 50 mesaj)
++ *   chat_message  { id, tableId, playerId, name, text, ts }  (yalnızca o masanın odasına; gönderenini engelleyen oyunculara gitmez)
++ *   chat_deleted  { tableId, id }  (gönderen kendi mesajını silince o masanın odasına)
++ *   chat_history  { tableId, messages: [...] }  (masaya katılan sokete, son 50 mesaj; alıcının engellediklerinin mesajları çıkarılır)
+  *   session       { name, isGuest, balance }
+  *   daily_reward  { status: available|wait|completed|guest|claimed, ... }
+  *   table_update  masa durumu (odadaki her sokete, o oyuncunun görünümüyle)
+@@ -41,6 +43,7 @@ const { Server } = require('socket.io');
+ const { createPayoutHandler, getPlayerBalance, getSupabase } = require('./supabase-payout');
+ const { attachLobbyHub } = require('./lobby-hub');
+ const { attachSocial } = require('./social');
++const { createModeration } = require('./moderation');
+ const { createDealerManager, isSafePhase, seatedPlayerIds, DealerError } = require('./dealers');
+ const { AuthError, RewardError, createTokenVerifier, createAccountService } = require('./account');
+ 
+@@ -522,6 +525,50 @@ function createApp(overrides = {}) {
+     return message;
+   }
+ 
++  /**
++   * Masa mesajını odadaki her sokete AYRI AYRI yollar; mesajın göndereni o alıcı tarafından engellenmişse
++   * o sokete gitmez (engel kontrolü sunucuda yapılır, istemcinin süzmesine bırakılmaz).
++   * @param {string} tableId
++   * @param {{playerId:string}} message
++   */
++  function emitChat(tableId, message) {
++    const room = io.sockets.adapter.rooms.get(roomName(tableId));
++    if (!room) return;
++    for (const sid of room) {
++      const s = io.sockets.sockets.get(sid);
++      if (!s) continue;
++      if (s.data.playerId !== message.playerId && moderation.isBlocked(s.data.playerId, message.playerId)) continue;
++      s.emit('chat_message', message);
++    }
++  }
++
++  /** moderation.js'in bellek içi masa sohbetine eriştiği dar arayüz. */
++  const tableChat = {
++    find: (tableId, id) => (chatHistory.get(tableId) ?? []).find((m) => m.id === id) ?? null,
++    before: (tableId, id, n) => {
++      const list = chatHistory.get(tableId) ?? [];
++      const i = list.findIndex((m) => m.id === id);
++      return i <= 0 ? [] : list.slice(Math.max(0, i - n), i);
++    },
++    /** Mesajı geçmişten siler ve odaya bildirir. */
++    remove: (tableId, id) => {
++      const list = chatHistory.get(tableId);
++      const i = list ? list.findIndex((m) => m.id === id) : -1;
++      if (i === -1) return false;
++      list.splice(i, 1);
++      io.to(roomName(tableId)).emit('chat_deleted', { tableId, id });
++      return true;
++    },
++    occupant: (tableId, playerId) => {
++      const room = io.sockets.adapter.rooms.get(roomName(tableId));
++      for (const sid of room ?? []) {
++        const s = io.sockets.sockets.get(sid);
++        if (s && s.data.playerId === playerId) return s;
++      }
++      return null;
++    },
++  };
++
+   /**
+    * Odadaki her sokete, o soketin oyuncusuna özel masa durumunu yollar.
+    * @param {string} tableId
+@@ -737,11 +784,13 @@ function createApp(overrides = {}) {
+     }
+   }
+ 
++  const rpc = overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args));
++
++  // Sohbet güvenliği: engelleme, şikâyet, spam/içerik denetimi, gizlilik, mesaj silme (supabase-moderation.sql gerekir).
++  const moderation = createModeration({ rpc, ClientError, on, activeSessions, tableChat });
++
+   // Ana menü: sıralama, profil, görevler, arkadaşlar (supabase-social.sql gerekir).
+-  const social = attachSocial({
+-    manager, io, on, ClientError, activeSessions, sendSession,
+-    rpc: overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args)),
+-  });
++  const social = attachSocial({ manager, io, on, ClientError, activeSessions, sendSession, rpc, moderation });
+ 
+   io.on('connection', (socket) => {
+     const user = socket.data.user ?? null;
+@@ -779,14 +828,16 @@ function createApp(overrides = {}) {
+         await engine.join(tableId, pid, await readBalance(pid), socket.data.name);
+         socket.join(roomName(tableId));
+         socket.data.tableId = tableId;
+-        // Yalnızca bu masanın geçmişi, yalnızca katılan sokete (masalar karışmaz).
+-        socket.emit('chat_history', { tableId, messages: chatHistory.get(tableId) ?? [] });
++        // Yalnızca bu masanın geçmişi, yalnızca katılan sokete (masalar karışmaz). Engellediklerinin mesajları çıkarılır.
++        await moderation.warm(pid);
++        socket.emit('chat_history', { tableId, messages: moderation.filterTableHistory(pid, chatHistory.get(tableId) ?? []) });
+         await broadcastTable(tableId);
+       },
+       { requireTable: false }
+     );
+ 
+     social.registerSocket(socket);
++    moderation.registerSocket(socket);
+ 
+     on(socket, 'get_session', async () => { await sendSession(socket); }, { requireTable: false });
+ 
+@@ -818,8 +869,11 @@ function createApp(overrides = {}) {
+       }
+       socket.data.lastChatAt = now;
+ 
+-      // Yalnızca gönderenin masa odasına yayınlanır; gönderen de kendi mesajını buradan alır.
+-      io.to(roomName(tableId)).emit('chat_message', pushChat(tableId, pid, text, socket.data.name));
++      // Sunucu tarafı denetim: içerik (tehdit/küfür/şüpheli bağlantı/ödeme bilgisi), tekrar ve gönderim sıklığı.
++      moderation.guard(socket, { channel: 'table', key: tableId, text });
++
++      // Yalnızca gönderenin masa odasına yayınlanır (engelleyenlere gitmez); gönderen de kendi mesajını buradan alır.
++      emitChat(tableId, pushChat(tableId, pid, text, socket.data.name));
+     });
+ 
+     // Krupiye değiştirme oylaması: sayım, eşik ve sonuç yalnızca sunucuda belirlenir.
+diff --git a/social.js b/social.js
+index 2e67a37..1a54319 100644
+--- a/social.js
++++ b/social.js
+@@ -10,7 +10,8 @@
+  *   get_friends, friend_request {code}, friend_respond {code, accept}, friend_remove {code}
+  *   get_badges, dm_open {code}, dm_send {code, text}, dm_read {code}
+  * Olaylar (sunucu -> istemci): leaderboard, profile, quests, quest_claimed, friends, friend_result,
+- *   badges {requests, unread}, friends_changed, dm_history, dm_message
++ *   badges {requests, unread}, friends_changed, dm_history {code, name, messages, blocked, firstNotice}, dm_message
++ * Engelleme, şikâyet, mesaj silme ve gizlilik olayları moderation.js'tedir.
+  */
+ 
+ /** Arkadaş kodu biçimi: 8 karakter (görsel için "XXXX-XXXX" yazılabilir). */
+@@ -58,9 +59,10 @@ function summarizeBatch(batch) {
+  *   ClientError: new (code:string, message:string) => Error,
+  *   activeSessions: Map<string, import('socket.io').Socket>,
+  *   sendSession: (socket:any) => Promise<void>,
++ *   moderation?: ReturnType<import('./moderation').createModeration>,  // verilmezse eski davranış aynen sürer
+  * }} deps
+  */
+-function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendSession }) {
++function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendSession, moderation = null }) {
+   async function call(name, args) {
+     let res;
+     try {
+@@ -145,13 +147,19 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
+       socket.emit('quests', out.quests);
+     });
+ 
+-    const shapeFriends = (data) => (data.status !== 'ok' ? data : {
+-      status: 'ok',
+-      friends: data.friends.map(({ player_id, code, name, unread }) => ({ code, name, unread: Number(unread) || 0, ...presence(player_id) })),
+-      incoming: data.incoming,
+-      outgoing: data.outgoing,
+-    });
+-    const sendFriends = async () => { socket.emit('friends', shapeFriends(await call('get_friends', { p_player_id: pid() }))); };
++    // Çevrimiçi durumu: arkadaş gizlilik ayarını kapattıysa ya da seni engellediyse çevrimdışı görünür (moderation.js).
++    const shapeFriends = async (data) => {
++      if (data.status !== 'ok') return data;
++      if (moderation) await moderation.warmPrivacy(data.friends.map((f) => f.player_id));
++      const seen = (player_id) => (moderation ? moderation.presenceFor(pid(), player_id, presence(player_id)) : presence(player_id));
++      return {
++        status: 'ok',
++        friends: data.friends.map(({ player_id, code, name, unread }) => ({ code, name, unread: Number(unread) || 0, ...seen(player_id) })),
++        incoming: data.incoming,
++        outgoing: data.outgoing,
++      };
++    };
++    const sendFriends = async () => { socket.emit('friends', await shapeFriends(await call('get_friends', { p_player_id: pid() }))); };
+ 
+     h('get_friends', sendFriends);
+ 
+@@ -159,7 +167,7 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
+       const code = cleanCode(payload.code);
+       const out = await call('friends_act', { p_player_id: pid(), p_action: action, p_code: code, p_accept: payload.accept === true, ...extra });
+       socket.emit('friend_result', { action, ...out.result });
+-      socket.emit('friends', shapeFriends(out.list));
++      socket.emit('friends', await shapeFriends(out.list));
+       // Karşı taraf çevrimiçiyse rozet ve listesi hemen güncellensin.
+       if (out.target_id && ['sent', 'accepted', 'removed', 'declined'].includes(out.result.status)) void pushBadges(out.target_id, 'friends_changed');
+       void pushBadges(pid());
+@@ -175,7 +183,9 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
+       const code = cleanCode(payload.code);
+       const out = await call('get_friend_messages', { p_player_id: pid(), p_code: code, p_limit: 60 });
+       if (out.status !== 'ok') throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
+-      socket.emit('dm_history', { code, name: out.name, messages: out.messages });
++      // Silinen mesajlar ve engellediğim kişinin mesajları süzülür; "ilk özel mesaj" uyarısı bilgisi eklenir.
++      const view = moderation ? await moderation.prepareDmHistory(socket, code, out) : { messages: out.messages, blocked: null, firstNotice: false };
++      socket.emit('dm_history', { code, name: out.name, messages: view.messages, blocked: view.blocked, firstNotice: view.firstNotice });
+       void pushBadges(pid());
+     });
+ 
+@@ -191,6 +201,8 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
+       const now = Date.now();
+       if (now - (socket.data.lastDmAt ?? 0) < DM_MIN_INTERVAL_MS) throw new ClientError('RATE_LIMITED', 'Çok hızlı mesaj yazıyorsunuz, lütfen yavaşlayın.');
+       socket.data.lastDmAt = now;
++      // Sunucu tarafı denetim: içerik/spam, tekrar, gönderim sıklığı ve engelleme (arayüzden bağımsız).
++      if (moderation) await moderation.guardDmSend(socket, code, text);
+       const r = await call('send_friend_message', { p_player_id: pid(), p_code: code, p_body: text });
+       if (r.status !== 'sent') throw new ClientError('NOT_FRIENDS', 'Bu kişiyle arkadaş değilsiniz.');
+       socket.emit('dm_message', { code, id: r.id, mine: true, text: r.text, at: r.at });
+diff --git a/supabase-moderation.sql b/supabase-moderation.sql
+new file mode 100644
+index 0000000..83b400f
+--- /dev/null
++++ b/supabase-moderation.sql
+@@ -0,0 +1,333 @@
++-- Blackjack: sohbet güvenliği ve moderasyon altyapısı.
++-- Kapsam: kullanıcı engelleme, mesaj şikâyeti, çevrimiçi durumu gizliliği, DM mesajı silme (gizleme),
++--         ilk özel mesaj uyarısı ve engellenen mesaj denemelerinin kaydı.
++-- Supabase > SQL Editor'de BİR KEZ çalıştırın (tekrar çalıştırmak güvenlidir).
++--
++-- supabase-schema.sql ile aynı kural: tüm tablolara ve fonksiyonlara YALNIZCA sunucu (service_role) erişir;
++-- tarayıcıdaki anon/authenticated anahtarlar hiçbirini okuyamaz ya da değiştiremez.
++-- Kimlik sütunları (player_id) mevcut tablolarla uyumlu olsun diye `text` tutulur (Supabase kullanıcı kimliği).
++--
++-- Bu dosya DM tablolarınıza (arkadaşlık/özel mesaj) DOKUNMAZ. Mesaj silme, DM satırını silmek yerine
++-- `hidden_messages` tablosuna "gizli" işareti koyar; böylece şikâyet/inceleme için özgün kayıt korunur.
++-- Sunucu yeniden başlatılmadan önce bu dosyanın çalıştırılması gerekir; çalıştırılmadıysa sunucu mevcut
++-- sohbeti bozmadan çalışır, yalnızca yeni özellikler (engelleme, şikâyet, gizlilik) "kullanılamıyor" der.
++
++/* -------------------------------------------------------------------------- */
++/* Tablolar                                                                   */
++/* -------------------------------------------------------------------------- */
++
++-- Engellemeler: blocker_id, blocked_id'yi engelledi.
++create table if not exists public.user_blocks (
++  blocker_id   text not null,
++  blocked_id   text not null,
++  blocked_name text,                              -- engelleme anındaki görünen ad (yalnızca engel listesinde göstermek için)
++  created_at   timestamptz not null default now(),
++  primary key (blocker_id, blocked_id),
++  check (blocker_id <> blocked_id)
++);
++create index if not exists user_blocks_blocked_idx on public.user_blocks (blocked_id);
++
++-- Gizlilik ayarları. Satır yoksa varsayılan: çevrimiçi durumu görünür.
++create table if not exists public.player_privacy (
++  player_id     text primary key,
++  hide_presence boolean not null default false,
++  updated_at    timestamptz not null default now()
++);
++
++-- Mesaj şikâyetleri. İleride yönetim paneli bu tabloyu (ve chat_report_summary görünümünü) okuyabilir.
++-- message_text/context şikâyet anındaki KOPYADIR: mesaj sonradan silinse bile inceleme için korunur.
++create table if not exists public.chat_reports (
++  id              bigint generated always as identity primary key,
++  reporter_id     text not null,
++  reported_id     text not null,
++  reported_name   text,
++  channel         text not null check (channel in ('table', 'dm')),
++  table_id        text,                           -- yalnızca masa sohbetinde
++  message_id      text not null,
++  message_text    text not null,
++  message_sent_at timestamptz,
++  context         jsonb not null default '[]'::jsonb,  -- şikâyet edilen mesajdan önceki en çok 3 mesaj
++  reason          text not null check (reason in ('harassment', 'threat', 'fraud', 'illegal', 'spam', 'other')),
++  note            text,
++  status          text not null default 'open' check (status in ('open', 'reviewing', 'actioned', 'dismissed')),
++  reviewed_by     text,
++  reviewed_at     timestamptz,
++  resolution_note text,
++  created_at      timestamptz not null default now(),
++  retain_until    timestamptz not null default (now() + interval '180 days'),
++  -- Aynı kişi aynı mesajı yalnızca bir kez şikâyet edebilir.
++  unique (reporter_id, channel, message_id)
++);
++create index if not exists chat_reports_status_idx   on public.chat_reports (status, created_at desc);
++create index if not exists chat_reports_reported_idx on public.chat_reports (reported_id);
++create index if not exists chat_reports_reporter_idx on public.chat_reports (reporter_id, created_at desc);
++
++-- Özel mesajlarda "kullanıcı kendi mesajını sildi" işareti (DM satırı veritabanında kalır, kimseye gösterilmez).
++create table if not exists public.hidden_messages (
++  channel    text not null check (channel in ('dm')),
++  message_id text not null,
++  hidden_by  text not null,
++  hidden_at  timestamptz not null default now(),
++  primary key (channel, message_id)
++);
++
++-- İlk özel mesaj uyarısı: (kullanıcı, karşı taraf) çifti için bir kez gösterilir.
++create table if not exists public.dm_notice_seen (
++  player_id text not null,
++  peer_id   text not null,
++  seen_at   timestamptz not null default now(),
++  primary key (player_id, peer_id)
++);
++
++-- Sunucunun reddettiği (hiç iletilmeyen) mesaj denemeleri: tekrarlayan kural ihlallerini görmek için.
++-- Özel mesaj denemelerinin METNİ kaydedilmez; yalnızca kural adı tutulur.
++create table if not exists public.chat_moderation_events (
++  id           bigint generated always as identity primary key,
++  player_id    text not null,
++  channel      text not null check (channel in ('table', 'dm')),
++  rule         text not null,
++  excerpt      text,                              -- yalnızca masa (herkese açık) sohbeti için, en çok 120 karakter
++  created_at   timestamptz not null default now(),
++  retain_until timestamptz not null default (now() + interval '90 days')
++);
++create index if not exists chat_moderation_events_player_idx on public.chat_moderation_events (player_id, created_at desc);
++
++alter table public.user_blocks             enable row level security;
++alter table public.player_privacy          enable row level security;
++alter table public.chat_reports            enable row level security;
++alter table public.hidden_messages         enable row level security;
++alter table public.dm_notice_seen          enable row level security;
++alter table public.chat_moderation_events  enable row level security;
++revoke all on public.user_blocks             from anon, authenticated;
++revoke all on public.player_privacy          from anon, authenticated;
++revoke all on public.chat_reports            from anon, authenticated;
++revoke all on public.hidden_messages         from anon, authenticated;
++revoke all on public.dm_notice_seen          from anon, authenticated;
++revoke all on public.chat_moderation_events  from anon, authenticated;
++
++-- Yönetim paneli için özet: mesaj başına kaç kişi, hangi nedenlerle şikâyet etti.
++create or replace view public.chat_report_summary as
++select channel,
++       message_id,
++       max(table_id)       as table_id,
++       max(reported_id)    as reported_id,
++       max(reported_name)  as reported_name,
++       count(*)            as report_count,
++       array_agg(distinct reason) as reasons,
++       min(created_at)     as first_reported_at,
++       max(created_at)     as last_reported_at,
++       bool_or(status = 'open') as has_open
++  from public.chat_reports
++ group by channel, message_id;
++revoke all on public.chat_report_summary from anon, authenticated;
++
++/* -------------------------------------------------------------------------- */
++/* Engelleme                                                                  */
++/* -------------------------------------------------------------------------- */
++
++create or replace function public.mod_get_blocks(p_player_id text)
++returns jsonb language sql stable security definer set search_path = public as $$
++  select coalesce(
++    jsonb_agg(jsonb_build_object('player_id', blocked_id, 'name', blocked_name, 'at', created_at) order by created_at desc),
++    '[]'::jsonb)
++    from public.user_blocks
++   where blocker_id = p_player_id;
++$$;
++
++-- status: blocked | already | self | limit
++create or replace function public.mod_block_user(p_blocker text, p_blocked text, p_name text)
++returns jsonb language plpgsql security definer set search_path = public as $$
++declare v_count int;
++begin
++  if p_blocker is null or p_blocked is null or p_blocker = p_blocked then
++    return jsonb_build_object('status', 'self');
++  end if;
++  if exists (select 1 from public.user_blocks where blocker_id = p_blocker and blocked_id = p_blocked) then
++    return jsonb_build_object('status', 'already');
++  end if;
++  select count(*) into v_count from public.user_blocks where blocker_id = p_blocker;
++  if v_count >= 500 then
++    return jsonb_build_object('status', 'limit');
++  end if;
++  insert into public.user_blocks (blocker_id, blocked_id, blocked_name)
++  values (p_blocker, p_blocked, left(coalesce(p_name, ''), 24))
++  on conflict do nothing;
++  return jsonb_build_object('status', 'blocked');
++end $$;
++
++-- status: unblocked | not_blocked
++create or replace function public.mod_unblock_user(p_blocker text, p_blocked text)
++returns jsonb language plpgsql security definer set search_path = public as $$
++declare v_n int;
++begin
++  delete from public.user_blocks where blocker_id = p_blocker and blocked_id = p_blocked;
++  get diagnostics v_n = row_count;
++  return jsonb_build_object('status', case when v_n > 0 then 'unblocked' else 'not_blocked' end);
++end $$;
++
++-- İki yönlü engel durumu: a, b'yi engelledi mi / b, a'yı engelledi mi.
++create or replace function public.mod_block_state(p_a text, p_b text)
++returns jsonb language sql stable security definer set search_path = public as $$
++  select jsonb_build_object(
++    'a_blocked_b', exists (select 1 from public.user_blocks where blocker_id = p_a and blocked_id = p_b),
++    'b_blocked_a', exists (select 1 from public.user_blocks where blocker_id = p_b and blocked_id = p_a));
++$$;
++
++/* -------------------------------------------------------------------------- */
++/* Gizlilik (çevrimiçi durumu)                                                */
++/* -------------------------------------------------------------------------- */
++
++create or replace function public.mod_get_privacy(p_player_id text)
++returns boolean language sql stable security definer set search_path = public as $$
++  select coalesce((select hide_presence from public.player_privacy where player_id = p_player_id), false);
++$$;
++
++create or replace function public.mod_set_privacy(p_player_id text, p_hide boolean)
++returns jsonb language plpgsql security definer set search_path = public as $$
++begin
++  insert into public.player_privacy (player_id, hide_presence, updated_at)
++  values (p_player_id, coalesce(p_hide, false), now())
++  on conflict (player_id) do update set hide_presence = excluded.hide_presence, updated_at = now();
++  return jsonb_build_object('hide_presence', coalesce(p_hide, false));
++end $$;
++
++-- Verilen kimliklerden çevrimiçi durumunu gizleyenlerin listesi.
++create or replace function public.mod_hidden_presence(p_ids text[])
++returns text[] language sql stable security definer set search_path = public as $$
++  select coalesce(array_agg(player_id), '{}'::text[])
++    from public.player_privacy
++   where hide_presence and player_id = any(p_ids);
++$$;
++
++/* -------------------------------------------------------------------------- */
++/* Şikâyet                                                                    */
++/* -------------------------------------------------------------------------- */
++
++-- status: reported | duplicate | too_many | self
++-- Aynı kişi aynı mesajı bir kez şikâyet eder; 24 saatte en çok 20 şikâyet.
++create or replace function public.mod_report_message(
++  p_reporter text, p_reported text, p_reported_name text, p_channel text, p_table_id text,
++  p_message_id text, p_text text, p_sent_at timestamptz, p_context jsonb, p_reason text, p_note text)
++returns jsonb language plpgsql security definer set search_path = public as $$
++declare v_recent int; v_id bigint;
++begin
++  if p_reporter = p_reported then
++    return jsonb_build_object('status', 'self');
++  end if;
++  if exists (select 1 from public.chat_reports
++              where reporter_id = p_reporter and channel = p_channel and message_id = p_message_id) then
++    return jsonb_build_object('status', 'duplicate');
++  end if;
++  select count(*) into v_recent from public.chat_reports
++   where reporter_id = p_reporter and created_at > now() - interval '24 hours';
++  if v_recent >= 20 then
++    return jsonb_build_object('status', 'too_many');
++  end if;
++
++  insert into public.chat_reports (reporter_id, reported_id, reported_name, channel, table_id, message_id,
++                                   message_text, message_sent_at, context, reason, note)
++  values (p_reporter, p_reported, left(coalesce(p_reported_name, ''), 24), p_channel, p_table_id, p_message_id,
++          left(p_text, 500), p_sent_at, coalesce(p_context, '[]'::jsonb), p_reason, left(p_note, 200))
++  on conflict (reporter_id, channel, message_id) do nothing
++  returning id into v_id;
++
++  if v_id is null then
++    return jsonb_build_object('status', 'duplicate');
++  end if;
++  return jsonb_build_object('status', 'reported');
++end $$;
++
++/* -------------------------------------------------------------------------- */
++/* Özel mesajlar: gizleme, bağlam, ilk uyarı                                  */
++/* -------------------------------------------------------------------------- */
++
++create or replace function public.mod_hide_message(p_player_id text, p_channel text, p_message_id text)
++returns jsonb language plpgsql security definer set search_path = public as $$
++begin
++  insert into public.hidden_messages (channel, message_id, hidden_by)
++  values (p_channel, p_message_id, p_player_id)
++  on conflict do nothing;
++  return jsonb_build_object('status', 'hidden');
++end $$;
++
++create or replace function public.mod_hidden_ids(p_channel text, p_ids text[])
++returns text[] language sql stable security definer set search_path = public as $$
++  select coalesce(array_agg(message_id), '{}'::text[])
++    from public.hidden_messages
++   where channel = p_channel and message_id = any(p_ids);
++$$;
++
++-- Bir DM penceresi açılırken tek çağrıda gereken her şey:
++-- gizlenen mesaj kimlikleri, iki yönlü engel durumu ve "ilk kez mi?" (çağrı ilk kez görüldü olarak işaretler).
++create or replace function public.mod_dm_context(p_player_id text, p_peer_id text, p_ids text[])
++returns jsonb language plpgsql security definer set search_path = public as $$
++declare v_n int; v_state jsonb;
++begin
++  v_state := public.mod_block_state(p_player_id, p_peer_id);
++  insert into public.dm_notice_seen (player_id, peer_id) values (p_player_id, p_peer_id) on conflict do nothing;
++  get diagnostics v_n = row_count;
++  return jsonb_build_object(
++    'hidden_ids',   public.mod_hidden_ids('dm', coalesce(p_ids, '{}'::text[])),
++    'a_blocked_b',  v_state->'a_blocked_b',
++    'b_blocked_a',  v_state->'b_blocked_a',
++    'first_notice', v_n > 0);
++end $$;
++
++/* -------------------------------------------------------------------------- */
++/* Moderasyon olayları ve saklama süresi                                      */
++/* -------------------------------------------------------------------------- */
++
++create or replace function public.mod_log_event(p_player_id text, p_channel text, p_rule text, p_excerpt text)
++returns void language sql security definer set search_path = public as $$
++  insert into public.chat_moderation_events (player_id, channel, rule, excerpt)
++  values (p_player_id, p_channel, left(p_rule, 40), left(p_excerpt, 120));
++$$;
++
++-- Saklama süresi dolmuş KAPANMIŞ şikâyetleri ve eski moderasyon olaylarını siler. Açık şikâyetlere dokunmaz.
++-- Kendiliğinden çalışmaz: Supabase > Database > Cron (pg_cron) ile günlük çalıştırın, ör.
++--   select cron.schedule('mod-purge', '17 3 * * *', $$select public.mod_purge_expired()$$);
++-- Saklama süreleri (180 / 90 gün) varsayılandır; kendi gizlilik politikanıza ve yürürlükteki mevzuata (KVKK) göre ayarlayın.
++create or replace function public.mod_purge_expired()
++returns jsonb language plpgsql security definer set search_path = public as $$
++declare v_reports int; v_events int;
++begin
++  delete from public.chat_reports where status in ('actioned', 'dismissed') and retain_until < now();
++  get diagnostics v_reports = row_count;
++  delete from public.chat_moderation_events where retain_until < now();
++  get diagnostics v_events = row_count;
++  return jsonb_build_object('reports', v_reports, 'events', v_events);
++end $$;
++
++/* -------------------------------------------------------------------------- */
++/* Yetkiler                                                                   */
++/* -------------------------------------------------------------------------- */
++
++revoke all on function public.mod_get_blocks(text)                                   from public, anon, authenticated;
++revoke all on function public.mod_block_user(text, text, text)                       from public, anon, authenticated;
++revoke all on function public.mod_unblock_user(text, text)                           from public, anon, authenticated;
++revoke all on function public.mod_block_state(text, text)                            from public, anon, authenticated;
++revoke all on function public.mod_get_privacy(text)                                  from public, anon, authenticated;
++revoke all on function public.mod_set_privacy(text, boolean)                         from public, anon, authenticated;
++revoke all on function public.mod_hidden_presence(text[])                            from public, anon, authenticated;
++revoke all on function public.mod_report_message(text, text, text, text, text, text, text, timestamptz, jsonb, text, text) from public, anon, authenticated;
++revoke all on function public.mod_hide_message(text, text, text)                     from public, anon, authenticated;
++revoke all on function public.mod_hidden_ids(text, text[])                           from public, anon, authenticated;
++revoke all on function public.mod_dm_context(text, text, text[])                     from public, anon, authenticated;
++revoke all on function public.mod_log_event(text, text, text, text)                  from public, anon, authenticated;
++revoke all on function public.mod_purge_expired()                                    from public, anon, authenticated;
++
++grant execute on function public.mod_get_blocks(text)                                   to service_role;
++grant execute on function public.mod_block_user(text, text, text)                       to service_role;
++grant execute on function public.mod_unblock_user(text, text)                           to service_role;
++grant execute on function public.mod_block_state(text, text)                            to service_role;
++grant execute on function public.mod_get_privacy(text)                                  to service_role;
++grant execute on function public.mod_set_privacy(text, boolean)                         to service_role;
++grant execute on function public.mod_hidden_presence(text[])                            to service_role;
++grant execute on function public.mod_report_message(text, text, text, text, text, text, text, timestamptz, jsonb, text, text) to service_role;
++grant execute on function public.mod_hide_message(text, text, text)                     to service_role;
++grant execute on function public.mod_hidden_ids(text, text[])                           to service_role;
++grant execute on function public.mod_dm_context(text, text, text[])                     to service_role;
++grant execute on function public.mod_log_event(text, text, text, text)                  to service_role;
++grant execute on function public.mod_purge_expired()                                    to service_role;
++
++grant select on public.chat_report_summary to service_role;
