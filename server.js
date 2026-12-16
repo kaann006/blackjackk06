@@ -802,6 +802,7 @@ function createApp(overrides = {}) {
     listTables: () => manager.listTables(),
     detachPlayer: async (s) => { const t = await detachFromTable(s); if (t) await broadcastTable(t); },
     verifyAdminToken: overrides.verifyAdminToken,
+    refreshSession: (s) => sendSession(s),
     tableAfter: (tableId, id) => {
       const list = chatHistory.get(tableId) ?? [];
       const i = list.findIndex((m) => m.id === id);

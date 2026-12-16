@@ -30,7 +30,7 @@
       report_review: 'Şikâyet incelemeye alındı', report_resolve: 'Şikâyet çözüldü', report_dismiss: 'Şikâyet reddedildi', report_reopen: 'Şikâyet yeniden açıldı',
       sanction_mute: 'Susturma', sanction_suspend: 'Uzaklaştırma', sanction_ban: 'Kalıcı ban', sanction_expire: 'Ceza süresi doldu',
       sanction_revoke_mute: 'Susturma kaldırıldı', sanction_revoke_suspend: 'Uzaklaştırma kaldırıldı', sanction_revoke_ban: 'Ban kaldırıldı',
-      review_flag_on: 'İncelemeye alındı', review_flag_off: 'İncelemeden çıkarıldı', note_add: 'Not eklendi', view_dm_context: 'Özel mesaj bağlamı görüntülendi',
+      balance_add: 'Bakiye eklendi', balance_remove: 'Bakiye düşüldü', review_flag_on: 'İncelemeye alındı', review_flag_off: 'İncelemeden çıkarıldı', note_add: 'Not eklendi', view_dm_context: 'Özel mesaj bağlamı görüntülendi',
       staff_add: 'Yetkili eklendi', staff_role_change: 'Rol değişti', staff_remove: 'Yetkili kaldırıldı', owner_bootstrap: 'Owner tanımlandı',
       maintenance_set: 'Bakım modu', announcement_set: 'Duyuru', login: 'Giriş', logout: 'Çıkış', login_denied: 'Yetkisiz giriş denemesi', reauth: 'Yeniden doğrulama', reauth_required: 'Yeniden doğrulama istendi',
     },
@@ -302,6 +302,14 @@
             rank >= 2 && !has('suspend') && !has('ban') ? btn('Geçici uzaklaştır', 'gold', () => sanctionDialog(u.player_id, u.name, 'suspend', null, reload)) : null,
             rank >= 2 && !has('ban') ? btn('Kalıcı ban', 'danger', () => sanctionDialog(u.player_id, u.name, 'ban', null, reload)) : null,
             active.filter((s) => s.kind === 'mute' || rank >= 2).map(revoke),
+            rank >= 3 ? btn('💰 Bakiye ekle / düzelt', 'gold', async () => {
+              const v = await askForm(`Bakiye: ${u.name}`, [{ name: 'amount', label: 'Tutar (eklemek için +, düşmek için −; en çok 1.000.000)', type: 'number', required: true, placeholder: '5000' }, { name: 'reason', label: 'Gerekçe (zorunlu)', type: 'textarea', required: true }],
+                { ok: 'Uygula', danger: true, intro: `Mevcut bakiye: ${num(u.balance)}. Bu işlem kayıt altına alınır ve şifre doğrulaması ister.` });
+              if (!v) return;
+              const amount = Number(v.amount);
+              if (!Number.isInteger(amount) || amount === 0) { toast('Tutar geçerli bir tam sayı olmalı.', 'err'); return; }
+              if (await reauthIfNeeded() && await run(() => api(`/users/${encodeURIComponent(u.player_id)}/balance`, { method: 'POST', body: { amount, reason: v.reason, confirm: true } }), 'Bakiye güncellendi.')) reload();
+            }) : null,
             btn(d.review_flag ? 'İncelemeden çıkar' : 'İncelemeye al', '', async () => {
               const v = await askForm(d.review_flag ? 'İncelemeden çıkar' : 'İncelemeye al', [{ name: 'reason', label: 'Gerekçe (zorunlu)', type: 'textarea', required: true }]);
               if (v && await run(() => api(`/users/${encodeURIComponent(u.player_id)}/review`, { method: 'POST', body: { on: !d.review_flag, reason: v.reason } }), 'Kaydedildi.')) reload();

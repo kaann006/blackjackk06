@@ -644,6 +644,29 @@ begin
 end $$;
 
 /* -------------------------------------------------------------------------- */
+/* Bakiye: yalnızca owner, gerekçeli, denetim kaydıyla                        */
+/* -------------------------------------------------------------------------- */
+
+-- Hesaba bakiye ekler (p_amount > 0) ya da düzeltme için düşer (p_amount < 0; bakiye 0'ın altına inmez).
+-- Tek işlemde en çok 1.000.000. Satır kilitlenir; eşzamanlı oyun ödemeleriyle çakışmaz.
+create or replace function public.admin_adjust_balance(p_actor text, p_target text, p_amount bigint, p_reason text, p_ip text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_reason text := btrim(coalesce(p_reason, '')); v_old numeric; v_new numeric;
+begin
+  if public._admin_rank(p_actor) < 3 then return jsonb_build_object('status', 'forbidden'); end if;
+  if p_amount is null or p_amount = 0 or abs(p_amount) > 1000000 then return jsonb_build_object('status', 'amount_invalid'); end if;
+  if char_length(v_reason) < 3 then return jsonb_build_object('status', 'reason_required'); end if;
+  if not exists (select 1 from public.player_profiles where player_id = p_target) then return jsonb_build_object('status', 'not_found'); end if;
+  perform public.ensure_player_balance(p_target);
+  select balance into v_old from public.player_balances where player_id = p_target for update;
+  v_new := greatest(0, v_old + p_amount);
+  update public.player_balances set balance = v_new, updated_at = now() where player_id = p_target;
+  perform public._audit(p_actor, case when p_amount > 0 then 'balance_add' else 'balance_remove' end, 'moderation', 'user', p_target, public._player_name(p_target), v_reason,
+                        jsonb_build_object('balance', v_old), jsonb_build_object('balance', v_new, 'amount', p_amount), p_ip);
+  return jsonb_build_object('status', 'ok', 'old', v_old::bigint, 'new', v_new::bigint);
+end $$;
+
+/* -------------------------------------------------------------------------- */
 /* Yetkiler                                                                   */
 /* -------------------------------------------------------------------------- */
 

@@ -51,6 +51,7 @@ const SQL_STATUS = {
   bad_key: [400, 'Geçersiz ayar.'],
   bad_type: [400, 'Geçersiz tür.'],
   already: [409, 'Zaten bu durumda.'],
+  amount_invalid: [400, 'Tutar 1 ile 1.000.000 arasında olmalı (düzeltme için eksi değer).'],
   not_flagged: [409, 'Kullanıcı incelemede değil.'],
 };
 
@@ -589,6 +590,19 @@ function createAdmin(deps) {
     await loadSanctions(target, { force: true });
     await enforceOnline(target, kind, info);
     adminNs.to('staff').emit('sanction_changed', { player: target });
+    return out;
+  }));
+
+  // Bakiye ekleme/düzeltme: yalnızca owner; onay + şifre doğrulaması + gerekçe; denetim kaydına yazılır.
+  api.post('/users/:id/balance', json, need(3), wrap(async (req) => {
+    needConfirm(req); await needReauth(req);
+    const amount = Number(req.body?.amount);
+    if (!Number.isInteger(amount)) throw new ApiError(400, 'AMOUNT_INVALID', 'Tutar tam sayı olmalı.');
+    const target = pid(req.params.id);
+    const out = await dbAct('admin_adjust_balance', { p_actor: req.sess.userId, p_target: target, p_amount: amount, p_reason: str(req.body?.reason, 500), p_ip: req.ip2 });
+    // Oyuncu masada değilse bakiyesi anında tazelenir; masadaysa masadan çıkınca yansır.
+    const sock = activeSessions.get(target);
+    if (sock && !sock.data?.tableId && deps.refreshSession) deps.refreshSession(sock).catch(() => {});
     return out;
   }));
 
