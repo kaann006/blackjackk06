@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Blackjack Club · Yönetici Paneli</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<script type="application/json" id="cfg">%%CONFIG%%</script>
+
+<!-- Giriş -->
+<main id="login" class="login hidden">
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <div class="brand"><span class="logo">♠</span><div><b>BLACKJACK CLUB</b><small>Yönetici Paneli</small></div></div>
+    <p class="muted">Yalnızca yetkili ekip içindir. Yetkili bir hesapla giriş yapın.</p>
+    <label>E-posta<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label>Şifre<input id="lPass" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit" id="lGo">Giriş yap</button>
+    <button class="btn" type="button" id="lGoogle">Google ile giriş</button>
+    <p id="lErr" class="err" role="alert"></p>
+  </form>
+</main>
+
+<!-- Panel -->
+<div id="app" class="app hidden">
+  <header class="top">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menü" aria-expanded="false">☰</button>
+    <div class="brand small"><span class="logo">♠</span><b>Yönetici Paneli</b></div>
+    <div class="top-r">
+      <span id="live" class="pill" title="Çevrimiçi oyuncu">● 0</span>
+      <button class="icon-btn" id="bell" aria-label="Bildirimler">🔔<span id="bellN" class="dot hidden">0</span></button>
+      <div class="me"><span id="meName"></span><span id="meRole" class="badge"></span></div>
+      <button class="btn small" id="logout">Çıkış</button>
+    </div>
+  </header>
+  <nav class="side" id="side" aria-label="Ana menü"></nav>
+  <div class="scrim hidden" id="scrim"></div>
+  <main class="content" id="view" tabindex="-1"></main>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/admin/admin-app.js"></script>
+</body>
+</html>

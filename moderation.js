@@ -262,7 +262,7 @@ function slide(arr, windowMs, max, t) {
  *   logger?: Pick<Console, 'warn'|'error'>,
  * }} deps
  */
-function createModeration({ rpc, ClientError, on, activeSessions, tableChat, now = Date.now, logger = console }) {
+function createModeration({ rpc, ClientError, on, activeSessions, tableChat, sanctions = null, now = Date.now, logger = console }) {
   /* ---------------------------- veritabanı çağrısı --------------------------- */
   const loggedAt = new Map();
   const logThrottled = (key, level, ...args) => {
@@ -390,6 +390,12 @@ function createModeration({ rpc, ClientError, on, activeSessions, tableChat, now
    * @param {{channel:'table'|'dm', key:string, text:string}} p  key: masa kimliği ya da karşı tarafın kimliği
    */
   function guard(socket, { channel, key, text }) {
+    // Yönetici tarafından susturulmuş hesap hiçbir kanala yazamaz (süre dolunca otomatik açılır).
+    const mute = sanctions?.muteInfo?.(socket.data.playerId);
+    if (mute) {
+      const until = mute.until ? ` Süre sonu: ${new Date(mute.until).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}.` : '';
+      throw new ClientError('MUTED', `Sohbetten susturuldunuz.${until}`);
+    }
     const st = stateOf(socket);
     const t = now();
 

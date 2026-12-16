@@ -2736,6 +2736,19 @@ function bindSocket(socket) {
   });
   socket.on('connect_error', (err) => {
     S.connected = false;
+    // Yönetici panelinden gelen engeller: yeniden denemenin anlamı yok, durumu açıkça göster.
+    if (err?.message === 'ACCOUNT_BANNED') {
+      const d = err.data || {};
+      const until = d.until ? `Süre sonu: ${new Date(d.until).toLocaleString('tr-TR')}.` : 'Bu karar kalıcıdır.';
+      setConn('offline'); setBanner('Hesabınız kısıtlandı.');
+      toast(`${d.kind === 'ban' ? 'Hesabınız kalıcı olarak engellendi.' : 'Hesabınız geçici olarak uzaklaştırıldı.'} ${until}${d.reason ? ' Gerekçe: ' + d.reason : ''}`, 'error', { title: 'Hesap kısıtlı', ms: 15000 });
+      socket.disconnect(); render(); return;
+    }
+    if (err?.message === 'MAINTENANCE') {
+      setConn('offline'); setBanner('Site bakımda.');
+      toast(err.data?.message || 'Site şu an bakımda, lütfen biraz sonra tekrar deneyin.', 'warn', { title: 'Bakım', ms: 12000 });
+      socket.disconnect(); render(); return;
+    }
     setConn(S.hadConnection ? 'offline' : 'connecting');
     setBanner('Sunucuya ulaşılamıyor · tekrar denenecek…');
     toast(`Sunucuya ulaşılamıyor (${err?.message || 'bağlantı hatası'}).`, 'error', { title: 'Bağlantı', ms: 6000 });
@@ -2757,6 +2770,13 @@ function bindSocket(socket) {
     else toast(r.status === 'expired' ? `Süre doldu, yeterli oy çıkmadı. ${tally}` : `Çoğunluk değişime karşı çıktı. ${tally}`, 'warn', { title: `${currentDealer().name} kalıyor` });
     renderVote();
   });
+  socket.on('account_sanction', (m) => {
+    if (!m) return;
+    if (m.kind === 'mute') toast(`Sohbetten susturuldunuz.${m.until ? ' Süre sonu: ' + new Date(m.until).toLocaleString('tr-TR') + '.' : ''}${m.reason ? ' Gerekçe: ' + m.reason : ''}`, 'warn', { title: 'Susturuldunuz', ms: 12000 });
+    else if (m.kind === 'mute_end') toast('Susturmanız sona erdi, yeniden yazabilirsiniz.', 'success', { title: 'Sohbet' });
+  });
+  socket.on('announcement', (a) => showAnnouncement(a));
+  socket.on('maintenance', (m) => { if (m?.on) toast(m.message || 'Site kısa süre içinde bakıma alınacak.', 'warn', { title: 'Bakım', ms: 10000 }); });
   socket.on('lobby_update', onLobbyUpdate);
   socket.on('daily_reward', handleReward);
   bindSocial(socket);
@@ -2928,9 +2948,25 @@ function setSession(sess) {
   render();
 }
 
+/** Yöneticinin yayınladığı site duyurusu (üstte kapatılabilir bant; kapatılan duyuru aynı kimlikle tekrar çıkmaz). */
+function showAnnouncement(a) {
+  document.getElementById('siteAnn')?.remove();
+  if (!a || !a.text) return;
+  try { if (localStorage.getItem('bj_ann_closed') === a.id) return; } catch { /* depolama kapalı */ }
+  const bar = document.createElement('div');
+  bar.id = 'siteAnn'; bar.setAttribute('role', 'status');
+  bar.style.cssText = `position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 14px;font-weight:700;font-size:.9rem;color:#2a2110;background:${a.level === 'warn' ? '#e8b64a' : '#f0deae'};box-shadow:0 2px 8px rgba(0,0,0,.15)`;
+  const t = document.createElement('span'); t.textContent = `📢 ${a.text}`;
+  const x = document.createElement('button'); x.textContent = '✕'; x.setAttribute('aria-label', 'Kapat');
+  x.style.cssText = 'border:0;background:transparent;cursor:pointer;font-size:1rem;color:inherit';
+  x.onclick = () => { bar.remove(); try { localStorage.setItem('bj_ann_closed', a.id); } catch { /* yoksay */ } };
+  bar.append(t, x); document.body.append(bar);
+}
+
 async function initAuth() {
   let cfg = null;
   try { cfg = await (await fetch(`${els.serverUrl.value.trim().replace(/\/+$/, '')}/config`, { cache: 'no-store' })).json(); } catch { /* sunucu yoksa eski mod */ }
+  if (cfg && cfg.announcement) showAnnouncement(cfg.announcement);
   if (!cfg || !cfg.authRequired) return;
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
     toast('Sunucuda SUPABASE_URL / SUPABASE_ANON_KEY tanımlı değil; giriş yapılamaz.', 'error', { title: 'Giriş', ms: 8000 });
