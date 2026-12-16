@@ -907,7 +907,7 @@
         <button class="mtile" type="button" data-go="friends"><span class="mi" aria-hidden="true">👥</span><i class="mbadge" id="badgeFriends" hidden></i><b>Arkadaşlar</b><span class="ms">Sosyal alan</span></button>
         <button class="mtile" type="button" data-go="profile"><span class="mi" aria-hidden="true">🪪</span><b>Profil</b><span class="ms">Oyuncu kartı</span></button>
         <button class="mtile" type="button" data-go="ranking"><span class="mi" aria-hidden="true">🏆</span><b>Sıralama</b><span class="ms">Liderlik</span></button>
-        <button class="mtile" type="button" data-go="quests"><span class="mi" aria-hidden="true">🎯</span><b>Görevler</b><span class="ms">Ödüller</span></button>
+        <button class="mtile" type="button" data-go="quests"><span class="mi" aria-hidden="true">🎯</span><i class="mbadge" id="badgeQuests" hidden></i><b>Görevler</b><span class="ms">Ödüller</span></button>
       </div>
     </div>
     <div id="menuSub" hidden>
@@ -1966,7 +1966,8 @@ S.view = 'home';
 S.user = null;
 S.social = { lb: null, profile: null, quests: null, friends: null };
 S.questBusy = false;
-S.badges = { requests: 0, unread: 0 };
+S.badges = { requests: 0, unread: 0, quests: 0 };
+S.editNick = false;
 S.dm = null; // { code, name, messages: [], blocked: 'me'|null, firstNotice, draft }
 S.blocks = { list: [] }; // engellediklerim (sunucudan)
 S.privacy = { hidePresence: false };
@@ -2003,7 +2004,7 @@ function bindSocial(sock) {
   sock.on('badges', (m) => {
     if (!m) return;
     const before = S.badges.requests + S.badges.unread;
-    S.badges = { requests: Number(m.requests) || 0, unread: Number(m.unread) || 0 };
+    S.badges = { requests: Number(m.requests) || 0, unread: Number(m.unread) || 0, quests: Number(m.quests) || 0 };
     if (S.badges.requests + S.badges.unread > before && before >= 0 && S.badgesSeen) sfx('notify');
     S.badgesSeen = true;
     renderBadges();
@@ -2052,6 +2053,25 @@ function bindSocial(sock) {
       const mm = menuEls(); if (mm.card && !mm.card.hidden && S.view === 'friends') void socialAsk('get_friends');
       toast(`${m.name || 'Arkadaşın'}: ${String(m.text).slice(0, 60)}`, 'info', { title: 'Yeni mesaj', ms: 3500 });
     }
+  });
+  sock.on('quest_ready', (m) => {
+    if (!m) return;
+    sfx('notify');
+    const where = S.tableId || S.state ? ' Ödülü masadan ayrılınca Görevler bölümünden alabilirsin.' : ' Görevler bölümünden ödülünü alabilirsin.';
+    toast(`${QUEST_TITLES[m.id] || 'Görev'} tamamlandı! +${fmtN(m.reward)}.${where}`, 'success', { title: '🎯 Görev tamamlandı', ms: 6000 });
+  });
+  sock.on('nickname_result', (m) => {
+    if (!m) return;
+    const map = {
+      ok: ['Takma adın güncellendi.', 'success'], same: ['Bu zaten senin adın.', 'info'], taken: ['Bu ad başkası tarafından kullanılıyor.', 'warn'],
+      invalid: ['Ad 3–16 karakter olmalı; harf, rakam, boşluk, . _ - kullanabilir ve en az bir harf içermelidir.', 'warn'],
+      reserved: ['Bu ad yönetici/sistem adı gibi göründüğü için kullanılamaz.', 'warn'], rejected: ['Bu ad uygun değil, başka bir ad seç.', 'warn'],
+      cooldown: ['Takma adı en sık 5 dakikada bir değiştirebilirsin.', 'warn'], guest: ['Misafir hesaplar takma ad değiştiremez.', 'warn'],
+    };
+    const [text, kind] = map[m.status] || ['Takma ad değiştirilemedi.', 'warn'];
+    toast(text, kind, { title: 'Takma ad' });
+    if (m.status === 'ok' || m.status === 'same') { S.editNick = false; renderMenu(); }
+    else { const b = document.getElementById('nickSave'); if (b) b.disabled = false; }
   });
   sock.on('quest_claimed', (m) => {
     S.questBusy = false;
@@ -2133,6 +2153,9 @@ function renderProfile() {
   const since = p.member_since ? new Date(p.member_since).toLocaleDateString('tr-TR') : '—';
   const stat = (l, v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
   box.innerHTML = `<div class="pf-head"><div class="pf-av">${esc((p.name || '?').charAt(0).toUpperCase())}</div><div><h3>${esc(p.name)}</h3><span class="badge${p.is_guest ? ' guest' : ''}">${p.is_guest ? 'Misafir' : 'Kayıtlı oyuncu'}</span></div></div>
+    ${p.is_guest ? '' : (S.editNick
+      ? `<div class="addrow"><input id="nickInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(p.name)}" aria-label="Yeni takma ad"><button id="nickSave" class="btn primary" type="button">Kaydet</button><button id="nickCancel" class="btn" type="button">Vazgeç</button></div><p class="note">3–16 karakter; harf, rakam, boşluk ve . _ - kullanabilirsin. Başkasının adı alınamaz; en sık 5 dakikada bir değişir.</p>`
+      : '<button class="btn small" type="button" id="nickEdit">✏️ Takma adı değiştir</button>')}
     <div class="stats">${stat('Bakiye', fmtN(p.balance))}${stat('Sıralama', p.rank ? '#' + p.rank : '—')}${stat('Oynanan el', fmtN(p.hands_played))}${stat('Kazanılan el', fmtN(p.hands_won))}${stat('Kazanma oranı', rate)}${stat('En yüksek kazanç', fmtN(p.best_win))}</div>
     ${p.friend_code ? codeBox(p.friend_code) : `<p class="note">Arkadaş kodu ve sıralama için kayıt ol. Misafir hesapların istatistiği de tutulur ama sıralamada yer almaz.</p><button class="btn primary" type="button" data-signup>Kayıt ol</button>`}
     <p class="note">Üyelik başlangıcı: ${esc(since)}</p>`;
@@ -2178,6 +2201,8 @@ function renderBadges() {
   const n = S.badges.requests + S.badges.unread;
   const el = $('#badgeFriends');
   if (el) { el.hidden = n <= 0; el.textContent = n > 99 ? '99+' : String(n); }
+  const q = $('#badgeQuests');
+  if (q) { q.hidden = !(S.badges.quests > 0); q.textContent = String(S.badges.quests || 0); }
 }
 const timeText = (iso) => { try { return new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
 /* ---------- Sohbet güvenliği: bilgilendirme kutusu (masa sohbeti + DM ortak) ---------- */
@@ -2372,6 +2397,9 @@ function initMenu() {
       toast('Engel kaldırıldı.', 'info', { title: 'Engelleme' });
       return void socialAsk('unblock_user', { playerId: unb.dataset.unblock });
     }
+    if (e.target.closest('#nickEdit')) { S.editNick = true; renderProfile(); const i = $('#nickInput'); if (i) { i.focus(); i.select(); } return; }
+    if (e.target.closest('#nickCancel')) { S.editNick = false; renderProfile(); return; }
+    if (e.target.closest('#nickSave')) { const v = ($('#nickInput').value || '').trim(); if (!v) return; e.target.closest('#nickSave').disabled = true; void socialAsk('set_nickname', { name: v }); return; }
     if (e.target.closest('[data-signup]')) { try { AUTH.sb.auth.signOut(); } catch { /* yok say */ } return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) return copyText(cp.dataset.copy, cp);
@@ -2395,7 +2423,7 @@ function initMenu() {
     void socialAsk('set_privacy', { hidePresence: e.target.checked });
   });
   initMsgMenu();
-  m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); });
+  m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); if (e.key === 'Enter' && e.target.id === 'nickInput') $('#nickSave').click(); });
   $('#menuLogout').addEventListener('click', () => AUTH.sb.auth.signOut());
   $('#tablesBack').addEventListener('click', () => requestLeave({ toMenu: true, ask: true }));
   $('#backToTable').addEventListener('click', () => { S.settingsOpen = false; layout(); });
@@ -2943,7 +2971,7 @@ const AUTH = { on: false, sb: null, session: null };
 
 function setSession(sess) {
   AUTH.session = sess || null;
-  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0 }; S.badgesSeen = false; S.blocks = { list: [] }; S.privacy = { hidePresence: false }; abortProbe(); }
+  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0, quests: 0 }; S.badgesSeen = false; S.editNick = false; S.blocks = { list: [] }; S.privacy = { hidePresence: false }; abortProbe(); }
   if (!sess && S.socket) { S.wantJoined = false; S.socket.disconnect(); S.socket = null; S.connected = false; S.state = null; setConn('offline'); }
   render();
 }
