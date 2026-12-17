@@ -43,8 +43,10 @@ const { Server } = require('socket.io');
 const { createPayoutHandler, getPlayerBalance, getSupabase } = require('./supabase-payout');
 const { attachLobbyHub } = require('./lobby-hub');
 const { attachSocial } = require('./social');
-const { createAdmin } = require('./admin');
 const { createModeration } = require('./moderation');
+const { createAchievements } = require('./achievements');
+const { createInvites } = require('./invites');
+const { MAX_SEATS } = require('./constants');
 const { createDealerManager, isSafePhase, seatedPlayerIds, DealerError } = require('./dealers');
 const { AuthError, RewardError, createTokenVerifier, createAccountService } = require('./account');
 
@@ -434,7 +436,6 @@ function createApp(overrides = {}) {
   const account = createAccountService(overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args)));
 
   const app = express();
-  let admin = null; // yönetici paneli (aşağıda kurulur); /config ve giriş denetimi buna bakar
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json({ limit: '10kb' }));
 
@@ -446,7 +447,6 @@ function createApp(overrides = {}) {
       supabaseUrl: authEnabled ? process.env.SUPABASE_URL || null : null,
       supabaseAnonKey: authEnabled ? process.env.SUPABASE_ANON_KEY || null : null,
       tables: ALLOWED_TABLES ? [...ALLOWED_TABLES] : undefined,
-      ...(admin ? admin.publicState() : {}), // bakım modu + duyuru (herkese açık, sır içermez)
     });
   });
 
@@ -730,6 +730,7 @@ function createApp(overrides = {}) {
     } finally {
       socket.leave(roomName(tableId));
       socket.data.tableId = null;
+      invites.cancelFrom(socket.data.playerId, true); // bu masadan gönderdiği bekleyen davetler düşer
     }
     return tableId;
   }
@@ -739,16 +740,10 @@ function createApp(overrides = {}) {
     if (!verifyToken) return authRequired ? next(new Error('AUTH_REQUIRED')) : next();
     try {
       socket.data.user = await verifyToken(socket.handshake?.auth?.token);
-    } catch (err) {
-      if (!(err instanceof AuthError)) console.error('[server] Token doğrulama hatası:', err);
-      return next(new Error(err instanceof AuthError ? err.code : 'AUTH_UNAVAILABLE'));
-    }
-    // Yasaklı / uzaklaştırılmış hesap ve bakım modu denetimi (yönetici paneli).
-    try {
-      if (admin) await admin.checkConnect(socket.data.user);
       next();
     } catch (err) {
-      next(Object.assign(new Error(err.message), err.data ? { data: err.data } : {}));
+      if (!(err instanceof AuthError)) console.error('[server] Token doğrulama hatası:', err);
+      next(new Error(err instanceof AuthError ? err.code : 'AUTH_UNAVAILABLE'));
     }
   });
 
@@ -796,30 +791,21 @@ function createApp(overrides = {}) {
   const rpc = overrides.rpc ?? ((name, args) => getSupabase().rpc(name, args));
 
   // Sohbet güvenliği: engelleme, şikâyet, spam/içerik denetimi, gizlilik, mesaj silme (supabase-moderation.sql gerekir).
-  // Yönetici paneli: /admin sayfası + API (supabase-admin.sql gerekir). Ceza/bakım denetimini de sağlar.
-  admin = createAdmin({
-    app, io, rpc, activeSessions,
-    listTables: () => manager.listTables(),
-    detachPlayer: async (s) => { const t = await detachFromTable(s); if (t) await broadcastTable(t); },
-    verifyAdminToken: overrides.verifyAdminToken,
-    refreshSession: (s) => sendSession(s),
-    tableAfter: (tableId, id) => {
-      const list = chatHistory.get(tableId) ?? [];
-      const i = list.findIndex((m) => m.id === id);
-      return i === -1 ? [] : list.slice(i + 1, i + 6).map((m) => ({ id: m.id, name: m.name, text: m.text, at: m.at ?? m.ts ?? null }));
-    },
-  });
+  const moderation = createModeration({ rpc, ClientError, on, activeSessions, tableChat });
 
-  // Şikâyet gelince yöneticilere canlı bildirim (rpc'yi sarmalar; davranışı değiştirmez).
-  const modRpc = async (name, args) => {
-    const out = await rpc(name, args);
-    if (name === 'mod_report_message' && out && !out.error) admin.onReport(out.data, args);
-    return out;
+  // Başarımlar, XP/seviye, profil kişiselleştirme (supabase-achievements.sql gerekir; yoksa yalnızca bu bölüm kapalı kalır).
+  const achievements = createAchievements({ manager, rpc, on, ClientError, activeSessions, moderation });
+
+  /** Davet sistemi için masa doluluğu. Geçersiz/izinsiz masa kimliği ClientError fırlatır. */
+  const tableInfo = (tableId) => {
+    validate.tableId(tableId);
+    const t = manager.listTables().find((x) => x.tableId === tableId);
+    return { seats: MAX_SEATS, free: Math.max(0, MAX_SEATS - (t ? t.seated : 0)) };
   };
-  const moderation = createModeration({ rpc: modRpc, ClientError, on, activeSessions, tableChat, sanctions: admin });
+  const invites = createInvites({ rpc, ClientError, on, activeSessions, moderation, tableInfo });
 
   // Ana menü: sıralama, profil, görevler, arkadaşlar (supabase-social.sql gerekir).
-  const social = attachSocial({ manager, io, on, ClientError, activeSessions, sendSession, rpc, moderation });
+  const social = attachSocial({ manager, io, on, ClientError, activeSessions, sendSession, rpc, moderation, achievements });
 
   io.on('connection', (socket) => {
     const user = socket.data.user ?? null;
@@ -848,9 +834,6 @@ function createApp(overrides = {}) {
       'join_table',
       async ({ playerId: pid, payload }) => {
         const tableId = validate.tableId(payload.tableId);
-        if (admin.publicState().maintenance.on && !(await admin.isStaff(pid))) {
-          throw new ClientError('MAINTENANCE', admin.publicState().maintenance.message || 'Site bakımda.');
-        }
 
         if (socket.data.tableId && socket.data.tableId !== tableId) {
           const previous = await detachFromTable(socket);
@@ -860,6 +843,7 @@ function createApp(overrides = {}) {
         await engine.join(tableId, pid, await readBalance(pid), socket.data.name);
         socket.join(roomName(tableId));
         socket.data.tableId = tableId;
+        achievements.onJoin(socket); // her masa katılımı yeni bir "oyun oturumu"dur (el oynanırsa sayılır)
         // Yalnızca bu masanın geçmişi, yalnızca katılan sokete (masalar karışmaz). Engellediklerinin mesajları çıkarılır.
         await moderation.warm(pid);
         socket.emit('chat_history', { tableId, messages: moderation.filterTableHistory(pid, chatHistory.get(tableId) ?? []) });
@@ -870,6 +854,7 @@ function createApp(overrides = {}) {
 
     social.registerSocket(socket);
     moderation.registerSocket(socket);
+    invites.registerSocket(socket);
 
     on(socket, 'get_session', async () => { await sendSession(socket); }, { requireTable: false });
 
@@ -964,7 +949,7 @@ function createApp(overrides = {}) {
     });
 
     socket.on('disconnect', async () => {
-      if (activeSessions.get(playerId) === socket) activeSessions.delete(playerId);
+      if (activeSessions.get(playerId) === socket) { activeSessions.delete(playerId); invites.cancelFrom(playerId); }
       try {
         const tableId = await detachFromTable(socket);
         if (tableId) await broadcastTable(tableId);
@@ -980,7 +965,7 @@ function createApp(overrides = {}) {
       .map((id) => { const d = dealers.getDealer(id); return { tableId: id, dealer: { id: d.id, name: d.name } }; }),
   });
 
-  return { app, server, io, manager, authEnabled, dealers, admin };
+  return { app, server, io, manager, authEnabled, dealers };
 }
 
 /* -------------------------------------------------------------------------- */

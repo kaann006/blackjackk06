@@ -728,6 +728,86 @@
   #themeBtn { font-size: 1rem; line-height: 1; padding: 6px 11px; }
 
   /* ---------- Karanlık tema ---------- */
+
+  /* ---- Başarımlar, rozetler, seviye, profil ve davet ---- */
+  .mtile.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 14px; }
+  .mtile.wide .mi { margin: 0; flex: none; }
+  .mtile.wide .mt { display: flex; flex-direction: column; gap: 2px; }
+  .pf-av { position: relative; flex: none; }
+  .pf-av.fr-bronze { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px #b0763c; }
+  .pf-av.fr-silver { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px #a9b1b6; }
+  .pf-av.fr-gold { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--gold), 0 0 16px rgba(201, 154, 60, .55); }
+  .pf-av.fr-emerald { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--emerald), 0 0 16px rgba(76, 135, 104, .6); }
+  .pf-title { display: inline-block; margin: 2px 8px 0 0; font-size: .78rem; font-weight: 700; color: var(--gold-d); }
+  .lvl { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  .lvl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .lvl-top small { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+  .lvl-pill { font-weight: 800; font-size: .86rem; padding: 3px 12px; border-radius: 999px; color: #fffaf0; background: linear-gradient(180deg, var(--olive), var(--olive-d)); }
+  .xpbar { height: 10px; border-radius: 999px; background: #e9dfc8; overflow: hidden; }
+  .xpbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), #e6bf63); transition: width .6s var(--ease); }
+  html[data-theme="dark"] .xpbar, html[data-theme="dark"] .qbar { background: #323a40; }
+  .bdg-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+  .bdg { --c1: #8fb28a; --c2: #54724f; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; flex: none; background: radial-gradient(circle at 30% 25%, var(--c1), var(--c2)); box-shadow: inset 0 0 0 2px rgba(255, 250, 240, .55), 0 0 0 2px var(--c2), var(--shadow-sm); }
+  .bdg i { font-style: normal; font-size: 1.15rem; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+  .bdg.big { width: 52px; height: 52px; } .bdg.big i { font-size: 1.5rem; }
+  .bdg.c-seri { --c1: #f0c768; --c2: #b97a1c; }
+  .bdg.c-sosyal { --c1: #7cc3c0; --c2: #2f7f86; }
+  .bdg.c-sadakat { --c1: #b9a2d8; --c2: #70569c; }
+  .bdg.c-gizli { --c1: #8a8f9c; --c2: #3f4452; }
+  .bdg.lock { filter: grayscale(1); opacity: .45; box-shadow: inset 0 0 0 2px rgba(255, 250, 240, .35), 0 0 0 2px var(--line); }
+  .ach-sum { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+  .ach-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .ach-tabs button { font: inherit; font-size: .82rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .ach-tabs button.on { background: var(--gold-l); border-color: #e3cf98; color: #5b430c; }
+  html[data-theme="dark"] .ach-tabs button.on { color: #f6e4ad; border-color: #6d5a2a; }
+  .ach { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); margin-bottom: 8px; }
+  .ach.done { border-color: #e3cf98; background: linear-gradient(180deg, var(--card), var(--gold-l)); }
+  .ach .ab { flex: 1; min-width: 0; }
+  .ach .at { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .ach .at b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ach .at em { font-style: normal; font-size: .74rem; font-weight: 800; color: var(--gold-d); white-space: nowrap; }
+  .ach small { color: var(--muted); font-size: .78rem; display: block; }
+  .ach .qbar { margin-top: 6px; }
+  .ach .ap { display: flex; justify-content: space-between; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .pf-edit { margin: 16px 0 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .pf-edit > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; list-style: none; }
+  .pf-edit > summary::-webkit-details-marker { display: none; }
+  .pf-edit > summary::after { content: '▾'; float: right; color: var(--muted); }
+  .pf-edit[open] > summary::after { content: '▴'; }
+  .pf-edit .pe-body { padding: 0 14px 14px; display: grid; gap: 12px; }
+  .pf-edit label.fld { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+  .pf-edit select { font: inherit; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .feat-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .feat-pick button { appearance: none; border: 2px solid transparent; background: none; padding: 3px; border-radius: 50%; cursor: pointer; }
+  .feat-pick button.on { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 154, 60, .25); }
+  .feat-pick button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .ach-pops { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+  .ach-pop { pointer-events: auto; position: relative; overflow: hidden; display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 18px; background: var(--surface); border: 1px solid #e3cf98; box-shadow: var(--shadow-lg); cursor: pointer; animation: apIn .5s var(--ease) both; transition: opacity .3s, transform .3s; }
+  .ach-pop.out { opacity: 0; transform: translateY(-10px); }
+  .ach-pop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(240, 222, 174, .6) 50%, transparent 70%); transform: translateX(-120%); animation: apShine 1.2s .4s ease-out 1 both; pointer-events: none; }
+  .ach-pop .ap-badge .bdg { animation: apBadge .7s .15s var(--ease) both; }
+  .ach-pop .ap-body { min-width: 0; display: grid; gap: 1px; }
+  .ach-pop .ap-body small { color: var(--gold-d); font-weight: 800; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+  .ach-pop .ap-body span { color: var(--muted); font-size: .82rem; }
+  .ach-pop .ap-body em { font-style: normal; font-weight: 800; font-size: .8rem; color: var(--olive-d); }
+  .ach-pop.lvl .ap-lv { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 800; font-size: 1.3rem; color: #fffaf0; background: radial-gradient(circle at 30% 25%, #f0c768, #b97a1c); box-shadow: inset 0 0 0 2px rgba(255, 250, 240, .55), var(--shadow-sm); animation: apBadge .7s .15s var(--ease) both; }
+  @keyframes apIn { from { opacity: 0; transform: translateY(-18px) scale(.94); } to { opacity: 1; transform: none; } }
+  @keyframes apShine { to { transform: translateX(120%); } }
+  @keyframes apBadge { 0% { transform: scale(.3) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .ach-pop, .ach-pop::after, .ach-pop .ap-badge .bdg, .ach-pop.lvl .ap-lv { animation: none; } }
+  .inv .inv-bar { height: 6px; border-radius: 999px; background: #e9dfc8; overflow: hidden; margin: -6px 0 18px; }
+  .inv .inv-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--olive), var(--emerald)); transform-origin: left; animation: invBar linear forwards; }
+  @keyframes invBar { to { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { .inv .inv-bar i { animation: none; } }
+  .inv-list { display: grid; gap: 8px; margin: 0 0 16px; text-align: left; }
+  .inv-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  .inv-row small { display: block; color: var(--muted); font-size: .78rem; }
+  .pp-head { display: grid; justify-items: center; gap: 4px; margin-bottom: 14px; }
+  .pp-head .pf-av { margin-bottom: 8px; }
+  .pp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; text-align: left; }
+  .pp-stats .stat { padding: 10px 12px; }
+  .pp-lock { color: var(--muted); font-size: .88rem; margin: 10px 0 0; }
+  @media (max-width: 520px) { .frow { flex-wrap: wrap; } .frow .fa { width: 100%; flex-wrap: wrap; justify-content: flex-end; } }
   html[data-theme="dark"] {
     color-scheme: dark;
     --bg: #14181b; --bg-2: #0e1113; --surface: #1c2226; --surface-2: #232a2f; --line: #364047;
@@ -811,6 +891,7 @@
 <body class="">
 <div id="banner" class="banner" role="status">Sunucu bağlantısı kesildi · yeniden bağlanılıyor…</div>
 <div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="achPops" class="ach-pops" aria-live="polite"></div>
 
 <aside id="chat" class="chat" aria-label="Masa sohbeti">
   <section id="chatPanel" class="chat-panel" hidden="">
@@ -907,7 +988,8 @@
         <button class="mtile" type="button" data-go="friends"><span class="mi" aria-hidden="true">👥</span><i class="mbadge" id="badgeFriends" hidden></i><b>Arkadaşlar</b><span class="ms">Sosyal alan</span></button>
         <button class="mtile" type="button" data-go="profile"><span class="mi" aria-hidden="true">🪪</span><b>Profil</b><span class="ms">Oyuncu kartı</span></button>
         <button class="mtile" type="button" data-go="ranking"><span class="mi" aria-hidden="true">🏆</span><b>Sıralama</b><span class="ms">Liderlik</span></button>
-        <button class="mtile" type="button" data-go="quests"><span class="mi" aria-hidden="true">🎯</span><i class="mbadge" id="badgeQuests" hidden></i><b>Görevler</b><span class="ms">Ödüller</span></button>
+        <button class="mtile" type="button" data-go="quests"><span class="mi" aria-hidden="true">🎯</span><b>Görevler</b><span class="ms">Ödüller</span></button>
+        <button class="mtile wide" type="button" data-go="achievements"><span class="mi" aria-hidden="true">🏅</span><span class="mt"><b>Başarımlar</b><span class="ms">Rozetler, seviye ve hedefler</span></span></button>
       </div>
     </div>
     <div id="menuSub" hidden>
@@ -928,6 +1010,7 @@
       </div>
       <div id="vranking" class="sv" hidden><div id="rankBox"></div></div>
       <div id="vprofile" class="sv" hidden><div id="profileBox"></div></div>
+      <div id="vachievements" class="sv" hidden><div id="achBox"></div></div>
       <div id="vfriends" class="sv" hidden><div id="friendsBox"></div><div id="dmBox" hidden></div></div>
     </div>
   </section>
@@ -1085,6 +1168,7 @@ const EVENT_LABELS = {
   chat_send: 'Sohbet', dealer_vote_start: 'Krupiye oylaması', dealer_vote_cast: 'Oy',
   chat_report: 'Şikâyet', chat_delete: 'Mesaj silme', block_user: 'Engelleme', unblock_user: 'Engelleme',
   get_blocks: 'Engelleme', get_privacy: 'Gizlilik', set_privacy: 'Gizlilik', dm_send: 'Mesaj', dm_open: 'Mesaj',
+  get_achievements: 'Başarımlar', set_profile: 'Profil', get_player_profile: 'Profil', invite_send: 'Masa daveti', invite_respond: 'Masa daveti', get_invites: 'Masa daveti',
 };
 
 /* ---------- küçük yardımcılar ---------- */
@@ -1958,16 +2042,16 @@ function sfxFromUpdate(prev, next) {
 }
 
 /* ---------- Ana menü (Masalar · Mağaza · Arkadaşlar · Profil · Sıralama · Görevler) ---------- */
-const VIEW_TITLES = { shop: 'Mağaza', friends: 'Arkadaşlar', profile: 'Profil', ranking: 'Sıralama', quests: 'Görevler' };
+const VIEW_TITLES = { shop: 'Mağaza', friends: 'Arkadaşlar', profile: 'Profil', ranking: 'Sıralama', quests: 'Görevler', achievements: 'Başarımlar' };
 const SOCIAL_EVENTS = new Set(['get_leaderboard', 'get_profile', 'get_quests', 'claim_quest', 'get_friends', 'friend_request', 'friend_respond', 'friend_remove',
-  'dm_open', 'dm_send', 'chat_report', 'chat_delete', 'block_user', 'unblock_user', 'get_blocks', 'get_privacy', 'set_privacy']);
+  'dm_open', 'dm_send', 'chat_report', 'chat_delete', 'block_user', 'unblock_user', 'get_blocks', 'get_privacy', 'set_privacy',
+  'get_achievements', 'set_profile', 'get_player_profile', 'invite_send', 'invite_respond', 'get_invites']);
 const QUEST_TITLES = { play5: '5 el oyna', win3: '3 el kazan', play15: '15 el oyna' };
 S.view = 'home';
 S.user = null;
 S.social = { lb: null, profile: null, quests: null, friends: null };
 S.questBusy = false;
-S.badges = { requests: 0, unread: 0, quests: 0 };
-S.editNick = false;
+S.badges = { requests: 0, unread: 0 };
 S.dm = null; // { code, name, messages: [], blocked: 'me'|null, firstNotice, draft }
 S.blocks = { list: [] }; // engellediklerim (sunucudan)
 S.privacy = { hidePresence: false };
@@ -2004,7 +2088,7 @@ function bindSocial(sock) {
   sock.on('badges', (m) => {
     if (!m) return;
     const before = S.badges.requests + S.badges.unread;
-    S.badges = { requests: Number(m.requests) || 0, unread: Number(m.unread) || 0, quests: Number(m.quests) || 0 };
+    S.badges = { requests: Number(m.requests) || 0, unread: Number(m.unread) || 0 };
     if (S.badges.requests + S.badges.unread > before && before >= 0 && S.badgesSeen) sfx('notify');
     S.badgesSeen = true;
     renderBadges();
@@ -2024,6 +2108,18 @@ function bindSocial(sock) {
     if (S.dm.messages.length !== n) renderDm(false);
   });
   sock.on('blocks', (m) => { S.blocks = { list: (m && m.blocks) || [] }; renderMenu(); });
+  sock.on('achievements', (m) => { if (m) { S.ach = m; renderMenu(); } });
+  sock.on('ach_notify', onAchNotify);
+  sock.on('profile_saved', (m) => {
+    const map = { ok: ['Profil güncellendi.', 'success'], locked_title: ['Bu unvan henüz açılmadı.', 'warn'], locked_frame: ['Bu çerçeve henüz açılmadı.', 'warn'], not_unlocked: ['Yalnızca kazandığın rozetleri öne çıkarabilirsin.', 'warn'], too_many: ['En fazla 3 rozet seçebilirsin.', 'warn'] };
+    const [text, kind] = map[m && m.status] || ['Profil kaydedilemedi.', 'warn'];
+    toast(text, kind, { title: 'Profil', ms: 2600 });
+  });
+  sock.on('player_profile', openPlayerProfile);
+  sock.on('invite_received', onInviteReceived);
+  sock.on('invite_result', onInviteResult);
+  sock.on('invite_update', onInviteUpdate);
+  sock.on('invites', (m) => { for (const i of (m && m.incoming) || []) onInviteReceived(i, true); });
   sock.on('privacy', (m) => { S.privacy = { hidePresence: !!(m && m.hidePresence) }; renderMenu(); });
   sock.on('block_result', (m) => {
     if (!m) return;
@@ -2053,25 +2149,6 @@ function bindSocial(sock) {
       const mm = menuEls(); if (mm.card && !mm.card.hidden && S.view === 'friends') void socialAsk('get_friends');
       toast(`${m.name || 'Arkadaşın'}: ${String(m.text).slice(0, 60)}`, 'info', { title: 'Yeni mesaj', ms: 3500 });
     }
-  });
-  sock.on('quest_ready', (m) => {
-    if (!m) return;
-    sfx('notify');
-    const where = S.tableId || S.state ? ' Ödülü masadan ayrılınca Görevler bölümünden alabilirsin.' : ' Görevler bölümünden ödülünü alabilirsin.';
-    toast(`${QUEST_TITLES[m.id] || 'Görev'} tamamlandı! +${fmtN(m.reward)}.${where}`, 'success', { title: '🎯 Görev tamamlandı', ms: 6000 });
-  });
-  sock.on('nickname_result', (m) => {
-    if (!m) return;
-    const map = {
-      ok: ['Takma adın güncellendi.', 'success'], same: ['Bu zaten senin adın.', 'info'], taken: ['Bu ad başkası tarafından kullanılıyor.', 'warn'],
-      invalid: ['Ad 3–16 karakter olmalı; harf, rakam, boşluk, . _ - kullanabilir ve en az bir harf içermelidir.', 'warn'],
-      reserved: ['Bu ad yönetici/sistem adı gibi göründüğü için kullanılamaz.', 'warn'], rejected: ['Bu ad uygun değil, başka bir ad seç.', 'warn'],
-      cooldown: ['Takma adı en sık 5 dakikada bir değiştirebilirsin.', 'warn'], guest: ['Misafir hesaplar takma ad değiştiremez.', 'warn'],
-    };
-    const [text, kind] = map[m.status] || ['Takma ad değiştirilemedi.', 'warn'];
-    toast(text, kind, { title: 'Takma ad' });
-    if (m.status === 'ok' || m.status === 'same') { S.editNick = false; renderMenu(); }
-    else { const b = document.getElementById('nickSave'); if (b) b.disabled = false; }
   });
   sock.on('quest_claimed', (m) => {
     S.questBusy = false;
@@ -2107,9 +2184,10 @@ function setView(v) {
 }
 function loadView(v) {
   if (v === 'ranking') void socialAsk('get_leaderboard');
-  else if (v === 'profile') void socialAsk('get_profile');
+  else if (v === 'profile') { void socialAsk('get_profile'); void socialAsk('get_achievements'); }
+  else if (v === 'achievements') void socialAsk('get_achievements');
   else if (v === 'quests') { void socialAsk('get_quests'); void socialAsk('get_daily_reward'); }
-  else if (v === 'friends') { void socialAsk('get_friends'); void socialAsk('get_profile'); }
+  else if (v === 'friends') { void socialAsk('get_friends'); void socialAsk('get_profile'); void socialAsk('get_achievements'); }
 }
 setInterval(() => { const m = menuEls(); if (m.card && !m.card.hidden && ['ranking', 'friends', 'quests'].includes(S.view) && !S.dm) loadView(S.view); }, 10000);
 
@@ -2128,6 +2206,7 @@ function renderMenu() {
   for (const k of Object.keys(VIEW_TITLES)) $('#v' + k).hidden = k !== S.view;
   if (S.view === 'ranking') renderRanking();
   else if (S.view === 'profile') renderProfile();
+  else if (S.view === 'achievements') renderAchievements();
   else if (S.view === 'quests') { renderReward(); renderQuests(); }
   else if (S.view === 'friends') { $('#friendsBox').hidden = !!S.dm; $('#dmBox').hidden = !S.dm; if (S.dm) $('#subTitle').textContent = S.dm.name || 'Sohbet'; else renderFriends(); }
   renderBadges();
@@ -2146,20 +2225,253 @@ function renderRanking() {
   box.innerHTML = html;
 }
 
+
+/* ---------- Başarımlar, rozetler, seviye, profil ve masa davetleri ---------- */
+S.ach = null;            // sunucudan (ach_get): seviye, XP, başarımlar, kozmetikler, ayarlar
+S.achFilter = 'all';
+S.invQ = [];             // bekleyen gelen davetler (sırayla gösterilir)
+S.invModal = null;
+const FRAME_CLASS = (f) => (f ? ' fr-' + String(f).replace(/^f_/, '').replace(/[^a-z]/g, '') : '');
+const CAT_LABEL = { oyun: 'Oyun', seri: 'Seri', sosyal: 'Sosyal', sadakat: 'Sadakat', gizli: 'Gizli' };
+const achOk = () => (S.ach && S.ach.status === 'ok' ? S.ach : null);
+const badgeHtml = (a, cls = '') => `<span class="bdg c-${esc(String(a.category || 'oyun').replace(/[^a-z]/g, ''))}${a.unlocked === false ? ' lock' : ''}${cls ? ' ' + cls : ''}" title="${esc(a.name)}${a.description ? ' — ' + esc(a.description) : ''}" role="img" aria-label="${esc(a.name)}"><i>${esc(a.icon || '🏅')}</i></span>`;
+function levelHtml(a) {
+  const span = Math.max(1, a.xp_next - a.xp_level_start);
+  const pct = Math.max(0, Math.min(100, Math.round(((a.xp - a.xp_level_start) / span) * 100)));
+  return `<div class="lvl"><div class="lvl-top"><span class="lvl-pill">Seviye ${a.level}</span><small>${fmtN(a.xp - a.xp_level_start)} / ${fmtN(span)} XP</small></div><div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div></div>`;
+}
+function privExtra() {
+  const a = achOk();
+  if (!a) return '';
+  return `<label class="prow"><input type="checkbox" id="privInvites"${a.allow_invites ? ' checked' : ''}><span><b>Masa davetlerini al</b><small>Kapalıyken arkadaşların seni masaya davet edemez.</small></span></label>`
+    + `<label class="prow"><input type="checkbox" id="privProfile"${a.visibility === 'private' ? ' checked' : ''}><span><b>Profilimi gizle</b><small>Açıkken arkadaşların yalnızca seviyeni ve unvanını görür; istatistik ve rozetlerin görünmez.</small></span></label>`;
+}
+
 function renderProfile() {
   const p = S.social.profile, box = $('#profileBox');
   if (!p || p.status !== 'ok') return void (box.innerHTML = p ? '<div class="empty">Profil şu an yüklenemedi.</div>' : loadingBox);
+  const a = achOk();
   const rate = p.hands_played > 0 ? Math.round((p.hands_won / p.hands_played) * 100) + '%' : '—';
   const since = p.member_since ? new Date(p.member_since).toLocaleDateString('tr-TR') : '—';
   const stat = (l, v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
-  box.innerHTML = `<div class="pf-head"><div class="pf-av">${esc((p.name || '?').charAt(0).toUpperCase())}</div><div><h3>${esc(p.name)}</h3><span class="badge${p.is_guest ? ' guest' : ''}">${p.is_guest ? 'Misafir' : 'Kayıtlı oyuncu'}</span></div></div>
-    ${p.is_guest ? '' : (S.editNick
-      ? `<div class="addrow"><input id="nickInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" value="${esc(p.name)}" aria-label="Yeni takma ad"><button id="nickSave" class="btn primary" type="button">Kaydet</button><button id="nickCancel" class="btn" type="button">Vazgeç</button></div><p class="note">3–16 karakter; harf, rakam, boşluk ve . _ - kullanabilirsin. Başkasının adı alınamaz; en sık 5 dakikada bir değişir.</p>`
-      : '<button class="btn small" type="button" id="nickEdit">✏️ Takma adı değiştir</button>')}
-    <div class="stats">${stat('Bakiye', fmtN(p.balance))}${stat('Sıralama', p.rank ? '#' + p.rank : '—')}${stat('Oynanan el', fmtN(p.hands_played))}${stat('Kazanılan el', fmtN(p.hands_won))}${stat('Kazanma oranı', rate)}${stat('En yüksek kazanç', fmtN(p.best_win))}</div>
+  const fl = S.social.friends && S.social.friends.status === 'ok' ? S.social.friends.friends.length : null;
+  const extra = a ? stat('Toplam Blackjack', fmtN(a.stats.blackjacks)) + stat('Arkadaş sayısı', fmtN(fl != null ? fl : a.stats.friends)) + stat('Rozet', `${a.achievements.filter((x) => x.unlocked).length}/${a.achievements.length}`) : '';
+  const featured = a ? a.achievements.filter((x) => x.unlocked && a.featured.includes(x.id)) : [];
+  const unlocked = a ? a.achievements.filter((x) => x.unlocked) : [];
+  const opt = (c, cur) => `<option value="${esc(c.id)}"${c.id === cur ? ' selected' : ''}${c.unlocked ? '' : ' disabled'}>${esc(c.name)}${c.unlocked ? '' : ` (Seviye ${c.min_level})`}</option>`;
+  const edit = a ? `<details class="pf-edit"${S.pfEdit ? ' open' : ''}><summary>Profilimi düzenle</summary><div class="pe-body">
+      <label class="fld">Unvan<select id="pfTitle"><option value="">Otomatik (seviyeye göre)</option>${a.cosmetics.filter((c) => c.kind === 'title').map((c) => opt(c, a.title_custom ? a.title_id : '')).join('')}</select></label>
+      <label class="fld">Avatar çerçevesi<select id="pfFrame"><option value="">Çerçeve yok</option>${a.cosmetics.filter((c) => c.kind === 'frame').map((c) => opt(c, a.frame)).join('')}</select></label>
+      <div><div class="fld">Öne çıkan rozetler (${a.featured.length}/3)</div>${unlocked.length ? `<div class="feat-pick">${unlocked.map((x) => `<button type="button" class="${a.featured.includes(x.id) ? 'on' : ''}" data-feat="${esc(x.id)}" aria-pressed="${a.featured.includes(x.id)}" aria-label="${esc(x.name)}">${badgeHtml(x)}</button>`).join('')}</div>` : '<p class="note">Henüz rozetin yok. Oynadıkça kazanacaksın.</p>'}</div>
+    </div></details>` : '';
+  const loadNote = !a && S.ach && S.ach.status === 'unavailable' ? '<p class="note">Seviye ve rozetler şu an kullanılamıyor.</p>' : '';
+  box.innerHTML = `<div class="pf-head"><div class="pf-av${a ? FRAME_CLASS(a.frame) : ''}">${esc((p.name || '?').charAt(0).toUpperCase())}</div><div><h3>${esc(p.name)}</h3>${a && a.title ? `<span class="pf-title">${esc(a.title)}</span>` : ''}<span class="badge${p.is_guest ? ' guest' : ''}">${p.is_guest ? 'Misafir' : 'Kayıtlı oyuncu'}</span></div></div>
+    ${a ? levelHtml(a) : ''}
+    ${a ? (featured.length ? `<div class="bdg-row">${featured.map((x) => badgeHtml(x, 'big')).join('')}</div>` : '<p class="note" style="margin:0 0 14px">Öne çıkan rozetin yok. "Profilimi düzenle" bölümünden seçebilirsin.</p>') : ''}
+    <div class="stats">${stat('Bakiye', fmtN(p.balance))}${stat('Sıralama', p.rank ? '#' + p.rank : '—')}${stat('Oynanan el', fmtN(p.hands_played))}${stat('Kazanılan el', fmtN(p.hands_won))}${stat('Kazanma oranı', rate)}${stat('En yüksek kazanç', fmtN(p.best_win))}${extra}</div>
+    ${edit}${loadNote}
+    ${a ? '<button class="btn small" type="button" data-go="achievements" style="margin-top:12px">Tüm başarımlar →</button>' : ''}
     ${p.friend_code ? codeBox(p.friend_code) : `<p class="note">Arkadaş kodu ve sıralama için kayıt ol. Misafir hesapların istatistiği de tutulur ama sıralamada yer almaz.</p><button class="btn primary" type="button" data-signup>Kayıt ol</button>`}
-    <p class="note">Üyelik başlangıcı: ${esc(since)}</p>`;
+    <p class="note">Üyelik başlangıcı: ${esc(since)}${a ? ' · Blackjack, rozet ve XP sayaçları başarım sisteminin açıldığı andan itibaren tutulur.' : ''}</p>`;
 }
+
+function renderAchievements() {
+  const box = $('#achBox');
+  if (!S.ach) return void (box.innerHTML = loadingBox);
+  if (S.ach.status !== 'ok') return void (box.innerHTML = '<div class="empty">Başarımlar şu an yüklenemedi.</div>');
+  const a = S.ach;
+  const done = a.achievements.filter((x) => x.unlocked).length;
+  const f = S.achFilter;
+  const list = a.achievements.filter((x) => (f === 'done' ? x.unlocked : f === 'todo' ? !x.unlocked : true));
+  const tab = (k, l) => `<button type="button" data-ach-filter="${k}" class="${f === k ? 'on' : ''}">${l}</button>`;
+  const card = (x) => {
+    if (x.hidden && !x.unlocked) return `<div class="ach"><span class="bdg c-gizli lock big"><i>❓</i></span><div class="ab"><div class="at"><b>Gizli başarım</b></div><small>Oynadıkça keşfedeceksin.</small></div></div>`;
+    const pct = x.target ? Math.round((x.progress / x.target) * 100) : 0;
+    const when = x.unlocked_at ? new Date(x.unlocked_at).toLocaleDateString('tr-TR') : '';
+    return `<div class="ach${x.unlocked ? ' done' : ''}">${badgeHtml(x, 'big')}<div class="ab"><div class="at"><b>${esc(x.name)}</b><em>+${fmtN(x.xp)} XP</em></div><small>${esc(x.description)}</small>${x.unlocked ? `<small>✓ Kazanıldı · ${esc(when)} · ${esc(CAT_LABEL[x.category] || '')}</small>` : `<div class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="${x.target}" aria-valuenow="${x.progress}"><i style="width:${pct}%"></i></div><div class="ap"><small>${fmtN(x.progress)}/${fmtN(x.target)}</small><small>${esc(CAT_LABEL[x.category] || '')}</small></div>`}</div></div>`;
+  };
+  box.innerHTML = `${levelHtml(a)}<div class="ach-sum"><b>${done} / ${a.achievements.length} başarım</b>${a.title ? `<span class="pf-title">${esc(a.title)}</span>` : ''}</div><div class="ach-tabs" role="group" aria-label="Süz">${tab('all', 'Tümü')}${tab('done', 'Kazanılan')}${tab('todo', 'Devam eden')}</div>${list.length ? list.map(card).join('') : '<div class="empty">Bu listede başarım yok.</div>'}<p class="note">İlerleme yalnızca sunucunun doğruladığı oyun verilerinden hesaplanır. Başarımlar bakiye vermez; XP kazandırır.</p>`;
+}
+
+/** Kazanılan başarım / seviye atlama bildirimi (sade, kapatılabilir, hareket azaltma tercihine saygılı). */
+function closePop(el) { if (!el || el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 320); }
+function achPop(kind, html) {
+  const host = $('#achPops'); if (!host) return;
+  const el = document.createElement('div');
+  el.className = 'ach-pop ' + kind; el.setAttribute('role', 'status'); el.innerHTML = html;
+  el.addEventListener('click', () => closePop(el));
+  host.appendChild(el);
+  const live = [...host.children].filter((c) => !c.classList.contains('out'));
+  while (live.length > 3) closePop(live.shift());
+  setTimeout(() => closePop(el), 6500);
+}
+function onAchNotify(m) {
+  if (!m) return;
+  const prev = achOk();
+  for (const u of m.unlocked || []) {
+    sfx('notify');
+    achPop('ach', `<div class="ap-badge">${badgeHtml(u, 'big')}</div><div class="ap-body"><small>Başarım kazanıldı</small><b>${esc(u.name)}</b><span>${esc(u.description)}</span><em>+${fmtN(u.xp)} XP</em></div>`);
+  }
+  if (m.level > m.level_before) {
+    const got = prev ? prev.cosmetics.filter((c) => c.min_level > m.level_before && c.min_level <= m.level).map((c) => (c.kind === 'title' ? 'Yeni unvan: ' : 'Yeni çerçeve: ') + c.name) : [];
+    achPop('lvl', `<div class="ap-lv" aria-hidden="true">${m.level}</div><div class="ap-body"><small>Seviye atladın</small><b>Seviye ${m.level}</b><span>${esc(got.join(' · ') || 'Böyle devam!')}</span></div>`);
+  }
+}
+
+/** Başka bir oyuncunun (arkadaşın) profili: yalnızca sahibinin izin verdiği bilgiler gelir. */
+function openPlayerProfile(m) {
+  if (!m || m.status !== 'ok') return;
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  const stat = (l, v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+  const s = m.stats;
+  const body = m.full && s
+    ? `${m.featured && m.featured.length ? `<div class="bdg-row" style="justify-content:center;margin:12px 0 0">${m.featured.map((x) => badgeHtml(x, 'big')).join('')}</div>` : ''}<div class="pp-stats">${stat('Oynanan el', fmtN(s.hands))}${stat('Kazanılan el', fmtN(s.wins))}${stat('Kazanma oranı', s.hands > 0 ? Math.round((s.wins / s.hands) * 100) + '%' : '—')}${stat('Blackjack', fmtN(s.blackjacks))}${stat('En yüksek kazanç', fmtN(s.best_win))}${stat('Rozet', `${fmtN(m.unlocked)}/${fmtN(m.total)}`)}</div>`
+    : '<p class="pp-lock">🔒 Bu oyuncu profilini gizledi.</p>';
+  back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="pp-head"><div class="pf-av${FRAME_CLASS(m.frame)}">${esc((m.name || '?').charAt(0).toUpperCase())}</div><h3 id="ppT" style="margin:0">${esc(m.name)}</h3>${m.title ? `<span class="pf-title" style="margin:0">${esc(m.title)}</span>` : ''}<span class="lvl-pill">Seviye ${fmtN(m.level)}</span></div>${body}<div class="m-btns" style="margin-top:18px"><button type="button" class="btn primary" data-close>Kapat</button></div></div>`;
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
+  const done = () => { document.removeEventListener('keydown', onKey, true); back.remove(); };
+  back.addEventListener('click', (e) => { if (e.target === back || e.target.closest('[data-close]')) done(); });
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(back);
+  back.querySelector('[data-close]').focus();
+}
+
+/* ---- Masaya davet: gönderme (masa seçimi) ---- */
+const tableNo = (id) => String(id).replace(/^table-/, '');
+function inviteTables() {
+  const cap = typeof SEAT_COUNT === 'number' ? SEAT_COUNT : 5;
+  const ids = S.lobby && S.lobby.length ? S.lobby.map((t) => t.tableId ?? t.id) : LOBBY_TABLES;
+  const byId = new Map((S.lobby || []).map((t) => [t.tableId ?? t.id, t]));
+  return ids.map((id) => {
+    const t = byId.get(id) || {};
+    const taken = Number.isFinite(t.seated) ? t.seated : Number.isFinite(t.players) ? t.players : null;
+    return { id, free: taken == null ? null : Math.max(0, cap - taken), mine: S.wantJoined && S.tableId === id };
+  }).sort((a, b) => Number(b.mine) - Number(a.mine));
+}
+function openInvitePicker(code, name) {
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  const paint = () => {
+    const rows = inviteTables().map((t) => `<div class="inv-row"><div><b>Masa ${esc(tableNo(t.id))}</b><small>${t.mine ? 'Bulunduğun masa · ' : ''}${t.free == null ? 'Boş koltuk bilgisi yükleniyor' : t.free > 0 ? `${t.free} boş koltuk` : 'Masa dolu'}</small></div><button type="button" class="btn small primary" data-tbl="${esc(t.id)}"${t.free === 0 ? ' disabled' : ''}>Davet et</button></div>`).join('');
+    back.querySelector('.inv-list').innerHTML = rows;
+  };
+  back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ipT"><div class="m-ico" aria-hidden="true">🎴</div><h3 id="ipT">${esc(name)} için masa seç</h3><p>Arkadaşına seçtiğin masa için davet gidecek. Davet kısa süre geçerlidir.</p><div class="inv-list"></div><div class="m-btns"><button type="button" class="btn soft" data-close>Vazgeç</button></div></div>`;
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
+  const done = () => { document.removeEventListener('keydown', onKey, true); back.remove(); };
+  back.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tbl]');
+    if (b && !b.disabled) { void socialAsk('invite_send', { code, tableId: b.dataset.tbl }); return done(); }
+    if (e.target === back || e.target.closest('[data-close]')) done();
+  });
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(back);
+  paint();
+  void fetchTables().then(() => { if (back.isConnected) paint(); }); // güncel doluluk
+  back.querySelector('button').focus();
+}
+
+/* ---- Masaya davet: alma (davet penceresi) ---- */
+function resetInvites() { S.invQ = []; if (S.invModal) { clearTimeout(S.invModal.timer); S.invModal.back.remove(); S.invModal = null; } }
+function onInviteReceived(m, quiet) {
+  if (!m || typeof m.id !== 'string' || S.invQ.some((x) => x.id === m.id)) return;
+  S.invQ.push({ ...m, until: Date.now() + (Number(m.ttlMs) || 0) });
+  if (!quiet) sfx('notify');
+  showInviteModal();
+  paintInviteMore();
+}
+function paintInviteMore() { const el = document.getElementById('ivMore'); if (el) el.textContent = S.invQ.length > 1 ? ` · ${S.invQ.length - 1} davet daha var` : ''; }
+function showInviteModal() {
+  if (S.invModal) return;
+  S.invQ = S.invQ.filter((x) => x.until > Date.now());
+  const inv = S.invQ[0];
+  if (!inv) return;
+  const ms = Math.max(0, inv.until - Date.now());
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  back.innerHTML = `<div class="modal inv" role="dialog" aria-modal="true" aria-labelledby="ivT"><div class="m-ico" aria-hidden="true">🎴</div><h3 id="ivT">${esc(inv.from)} seni masaya davet ediyor</h3><p><b>Masa ${esc(tableNo(inv.tableId))}</b> · ${fmtN(inv.free)} boş koltuk<span id="ivMore"></span></p><div class="inv-bar" aria-hidden="true"><i style="animation-duration:${ms}ms"></i></div><div class="m-btns"><button type="button" class="btn soft" data-iv="0">Reddet</button><button type="button" class="btn primary" data-iv="1">Kabul et</button></div></div>`;
+  const cur = { id: inv.id, back, timer: setTimeout(() => closeInviteModal(inv.id, 'expired'), ms) };
+  S.invModal = cur;
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); answer(false); } };
+  const answer = (accept) => {
+    for (const b of back.querySelectorAll('button')) b.disabled = true;
+    void socialAsk('invite_respond', { inviteId: inv.id, accept });
+    if (!accept) closeInviteModal(inv.id, 'declined');
+  };
+  cur.cleanup = () => document.removeEventListener('keydown', onKey, true);
+  back.addEventListener('click', (e) => { const b = e.target.closest('[data-iv]'); if (b && !b.disabled) answer(b.dataset.iv === '1'); });
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(back);
+  back.querySelector('[data-iv="1"]').focus();
+  paintInviteMore();
+}
+function closeInviteModal(id, why) {
+  S.invQ = S.invQ.filter((x) => x.id !== id);
+  const cur = S.invModal;
+  if (cur && cur.id === id) {
+    clearTimeout(cur.timer); cur.cleanup?.(); cur.back.remove(); S.invModal = null;
+    if (why === 'expired') toast('Davetin süresi doldu.', 'info', { title: 'Masa daveti' });
+    setTimeout(showInviteModal, 250);
+  }
+}
+function onInviteUpdate(m) {
+  if (!m) return;
+  const mine = S.invQ.some((x) => x.id === m.id);
+  if (mine) { // davet edilen tarafta: gönderen vazgeçti ya da süre doldu
+    closeInviteModal(m.id, null);
+    if (m.status === 'cancelled') toast('Davet iptal edildi: gönderen masadan ayrıldı.', 'info', { title: 'Masa daveti' });
+    else if (m.status === 'expired') toast('Davetin süresi doldu.', 'info', { title: 'Masa daveti' });
+    return;
+  }
+  // davet eden tarafta
+  const msg = { accepted: [`${m.name || 'Arkadaşın'} daveti kabul etti.`, 'success'], declined: ['Davet reddedildi.', 'info'], expired: ['Davetin süresi doldu.', 'info'], failed: ['Davet kabul edilemedi.', 'warn'] }[m.status];
+  if (msg) toast(msg[0], msg[1], { title: 'Masa daveti' });
+}
+function onInviteResult(m) {
+  if (!m) return;
+  if (m.action === 'send' && m.status === 'sent') return void toast(`${m.name || 'Arkadaşın'} Masa ${tableNo(m.tableId)} için davet edildi.`, 'success', { title: 'Masa daveti', ms: 3200 });
+  if (m.action === 'accept' && m.status === 'accepted') {
+    closeInviteModal(m.id, null);
+    // Mevcut masa katılım akışı: masa listesinden "Katıl"a basmakla aynı yol (sunucu join_table'da yeniden doğrular).
+    els.tableId.value = m.tableId; abortProbe();
+    if (S.wantJoined && S.tableId === m.tableId) { S.settingsOpen = false; layout(); return; }
+    connect();
+  }
+}
+function onInviteRespondError(e) {
+  const cur = S.invModal;
+  if (!cur) return;
+  if (e.code === 'LEAVE_TABLE_FIRST') { for (const b of cur.back.querySelectorAll('button')) b.disabled = false; return; } // davet düşmedi
+  closeInviteModal(cur.id, null);
+}
+
+function initFeatures() {
+  const card = menuEls().card;
+  card.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('details.pf-edit')) S.pfEdit = e.target.open; }, true); // yeniden çizimde açık kalsın
+  card.addEventListener('click', (e) => {
+    const flt = e.target.closest('[data-ach-filter]');
+    if (flt) { S.achFilter = flt.dataset.achFilter; return renderAchievements(); }
+    const ft = e.target.closest('[data-feat]');
+    if (ft) {
+      const a = achOk(); if (!a) return;
+      const id = ft.dataset.feat;
+      const next = a.featured.includes(id) ? a.featured.filter((x) => x !== id) : [...a.featured, id];
+      if (next.length > 3) return toast('En fazla 3 rozet seçebilirsin.', 'warn', { title: 'Profil' });
+      a.featured = next; renderProfile(); // hata olursa onSocialError gerçek değeri geri yükler
+      return void socialAsk('set_profile', { featured: next });
+    }
+    const inv = e.target.closest('[data-invite]'); if (inv) return openInvitePicker(inv.dataset.invite, inv.dataset.name || 'Arkadaşın');
+    const fp = e.target.closest('[data-fprofile]'); if (fp) return void socialAsk('get_player_profile', { code: fp.dataset.fprofile });
+  });
+  card.addEventListener('change', (e) => {
+    const id = e.target.id;
+    if (id === 'pfTitle') void socialAsk('set_profile', { title: e.target.value || null });
+    else if (id === 'pfFrame') void socialAsk('set_profile', { frame: e.target.value || null });
+    else if (id === 'privInvites') void socialAsk('set_profile', { allow_invites: e.target.checked });
+    else if (id === 'privProfile') void socialAsk('set_profile', { visibility: e.target.checked ? 'private' : 'friends' });
+  });
+}
+
 const codeBox = (c) => `<div class="codebox"><div><small>Arkadaş kodun</small><code>${esc(codeText(c))}</code></div><button class="btn small" type="button" data-copy="${esc(c)}">Kopyala</button></div>`;
 
 function renderQuests() {
@@ -2184,10 +2496,10 @@ function renderFriends() {
   const tname = (id) => 'Masa ' + String(id).replace(/^table-/, '');
   let html = (myCode ? codeBox(myCode) : '') + `<div class="addrow"><input id="friendCode" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Arkadaş kodu (XXXX-XXXX)" aria-label="Arkadaş kodu"><button id="friendAdd" class="btn primary" type="button">Ekle</button></div>`;
   if (f.incoming.length) html += `<h3 class="sec-title">Gelen istekler</h3>` + f.incoming.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Seni arkadaş olarak eklemek istiyor</small></div><div class="fa"><button class="btn small primary" type="button" data-accept="${esc(i.code)}">Kabul</button><button class="btn small" type="button" data-decline="${esc(i.code)}">Reddet</button></div></div>`).join('');
-  html += `<h3 class="sec-title">Arkadaşlarım (${f.friends.length})</h3>` + (f.friends.length ? f.friends.map((x) => `<div class="frow"><span class="fdot${x.online ? ' on' : ''}"></span><div class="fn"><b>${esc(x.name)}</b><small>${x.online ? (x.tableId ? esc(tname(x.tableId)) + "'de oynuyor" : 'Çevrimiçi') : 'Çevrimdışı'}</small></div><div class="fa"><button class="btn small primary" type="button" data-dm="${esc(x.code)}" data-name="${esc(x.name)}">Mesaj${x.unread ? `<span class="ubadge">${x.unread}</span>` : ''}</button><button class="btn small ghost" type="button" data-remove="${esc(x.code)}">Çıkar</button></div></div>`).join('') : '<div class="empty">Henüz arkadaşın yok. Kodunu paylaş ya da bir kod ekle.</div>');
+  html += `<h3 class="sec-title">Arkadaşlarım (${f.friends.length})</h3>` + (f.friends.length ? f.friends.map((x) => `<div class="frow"><span class="fdot${x.online ? ' on' : ''}"></span><div class="fn"><b>${esc(x.name)}</b><small>${x.online ? (x.tableId ? esc(tname(x.tableId)) + "'de oynuyor" : 'Çevrimiçi') : 'Çevrimdışı'}</small></div><div class="fa"><button class="btn small primary" type="button" data-dm="${esc(x.code)}" data-name="${esc(x.name)}">Mesaj${x.unread ? `<span class="ubadge">${x.unread}</span>` : ''}</button>${x.online ? `<button class="btn small" type="button" data-invite="${esc(x.code)}" data-name="${esc(x.name)}">Masaya Davet Et</button>` : ''}<button class="btn small ghost" type="button" data-fprofile="${esc(x.code)}">Profil</button><button class="btn small ghost" type="button" data-remove="${esc(x.code)}">Çıkar</button></div></div>`).join('') : '<div class="empty">Henüz arkadaşın yok. Kodunu paylaş ya da bir kod ekle.</div>');
   if (f.outgoing.length) html += `<h3 class="sec-title">Gönderilen istekler</h3>` + f.outgoing.map((i) => `<div class="frow"><div class="fn"><b>${esc(i.name)}</b><small>Yanıt bekleniyor</small></div><button class="btn small ghost" type="button" data-remove="${esc(i.code)}">Geri çek</button></div>`).join('');
   const blocked = (S.blocks && S.blocks.list) || [];
-  html += `<h3 class="sec-title">Gizlilik</h3><label class="prow"><input type="checkbox" id="privHide"${S.privacy.hidePresence ? ' checked' : ''}><span><b>Çevrimiçi durumumu gizle</b><small>Açıkken arkadaşların çevrimiçi olduğunu ve hangi masada oynadığını göremez.</small></span></label>`;
+  html += `<h3 class="sec-title">Gizlilik</h3><label class="prow"><input type="checkbox" id="privHide"${S.privacy.hidePresence ? ' checked' : ''}><span><b>Çevrimiçi durumumu gizle</b><small>Açıkken arkadaşların çevrimiçi olduğunu ve hangi masada oynadığını göremez.</small></span></label>${privExtra()}`;
   html += `<h3 class="sec-title">Engellenenler (${blocked.length})</h3>` + (blocked.length ? blocked.map((b) => `<div class="frow"><div class="fn"><b>${esc(b.name)}</b><small>Mesaj gönderemez, mesajları sana gösterilmez</small></div><button class="btn small" type="button" data-unblock="${esc(b.playerId)}">Engeli kaldır</button></div>`).join('') : '<div class="empty">Engellediğin kimse yok.</div>');
   const keep = $('#friendCode') ? $('#friendCode').value : '';
   const focused = document.activeElement && document.activeElement.id === 'friendCode';
@@ -2201,8 +2513,6 @@ function renderBadges() {
   const n = S.badges.requests + S.badges.unread;
   const el = $('#badgeFriends');
   if (el) { el.hidden = n <= 0; el.textContent = n > 99 ? '99+' : String(n); }
-  const q = $('#badgeQuests');
-  if (q) { q.hidden = !(S.badges.quests > 0); q.textContent = String(S.badges.quests || 0); }
 }
 const timeText = (iso) => { try { return new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
 /* ---------- Sohbet güvenliği: bilgilendirme kutusu (masa sohbeti + DM ortak) ---------- */
@@ -2259,6 +2569,9 @@ function onSocialError(e) {
     if (S.dm.draft && i && !i.value) i.value = S.dm.draft; // reddedilen mesaj kaybolmasın, düzenlenebilsin
   }
   if (e.event === 'set_privacy') void socialAsk('get_privacy'); // anahtarı gerçek değere döndür
+  if (e.event === 'get_achievements' && !S.ach) { S.ach = { status: 'unavailable' }; renderMenu(); }
+  if (e.event === 'set_profile') void socialAsk('get_achievements'); // gösterilen değeri gerçek değere döndür
+  if (e.event === 'invite_respond') onInviteRespondError(e);
   if (e.event === 'block_user' && S.dm) S.dm.blocking = false;
 }
 
@@ -2397,9 +2710,6 @@ function initMenu() {
       toast('Engel kaldırıldı.', 'info', { title: 'Engelleme' });
       return void socialAsk('unblock_user', { playerId: unb.dataset.unblock });
     }
-    if (e.target.closest('#nickEdit')) { S.editNick = true; renderProfile(); const i = $('#nickInput'); if (i) { i.focus(); i.select(); } return; }
-    if (e.target.closest('#nickCancel')) { S.editNick = false; renderProfile(); return; }
-    if (e.target.closest('#nickSave')) { const v = ($('#nickInput').value || '').trim(); if (!v) return; e.target.closest('#nickSave').disabled = true; void socialAsk('set_nickname', { name: v }); return; }
     if (e.target.closest('[data-signup]')) { try { AUTH.sb.auth.signOut(); } catch { /* yok say */ } return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) return copyText(cp.dataset.copy, cp);
@@ -2423,7 +2733,7 @@ function initMenu() {
     void socialAsk('set_privacy', { hidePresence: e.target.checked });
   });
   initMsgMenu();
-  m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); if (e.key === 'Enter' && e.target.id === 'nickInput') $('#nickSave').click(); });
+  m.card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'friendCode') $('#friendAdd').click(); });
   $('#menuLogout').addEventListener('click', () => AUTH.sb.auth.signOut());
   $('#tablesBack').addEventListener('click', () => requestLeave({ toMenu: true, ask: true }));
   $('#backToTable').addEventListener('click', () => { S.settingsOpen = false; layout(); });
@@ -2764,19 +3074,6 @@ function bindSocket(socket) {
   });
   socket.on('connect_error', (err) => {
     S.connected = false;
-    // Yönetici panelinden gelen engeller: yeniden denemenin anlamı yok, durumu açıkça göster.
-    if (err?.message === 'ACCOUNT_BANNED') {
-      const d = err.data || {};
-      const until = d.until ? `Süre sonu: ${new Date(d.until).toLocaleString('tr-TR')}.` : 'Bu karar kalıcıdır.';
-      setConn('offline'); setBanner('Hesabınız kısıtlandı.');
-      toast(`${d.kind === 'ban' ? 'Hesabınız kalıcı olarak engellendi.' : 'Hesabınız geçici olarak uzaklaştırıldı.'} ${until}${d.reason ? ' Gerekçe: ' + d.reason : ''}`, 'error', { title: 'Hesap kısıtlı', ms: 15000 });
-      socket.disconnect(); render(); return;
-    }
-    if (err?.message === 'MAINTENANCE') {
-      setConn('offline'); setBanner('Site bakımda.');
-      toast(err.data?.message || 'Site şu an bakımda, lütfen biraz sonra tekrar deneyin.', 'warn', { title: 'Bakım', ms: 12000 });
-      socket.disconnect(); render(); return;
-    }
     setConn(S.hadConnection ? 'offline' : 'connecting');
     setBanner('Sunucuya ulaşılamıyor · tekrar denenecek…');
     toast(`Sunucuya ulaşılamıyor (${err?.message || 'bağlantı hatası'}).`, 'error', { title: 'Bağlantı', ms: 6000 });
@@ -2798,13 +3095,6 @@ function bindSocket(socket) {
     else toast(r.status === 'expired' ? `Süre doldu, yeterli oy çıkmadı. ${tally}` : `Çoğunluk değişime karşı çıktı. ${tally}`, 'warn', { title: `${currentDealer().name} kalıyor` });
     renderVote();
   });
-  socket.on('account_sanction', (m) => {
-    if (!m) return;
-    if (m.kind === 'mute') toast(`Sohbetten susturuldunuz.${m.until ? ' Süre sonu: ' + new Date(m.until).toLocaleString('tr-TR') + '.' : ''}${m.reason ? ' Gerekçe: ' + m.reason : ''}`, 'warn', { title: 'Susturuldunuz', ms: 12000 });
-    else if (m.kind === 'mute_end') toast('Susturmanız sona erdi, yeniden yazabilirsiniz.', 'success', { title: 'Sohbet' });
-  });
-  socket.on('announcement', (a) => showAnnouncement(a));
-  socket.on('maintenance', (m) => { if (m?.on) toast(m.message || 'Site kısa süre içinde bakıma alınacak.', 'warn', { title: 'Bakım', ms: 10000 }); });
   socket.on('lobby_update', onLobbyUpdate);
   socket.on('daily_reward', handleReward);
   bindSocial(socket);
@@ -2971,30 +3261,14 @@ const AUTH = { on: false, sb: null, session: null };
 
 function setSession(sess) {
   AUTH.session = sess || null;
-  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0, quests: 0 }; S.badgesSeen = false; S.editNick = false; S.blocks = { list: [] }; S.privacy = { hidePresence: false }; abortProbe(); }
+  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0 }; S.badgesSeen = false; S.blocks = { list: [] }; S.privacy = { hidePresence: false }; S.ach = null; resetInvites(); abortProbe(); }
   if (!sess && S.socket) { S.wantJoined = false; S.socket.disconnect(); S.socket = null; S.connected = false; S.state = null; setConn('offline'); }
   render();
-}
-
-/** Yöneticinin yayınladığı site duyurusu (üstte kapatılabilir bant; kapatılan duyuru aynı kimlikle tekrar çıkmaz). */
-function showAnnouncement(a) {
-  document.getElementById('siteAnn')?.remove();
-  if (!a || !a.text) return;
-  try { if (localStorage.getItem('bj_ann_closed') === a.id) return; } catch { /* depolama kapalı */ }
-  const bar = document.createElement('div');
-  bar.id = 'siteAnn'; bar.setAttribute('role', 'status');
-  bar.style.cssText = `position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 14px;font-weight:700;font-size:.9rem;color:#2a2110;background:${a.level === 'warn' ? '#e8b64a' : '#f0deae'};box-shadow:0 2px 8px rgba(0,0,0,.15)`;
-  const t = document.createElement('span'); t.textContent = `📢 ${a.text}`;
-  const x = document.createElement('button'); x.textContent = '✕'; x.setAttribute('aria-label', 'Kapat');
-  x.style.cssText = 'border:0;background:transparent;cursor:pointer;font-size:1rem;color:inherit';
-  x.onclick = () => { bar.remove(); try { localStorage.setItem('bj_ann_closed', a.id); } catch { /* yoksay */ } };
-  bar.append(t, x); document.body.append(bar);
 }
 
 async function initAuth() {
   let cfg = null;
   try { cfg = await (await fetch(`${els.serverUrl.value.trim().replace(/\/+$/, '')}/config`, { cache: 'no-store' })).json(); } catch { /* sunucu yoksa eski mod */ }
-  if (cfg && cfg.announcement) showAnnouncement(cfg.announcement);
   if (!cfg || !cfg.authRequired) return;
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
     toast('Sunucuda SUPABASE_URL / SUPABASE_ANON_KEY tanımlı değil; giriş yapılamaz.', 'error', { title: 'Giriş', ms: 8000 });
@@ -3201,6 +3475,7 @@ function init() {
   initTheme();
   initChat();
   initMenu();
+  initFeatures();
   const sb = $('#soundBtn'); const paint = () => { sb.textContent = SFX.enabled ? '🔊' : '🔇'; sb.setAttribute('aria-pressed', String(!SFX.enabled)); };
   paint(); sb.addEventListener('click', () => { SFX.set(!SFX.enabled); paint(); if (SFX.enabled) { SFX.unlock(); sfx('chip'); } });
   const unlock = () => SFX.unlock(); window.addEventListener('pointerdown', unlock, { once: true }); window.addEventListener('keydown', unlock, { once: true });

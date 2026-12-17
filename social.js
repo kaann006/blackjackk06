@@ -17,7 +17,6 @@
 /** Arkadaş kodu biçimi: 8 karakter (görsel için "XXXX-XXXX" yazılabilir). */
 const CODE_RE = /^[A-Za-z0-9-\s]{1,20}$/;
 const QUEST_IDS = new Set(['play5', 'win3', 'play15']);
-const { checkContent } = require('./moderation');
 const DM_MIN_INTERVAL_MS = 400;
 
 /** Özel mesaj metni: kontrol karakterleri atılır, boşluklar toparlanır, en çok 300 karakter. */
@@ -61,9 +60,10 @@ function summarizeBatch(batch) {
  *   activeSessions: Map<string, import('socket.io').Socket>,
  *   sendSession: (socket:any) => Promise<void>,
  *   moderation?: ReturnType<import('./moderation').createModeration>,  // verilmezse eski davranış aynen sürer
+ *   achievements?: ReturnType<import('./achievements').createAchievements>, // verilmezse eski davranış aynen sürer
  * }} deps
  */
-function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendSession, moderation = null }) {
+function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendSession, moderation = null, achievements = null }) {
   async function call(name, args) {
     let res;
     try {
@@ -83,28 +83,8 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
   manager.on('payoutBatch', (batch) => {
     const rows = summarizeBatch(batch);
     if (!rows.length) return;
-    call('record_round_stats', { p_results: rows })
-      .then(() => { for (const r of rows) void notifyQuests(r.player_id); })
-      .catch(() => {});
+    call('record_round_stats', { p_results: rows }).catch(() => {});
   });
-
-  // Görev tamamlanınca (masada olsa bile) bildirim: aynı görev için gün başına yalnızca bir kez.
-  const notified = new Map(); // playerId -> Set("<reset_at>:<questId>")
-  const readyOf = (q) => (q && q.status === 'ok' ? q.quests.filter((t) => t.progress >= t.target && !t.claimed).map((t) => ({ ...t, key: `${q.reset_at}:${t.id}` })) : []);
-  async function notifyQuests(playerId, { seedOnly = false } = {}) {
-    const s = socketOf(playerId);
-    if (!s || s.data.user?.isGuest) return;
-    try {
-      const ready = readyOf(await call('get_quests', { p_player_id: playerId }));
-      let seen = notified.get(playerId);
-      if (!seen) { seen = new Set(); notified.set(playerId, seen); }
-      const fresh = ready.filter((t) => !seen.has(t.key));
-      for (const t of ready) seen.add(t.key);
-      if (seedOnly) return;
-      for (const t of fresh) s.emit('quest_ready', { id: t.id, reward: t.reward, target: t.target });
-      if (fresh.length) await pushBadges(playerId);
-    } catch { /* bildirim hatası oyunu etkilemez */ }
-  }
 
   const cleanCode = (v) => {
     if (typeof v !== 'string' || !CODE_RE.test(v)) throw new ClientError('INVALID_CODE', 'Arkadaş kodu geçersiz.');
@@ -140,14 +120,10 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
     if (!user) return;
     const ready = (async () => {
       if (socket.data.ready) await socket.data.ready;
-      const prof = await call('ensure_profile', { p_player_id: user.id, p_name: user.name, p_is_guest: !!user.isGuest });
-      // Oyuncunun seçtiği takma ad, giriş sağlayıcısındaki addan önce gelir.
-      if (prof && typeof prof.name === 'string' && prof.name && prof.name !== user.name) {
-        user.name = prof.name; socket.data.name = prof.name;
-        await sendSession(socket);
-      }
+      await call('ensure_profile', { p_player_id: user.id, p_name: user.name, p_is_guest: !!user.isGuest });
     })().catch(() => {});
-    ready.then(() => { pushBadges(user.id); void notifyQuests(user.id, { seedOnly: true }); });
+    ready.then(() => pushBadges(user.id));
+    if (achievements) achievements.registerSocket(socket, { ready });
     const h = (event, fn) => on(socket, event, async (ctx) => { await ready; await fn(ctx); }, { requireTable: false });
     const pid = () => socket.data.user.id;
 
@@ -157,22 +133,6 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
 
     h('get_profile', async () => {
       socket.emit('profile', await call('get_profile', { p_player_id: pid() }));
-    });
-
-    // Takma ad: masadayken değiştirilemez (masadaki ad bellekte tutulur). Uygunsuz içerik moderasyon süzgecinden geçer.
-    h('set_nickname', async ({ payload }) => {
-      if (typeof payload.name !== 'string') throw new ClientError('INVALID_PAYLOAD', 'Geçersiz istek.');
-      if (socket.data.tableId) throw new ClientError('LEAVE_TABLE_FIRST', 'Takma adı değiştirmek için önce masadan ayrılın.');
-      const name = payload.name.replace(/\s+/g, ' ').trim().slice(0, 40);
-      if (!checkContent(name).ok) { socket.emit('nickname_result', { status: 'rejected' }); return; }
-      const out = await call('set_nickname', { p_player_id: pid(), p_name: name });
-      if (out.status === 'ok') {
-        socket.data.user.name = out.name;
-        socket.data.name = out.name;
-        await sendSession(socket);
-        socket.emit('profile', await call('get_profile', { p_player_id: pid() }));
-      }
-      socket.emit('nickname_result', out);
     });
 
     h('get_quests', async () => {
@@ -187,7 +147,6 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       const out = await call('claim_quest_full', { p_player_id: pid(), p_quest_id: questId });
       socket.emit('quest_claimed', out.result);
       socket.emit('quests', out.quests);
-      void pushBadges(pid());
     });
 
     // Çevrimiçi durumu: arkadaş gizlilik ayarını kapattıysa ya da seni engellediyse çevrimdışı görünür (moderation.js).
@@ -214,6 +173,15 @@ function attachSocial({ manager, io, rpc, on, ClientError, activeSessions, sendS
       // Karşı taraf çevrimiçiyse rozet ve listesi hemen güncellensin.
       if (out.target_id && ['sent', 'accepted', 'removed', 'declined'].includes(out.result.status)) void pushBadges(out.target_id, 'friends_changed');
       void pushBadges(pid());
+      // "5 arkadaş edin" başarımı: sayı mevcut arkadaşlık verisinden okunur (istemciye güvenilmez).
+      if (achievements && out.result.status === 'accepted') {
+        if (out.list && out.list.status === 'ok') void achievements.syncFriends(pid(), out.list.friends.length);
+        if (out.target_id) {
+          call('get_friends', { p_player_id: out.target_id })
+            .then((l) => { if (l && l.status === 'ok') return achievements.syncFriends(out.target_id, l.friends.length); return null; })
+            .catch(() => {});
+        }
+      }
     };
     h('friend_request', friendAct('request'));
     h('friend_respond', friendAct('respond'));
