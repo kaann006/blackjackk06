@@ -24,6 +24,7 @@ const SESSION_MAP_MAX = 5000;
 
 /** profile patch alanları (yalnızca bunlar kabul edilir) */
 const PATCH_KEYS = ['title', 'frame', 'featured', 'visibility', 'allow_invites'];
+const VISIBILITY = ['everyone', 'friends', 'private'];
 
 /**
  * Bir ödeme paketinden oyuncu başına el sonuç dizisi çıkarır.
@@ -70,9 +71,12 @@ function summarizeForAchievements(batch, sessionOf = () => null) {
  *   ClientError: new (code:string, message:string) => Error,
  *   activeSessions: Map<string, any>,
  *   moderation?: any,
+ *   tablePlayers?: (tableId:string) => Array<{playerId:string, name:string}>, // aynı masadaki oyuncular (sunucu odasından)
  * }} deps
  */
-function createAchievements({ manager, rpc, on, ClientError, activeSessions, moderation = null }) {
+function createAchievements({ manager, rpc, on, ClientError, activeSessions, moderation = null, tablePlayers = () => [] }) {
+  const levelCache = new Map(); // playerId -> {level, frame, at}
+  const LEVEL_TTL_MS = 60_000;
   const sessions = new Map(); // playerId -> son masa oturumu kimliği (join_table'da güncellenir)
   let sessionSeq = 0;
 
@@ -108,6 +112,7 @@ function createAchievements({ manager, rpc, on, ClientError, activeSessions, mod
   /** Veritabanı sonucunu (açılan başarım / seviye) oyuncunun soketine bildirir. */
   async function notify(result) {
     if (!result || typeof result !== 'object') return;
+    if (Number(result.level) > Number(result.level_before)) levelCache.delete(result.player_id); // masadakilere eski seviye gösterilmesin
     const s = socketOf(result.player_id);
     if (!s) return;
     const unlocked = Array.isArray(result.unlocked) ? result.unlocked : [];
@@ -189,7 +194,7 @@ function createAchievements({ manager, rpc, on, ClientError, activeSessions, mod
         patch.featured = v;
       }
       if ('visibility' in payload) {
-        if (payload.visibility !== 'friends' && payload.visibility !== 'private') throw new ClientError('INVALID_PAYLOAD', 'Geçersiz gizlilik seçimi.');
+        if (!VISIBILITY.includes(payload.visibility)) throw new ClientError('INVALID_PAYLOAD', 'Geçersiz gizlilik seçimi.');
         patch.visibility = payload.visibility;
       }
       if ('allow_invites' in payload) {
@@ -200,6 +205,54 @@ function createAchievements({ manager, rpc, on, ClientError, activeSessions, mod
       const out = await call('px_set_profile', { p_player_id: pid(), p_patch: patch });
       socket.emit('profile_saved', { status: out?.status ?? 'invalid' });
       socket.emit('achievements', await call('ach_get', { p_player_id: pid() }));
+    });
+
+    // Masadaki oyuncuların seviye ve çerçevesi (koltuk rozetleri için). Yalnızca kendi masan; çok sık istenirse sessizce yok sayılır.
+    h('get_table_levels', async () => {
+      const tableId = socket.data.tableId;
+      if (!tableId) throw new ClientError('NOT_IN_TABLE', 'Önce bir masaya katılmalısınız.');
+      const now = Date.now();
+      if (now - (socket.data.lastLevelsAt ?? 0) < 250) return;
+      socket.data.lastLevelsAt = now;
+      const ids = [...new Set(tablePlayers(tableId).map((p) => p.playerId))].slice(0, 20);
+      const need = ids.filter((id) => { const c = levelCache.get(id); return !c || now - c.at > LEVEL_TTL_MS; });
+      if (need.length) {
+        const rows = await call('ach_levels', { p_ids: need });
+        for (const r of Array.isArray(rows) ? rows : []) levelCache.set(String(r.player_id), { level: Number(r.level) || 1, frame: r.frame ?? null, at: now });
+        if (levelCache.size > 5000) levelCache.delete(levelCache.keys().next().value);
+      }
+      const levels = {};
+      for (const id of ids) { const c = levelCache.get(id); if (c) levels[id] = { level: c.level, frame: c.frame }; }
+      socket.emit('table_levels', { tableId, levels });
+    });
+
+    // Masadaki bir oyuncunun profili: yalnızca AYNI MASADAKİLER (sunucu odasından doğrulanır), engel yoksa, sahibinin ayarına göre.
+    h('get_table_profile', async ({ payload }) => {
+      tooFast();
+      const tableId = socket.data.tableId;
+      if (!tableId) throw new ClientError('NOT_IN_TABLE', 'Önce bir masaya katılmalısınız.');
+      const targetId = payload.playerId;
+      if (typeof targetId !== 'string' || targetId.length > 64) throw new ClientError('INVALID_PAYLOAD', 'Geçersiz oyuncu.');
+      const mine = pid();
+      const there = tablePlayers(tableId).find((p) => p.playerId === targetId);
+      if (!there) throw new ClientError('PROFILE_UNAVAILABLE', 'Bu oyuncu artık masada değil.');
+      if (targetId !== mine && moderation) {
+        await Promise.all([moderation.warm(mine), moderation.warm(targetId)]);
+        if (moderation.isBlocked(mine, targetId) || moderation.isBlocked(targetId, mine)) throw new ClientError('PROFILE_UNAVAILABLE', 'Bu profil görüntülenemiyor.');
+      }
+      let full = true; let reason = null;
+      if (targetId !== mine) {
+        const metaArr = await call('px_get_meta', { p_ids: [targetId] });
+        const visibility = (Array.isArray(metaArr) && metaArr[0]?.visibility) || 'everyone';
+        if (visibility === 'private') { full = false; reason = 'private'; }
+        else if (visibility === 'friends') {
+          const list = await call('get_friends', { p_player_id: mine });
+          const isFriend = !!(list && list.status === 'ok' && list.friends.some((f) => String(f.player_id) === targetId));
+          if (!isFriend) { full = false; reason = 'friends'; }
+        }
+      }
+      const data = await call('ach_public', { p_player_id: targetId, p_full: full });
+      socket.emit('player_profile', { ...data, name: there.name, private: !full, reason, self: targetId === mine });
     });
 
     // Başka oyuncunun profili: yalnızca ARKADAŞLAR, engel yoksa, sahibinin gizlilik ayarına göre.
@@ -216,13 +269,13 @@ function createAchievements({ manager, rpc, on, ClientError, activeSessions, mod
         if (moderation.isBlocked(mine, target) || moderation.isBlocked(target, mine)) throw new ClientError('PROFILE_UNAVAILABLE', 'Bu profil görüntülenemiyor.');
       }
       const metaArr = await call('px_get_meta', { p_ids: [target] });
-      const visibility = (Array.isArray(metaArr) && metaArr[0]?.visibility) || 'friends';
-      const data = await call('ach_public', { p_player_id: target, p_full: visibility === 'friends' });
-      socket.emit('player_profile', { ...data, code, name: friend.name, private: visibility !== 'friends' });
+      const visibility = (Array.isArray(metaArr) && metaArr[0]?.visibility) || 'everyone';
+      const data = await call('ach_public', { p_player_id: target, p_full: visibility !== 'private' });
+      socket.emit('player_profile', { ...data, code, name: friend.name, private: visibility === 'private', reason: visibility === 'private' ? 'private' : null });
     });
   }
 
-  return { registerSocket, onJoin, syncFriends, notify };
+  return { registerSocket, onJoin, syncFriends, notify, _levelCache: levelCache };
 }
 
 module.exports = { createAchievements, summarizeForAchievements };

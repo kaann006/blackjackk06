@@ -794,7 +794,18 @@ function createApp(overrides = {}) {
   const moderation = createModeration({ rpc, ClientError, on, activeSessions, tableChat });
 
   // Başarımlar, XP/seviye, profil kişiselleştirme (supabase-achievements.sql gerekir; yoksa yalnızca bu bölüm kapalı kalır).
-  const achievements = createAchievements({ manager, rpc, on, ClientError, activeSessions, moderation });
+  const achievements = createAchievements({
+    manager, rpc, on, ClientError, activeSessions, moderation,
+    // Aynı masadaki oyuncular (sunucunun Socket.IO odasından; istemcinin söylediğine güvenilmez).
+    tablePlayers: (tableId) => {
+      const out = [];
+      for (const sid of io.sockets.adapter.rooms.get(roomName(tableId)) ?? []) {
+        const s = io.sockets.sockets.get(sid);
+        if (s && !s.data.replaced && s.data.playerId) out.push({ playerId: s.data.playerId, name: s.data.name });
+      }
+      return out;
+    },
+  });
 
   /** Davet sistemi için masa doluluğu. Geçersiz/izinsiz masa kimliği ClientError fırlatır. */
   const tableInfo = (tableId) => {

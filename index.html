@@ -781,6 +781,15 @@
   .feat-pick button { appearance: none; border: 2px solid transparent; background: none; padding: 3px; border-radius: 50%; cursor: pointer; }
   .feat-pick button.on { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 154, 60, .25); }
   .feat-pick button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .avwrap { position: relative; flex: none; display: inline-block; line-height: 0; }
+  .avwrap .lvb { position: absolute; right: -6px; bottom: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; font: 800 .62rem/1 inherit; font-style: normal; color: #fffaf0; background: linear-gradient(180deg, #d9ab49, #a37a24); box-shadow: 0 0 0 2px var(--surface), var(--shadow-sm); }
+  .avwrap.fr-bronze .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #b0763c; }
+  .avwrap.fr-silver .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #a9b1b6; }
+  .avwrap.fr-gold .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold), 0 0 10px rgba(201, 154, 60, .6); }
+  .avwrap.fr-emerald .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--emerald), 0 0 10px rgba(76, 135, 104, .65); }
+  .who .whobtn { appearance: none; border: 0; background: none; padding: 2px 4px 2px 2px; margin: -2px; font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; cursor: pointer; border-radius: 12px; }
+  .who .whobtn:hover .name { text-decoration: underline; }
+  .who .whobtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .ach-pops { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
   .ach-pop { pointer-events: auto; position: relative; overflow: hidden; display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 18px; background: var(--surface); border: 1px solid #e3cf98; box-shadow: var(--shadow-lg); cursor: pointer; animation: apIn .5s var(--ease) both; transition: opacity .3s, transform .3s; }
   .ach-pop.out { opacity: 0; transform: translateY(-10px); }
@@ -1168,7 +1177,7 @@ const EVENT_LABELS = {
   chat_send: 'Sohbet', dealer_vote_start: 'Krupiye oylaması', dealer_vote_cast: 'Oy',
   chat_report: 'Şikâyet', chat_delete: 'Mesaj silme', block_user: 'Engelleme', unblock_user: 'Engelleme',
   get_blocks: 'Engelleme', get_privacy: 'Gizlilik', set_privacy: 'Gizlilik', dm_send: 'Mesaj', dm_open: 'Mesaj',
-  get_achievements: 'Başarımlar', set_profile: 'Profil', get_player_profile: 'Profil', invite_send: 'Masa daveti', invite_respond: 'Masa daveti', get_invites: 'Masa daveti',
+  get_achievements: 'Başarımlar', get_table_profile: 'Profil', get_table_levels: 'Profil', set_profile: 'Profil', get_player_profile: 'Profil', invite_send: 'Masa daveti', invite_respond: 'Masa daveti', get_invites: 'Masa daveti',
 };
 
 /* ---------- küçük yardımcılar ---------- */
@@ -1545,14 +1554,27 @@ function seatHtml(i, seat, st, mine) {
     : (seat.bet > 0 ? `<div class="meta" style="padding:30px 0"><span class="betchip">${fmt(seat.bet)}</span></div>` : '<div class="noh">Bahis bekleniyor</div>');
   return `<div class="seat ${isMine ? 'mine' : ''} ${turn ? 'turn' : ''}" data-i="${i}">
     <div class="seat-no">Koltuk ${i + 1}</div>
-    <div class="who"><span class="avatar" style="background:${avatarColor(seat.playerId)}">${esc(seat.name.slice(0, 1).toUpperCase())}</span>
-      <span class="name" title="${esc(seat.name)}">${esc(seat.name)}</span>${isMine ? '<span class="me-tag">Sen</span>' : ''}</div>
+    <div class="who"><button type="button" class="whobtn" data-act="profile" data-pid="${esc(seat.playerId)}" aria-label="${esc(seat.name)} profilini aç">${seatAvatarHtml(seat)}<span class="name" title="${esc(seat.name)}">${esc(seat.name)}</span></button>${isMine ? '<span class="me-tag">Sen</span>' : ''}</div>
     <div class="seat-bal">Bakiye <b ${seat.balance != null ? `class="num" data-key="${esc(balKey)}" data-val="${seat.balance}"` : ''}>${fmt(seat.balance)}</b></div>
     <div class="hands">${hands}</div>
     ${isMine ? `<button class="btn small" type="button" data-act="stand_up" ${S.connected && !S.stale && !S.busy ? '' : 'disabled'}>Kalk</button>` : ''}
   </div>`;
 }
+/** Koltuk avatarı: harf + sağ altta seviye rozeti + (varsa) seçilen çerçeve. Seviyeler sunucudan gelir (get_table_levels). */
+function seatAvatarHtml(seat) {
+  const lv = S.levels && S.levels[seat.playerId];
+  return `<span class="avwrap${lv ? FRAME_CLASS(lv.frame) : ''}"><span class="avatar" style="background:${avatarColor(seat.playerId)}">${esc(seat.name.slice(0, 1).toUpperCase())}</span>${lv ? `<i class="lvb" title="Seviye ${lv.level}">${lv.level}</i>` : ''}</span>`;
+}
+/** Masadaki oyuncuların seviyesi eksikse (yeni oturan/katılan) sunucudan ister; sık istekler birleştirilir. */
+function wantLevels(st) {
+  if (!st || st.empty) return;
+  const ids = st.seats.filter(Boolean).map((s) => s.playerId);
+  if (!ids.some((id) => !S.levels[id])) return;
+  clearTimeout(S.levelsTimer);
+  S.levelsTimer = setTimeout(() => { if (S.connected && S.wantJoined) send('get_table_levels', {}); }, 300);
+}
 function renderSeats(st, mine) {
+  wantLevels(st);
   els.seats.innerHTML = st.seats.map((s, i) => seatHtml(i, s, st, mine)).join('');
 }
 
@@ -2227,6 +2249,7 @@ function renderRanking() {
 
 
 /* ---------- Başarımlar, rozetler, seviye, profil ve masa davetleri ---------- */
+S.levels = {};           // masadaki oyuncuların seviye/çerçevesi (playerId -> {level, frame})
 S.ach = null;            // sunucudan (ach_get): seviye, XP, başarımlar, kozmetikler, ayarlar
 S.achFilter = 'all';
 S.invQ = [];             // bekleyen gelen davetler (sırayla gösterilir)
@@ -2244,7 +2267,7 @@ function privExtra() {
   const a = achOk();
   if (!a) return '';
   return `<label class="prow"><input type="checkbox" id="privInvites"${a.allow_invites ? ' checked' : ''}><span><b>Masa davetlerini al</b><small>Kapalıyken arkadaşların seni masaya davet edemez.</small></span></label>`
-    + `<label class="prow"><input type="checkbox" id="privProfile"${a.visibility === 'private' ? ' checked' : ''}><span><b>Profilimi gizle</b><small>Açıkken arkadaşların yalnızca seviyeni ve unvanını görür; istatistik ve rozetlerin görünmez.</small></span></label>`;
+    + `<div class="prow" style="cursor:default"><span style="flex:1"><b>Profilimi kimler görebilir?</b><small>Masada ismine tıklayanlar ve arkadaşların. Seviyen ve avatar çerçeven her zaman görünür.</small><select id="privVis" style="margin-top:8px;width:100%;font:inherit;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"><option value="everyone"${a.visibility === 'everyone' ? ' selected' : ''}>Masadaki herkes ve arkadaşlarım</option><option value="friends"${a.visibility === 'friends' ? ' selected' : ''}>Yalnızca arkadaşlarım</option><option value="private"${a.visibility === 'private' ? ' selected' : ''}>Kimse (yalnızca seviye ve unvan)</option></select></span></div>`;
 }
 
 function renderProfile() {
@@ -2327,7 +2350,7 @@ function openPlayerProfile(m) {
   const s = m.stats;
   const body = m.full && s
     ? `${m.featured && m.featured.length ? `<div class="bdg-row" style="justify-content:center;margin:12px 0 0">${m.featured.map((x) => badgeHtml(x, 'big')).join('')}</div>` : ''}<div class="pp-stats">${stat('Oynanan el', fmtN(s.hands))}${stat('Kazanılan el', fmtN(s.wins))}${stat('Kazanma oranı', s.hands > 0 ? Math.round((s.wins / s.hands) * 100) + '%' : '—')}${stat('Blackjack', fmtN(s.blackjacks))}${stat('En yüksek kazanç', fmtN(s.best_win))}${stat('Rozet', `${fmtN(m.unlocked)}/${fmtN(m.total)}`)}</div>`
-    : '<p class="pp-lock">🔒 Bu oyuncu profilini gizledi.</p>';
+    : `<p class="pp-lock">🔒 ${m.reason === 'friends' ? 'Bu oyuncu profilini yalnızca arkadaşlarına açtı.' : 'Bu oyuncu profilini gizledi.'}</p>`;
   back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="pp-head"><div class="pf-av${FRAME_CLASS(m.frame)}">${esc((m.name || '?').charAt(0).toUpperCase())}</div><h3 id="ppT" style="margin:0">${esc(m.name)}</h3>${m.title ? `<span class="pf-title" style="margin:0">${esc(m.title)}</span>` : ''}<span class="lvl-pill">Seviye ${fmtN(m.level)}</span></div>${body}<div class="m-btns" style="margin-top:18px"><button type="button" class="btn primary" data-close>Kapat</button></div></div>`;
   const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
   const done = () => { document.removeEventListener('keydown', onKey, true); back.remove(); };
@@ -2468,7 +2491,7 @@ function initFeatures() {
     if (id === 'pfTitle') void socialAsk('set_profile', { title: e.target.value || null });
     else if (id === 'pfFrame') void socialAsk('set_profile', { frame: e.target.value || null });
     else if (id === 'privInvites') void socialAsk('set_profile', { allow_invites: e.target.checked });
-    else if (id === 'privProfile') void socialAsk('set_profile', { visibility: e.target.checked ? 'private' : 'friends' });
+    else if (id === 'privVis') void socialAsk('set_profile', { visibility: e.target.value });
   });
 }
 
@@ -3083,6 +3106,7 @@ function bindSocket(socket) {
   socket.on('table_update', handleUpdate);
   socket.on('session', (m) => { if (m && Number.isFinite(m.balance)) { S.wallet = m.balance; renderHeader(S.state || { seats: [] }, S.state ? mySeat(S.state) : null); } });
   socket.on('chat_history', chatSetHistory);
+  socket.on('table_levels', (m) => { if (m && m.tableId === S.tableId && m.levels) { S.levels = { ...S.levels, ...m.levels }; if (S.state) renderSeats(S.state, mySeat(S.state)); } });
   socket.on('chat_message', (m) => chatAdd(m));
   socket.on('chat_deleted', (m) => { if (m && m.tableId === S.tableId) chatRemove(m.id); });
   socket.on('dealer_vote_started', setVote);
@@ -3117,7 +3141,7 @@ function bindSocket(socket) {
 }
 
 function joinTable() {
-  S.state = null;
+  S.state = null; S.levels = {};
   S.dealerId = S.dealerName = S.pending = S.vote = null; lastDealerName = null;
   chatReset();
   skipAnim = true;
@@ -3261,7 +3285,7 @@ const AUTH = { on: false, sb: null, session: null };
 
 function setSession(sess) {
   AUTH.session = sess || null;
-  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0 }; S.badgesSeen = false; S.blocks = { list: [] }; S.privacy = { hidePresence: false }; S.ach = null; resetInvites(); abortProbe(); }
+  if (!sess) { S.view = 'home'; S.user = null; S.wallet = null; S.social = { lb: null, profile: null, quests: null, friends: null }; S.reward = null; S.dm = null; S.badges = { requests: 0, unread: 0 }; S.badgesSeen = false; S.blocks = { list: [] }; S.privacy = { hidePresence: false }; S.ach = null; S.levels = {}; resetInvites(); abortProbe(); }
   if (!sess && S.socket) { S.wantJoined = false; S.socket.disconnect(); S.socket = null; S.connected = false; S.state = null; setConn('offline'); }
   render();
 }
@@ -3505,7 +3529,10 @@ function init() {
   els.seats.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
-    if (b.dataset.act === 'sit') {
+    if (b.dataset.act === 'profile') {
+      if (!b.dataset.pid) return;
+      send('get_table_profile', { playerId: b.dataset.pid });
+    } else if (b.dataset.act === 'sit') {
       if (send('sit_down', { seatIndex: Number(b.dataset.seat) })) { setBusy(true); render(); }
     } else if (b.dataset.act === 'stand_up') {
       if (liveBetBlock()) return BET_LOCK_TOAST();

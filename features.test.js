@@ -76,8 +76,9 @@ function makeAch({ rpcImpl } = {}) {
     warm: async () => {},
     isBlocked: (a, b) => moderationState.blocked.has(`${a}>${b}`),
   };
-  const ach = createAchievements({ manager, rpc, on: fakeOn, ClientError, activeSessions, moderation });
-  return { ach, manager, activeSessions, calls, moderationState };
+  const room = { players: [] };
+  const ach = createAchievements({ manager, rpc, on: fakeOn, ClientError, activeSessions, moderation, tablePlayers: () => room.players });
+  return { ach, manager, activeSessions, calls, moderationState, room };
 }
 
 test('ödeme paketi veritabanına yazılınca sayaçlar işlenir; açılan başarım oyuncuya bildirilir', async () => {
@@ -123,7 +124,7 @@ test('istemci ilerleme/XP/başarım yollayamaz: set_profile yalnızca izinli ala
   const bad = [
     { xp: 99999 }, { level: 50 }, { achievements: ['big_win'] }, { unlock: 'streak5' }, { playerId: 'victim' }, { player_id: 'victim' },
     { title: 123 }, { frame: '../x' }, { featured: 'first_step' }, { featured: ['a', 'b', 'c', 'd'] }, { featured: [{}] },
-    { visibility: 'everyone' }, { allow_invites: 'yes' }, {},
+    { visibility: 'public' }, { visibility: true }, { allow_invites: 'yes' }, {},
   ];
   for (const p of bad) {
     s.data.lastAchAt = 0;
@@ -133,6 +134,7 @@ test('istemci ilerleme/XP/başarım yollayamaz: set_profile yalnızca izinli ala
 
   s.data.lastAchAt = 0;
   await s.fire('set_profile', { title: 't_master', frame: null, featured: ['first_step'], visibility: 'private', allow_invites: false });
+  for (const v of ['everyone', 'friends']) { s.data.lastAchAt = 0; await s.fire('set_profile', { visibility: v }); }
   const c = calls.find((x) => x.name === 'px_set_profile');
   assert.equal(c.args.p_player_id, 'p1', 'kimlik doğrulanmış tokendan gelir');
   assert.deepEqual(c.args.p_patch, { title: 't_master', frame: null, featured: ['first_step'], visibility: 'private', allow_invites: false });
@@ -199,6 +201,68 @@ test('bağlanınca günlük giriş ve arkadaş sayısı sunucu tarafında işlen
   await tick(); await tick(); await tick();
   assert.ok(calls.some((c) => c.name === 'ach_record_login'));
   assert.equal(calls.some((c) => c.name === 'get_friends'), false);
+});
+
+test('masa seviyeleri: yalnızca kendi masan, önbellekli, çok sık istek sessizce yok sayılır', async () => {
+  const { ach, calls, room } = makeAch({ rpcImpl: (n, a) => (n === 'ach_levels' ? { data: a.p_ids.map((id) => ({ player_id: id, level: id === 'p2' ? 9 : 2, frame: id === 'p2' ? 'f_gold' : null })), error: null } : undefined) });
+  const s = makeSocket('p1', 'Ali'); ach.registerSocket(s);
+  await rejectsCode(s.fire('get_table_levels'), 'NOT_IN_TABLE');
+  s.data.tableId = 'table-1';
+  room.players = [{ playerId: 'p1', name: 'Ali' }, { playerId: 'p2', name: 'Veli' }];
+  await s.fire('get_table_levels');
+  assert.deepEqual(s.last('table_levels'), { tableId: 'table-1', levels: { p1: { level: 2, frame: null }, p2: { level: 9, frame: 'f_gold' } } });
+  s.data.lastLevelsAt = 0;
+  await s.fire('get_table_levels');
+  assert.equal(calls.filter((c) => c.name === 'ach_levels').length, 1, 'ikinci istek önbellekten');
+  const n = s.all('table_levels').length;
+  await s.fire('get_table_levels'); // 250 ms içinde
+  assert.equal(s.all('table_levels').length, n);
+  // seviye atlayınca önbellek düşer
+  assert.ok(ach._levelCache.has('p2'));
+  await ach.notify({ player_id: 'p2', unlocked: [], level_before: 9, level: 10 });
+  assert.equal(ach._levelCache.has('p2'), false);
+});
+
+test('masa profili: yalnızca aynı masadakiler, engel, gizlilik (herkes / arkadaşlar / kimse)', async () => {
+  let visibility = 'everyone'; let friends = [];
+  const { ach, calls, room, moderationState } = makeAch({
+    rpcImpl: (name, args) => {
+      if (name === 'px_get_meta') return { data: [{ player_id: args.p_ids[0], visibility }], error: null };
+      if (name === 'get_friends') return { data: { status: 'ok', friends }, error: null };
+      if (name === 'ach_public') return { data: { status: 'ok', full: args.p_full, level: 5 }, error: null };
+      return undefined;
+    },
+  });
+  const s = makeSocket('p1', 'Ali', { tableId: 'table-1' }); ach.registerSocket(s);
+  room.players = [{ playerId: 'p1', name: 'Ali' }, { playerId: 'p2', name: 'Veli' }];
+  const go = async (playerId) => { s.data.lastAchAt = 0; return s.fire('get_table_profile', { playerId }); };
+
+  await go('p2');
+  assert.deepEqual([s.last('player_profile').full, s.last('player_profile').name, s.last('player_profile').reason], [true, 'Veli', null]);
+  visibility = 'friends';
+  await go('p2');
+  assert.deepEqual([s.last('player_profile').full, s.last('player_profile').reason], [false, 'friends']);
+  friends = [{ player_id: 'p2', code: 'X' }];
+  await go('p2');
+  assert.equal(s.last('player_profile').full, true);
+  visibility = 'private';
+  await go('p2');
+  assert.deepEqual([s.last('player_profile').full, s.last('player_profile').reason], [false, 'private']);
+  const before = calls.length;
+  await go('p1'); // kendi profilin: gizlilik ayarına bakılmaz
+  assert.equal(s.last('player_profile').full, true);
+  assert.equal(s.last('player_profile').self, true);
+  assert.equal(calls.slice(before).some((c) => c.name === 'px_get_meta'), false);
+
+  await rejectsCode(go('p9'), 'PROFILE_UNAVAILABLE');       // masada olmayan (başka masadaki) oyuncu
+  await rejectsCode(go({ $ne: 1 }), 'INVALID_PAYLOAD');
+  await rejectsCode(go('x'.repeat(100)), 'INVALID_PAYLOAD');
+  moderationState.blocked.add('p2>p1');
+  await rejectsCode(go('p2'), 'PROFILE_UNAVAILABLE');
+  moderationState.blocked.clear(); moderationState.blocked.add('p1>p2');
+  await rejectsCode(go('p2'), 'PROFILE_UNAVAILABLE');
+  s.data.tableId = null;
+  await rejectsCode(go('p2'), 'NOT_IN_TABLE');
 });
 
 /* ------------------------------------------------------------------ */

@@ -78,17 +78,23 @@ create table if not exists public.px_cosmetics (
 );
 
 -- Profil tercihleri. Satır yoksa varsayılanlar: otomatik unvan, çerçevesiz, öne çıkan rozet yok,
--- profil arkadaşlara açık, davet almaya açık.
+-- profil masadaki herkese açık ('everyone'), davet almaya açık.
+-- visibility: 'everyone' (masadaki oyuncular ve arkadaşlar), 'friends' (yalnızca arkadaşlar), 'private' (yalnızca seviye/unvan).
 create table if not exists public.px_profile (
   player_id    text primary key,
   title        text references public.px_cosmetics (id) on update cascade on delete set null,
   frame        text references public.px_cosmetics (id) on update cascade on delete set null,
   featured     text[] not null default '{}',
-  visibility   text not null default 'friends' check (visibility in ('friends', 'private')),
+  visibility   text not null default 'everyone',
   allow_invites boolean not null default true,
   updated_at   timestamptz not null default now(),
   check (coalesce(array_length(featured, 1), 0) <= 3)
 );
+
+-- Eski kurulumlardan geçiş: görünürlük 3 değerli, varsayılan 'everyone'.
+alter table public.px_profile drop constraint if exists px_profile_visibility_check;
+alter table public.px_profile add constraint px_profile_visibility_check check (visibility in ('everyone', 'friends', 'private'));
+alter table public.px_profile alter column visibility set default 'everyone';
 
 alter table public.ach_defs      enable row level security;
 alter table public.ach_stats     enable row level security;
@@ -392,7 +398,7 @@ begin
     'title_custom', p.title is not null,
     'frame', p.frame,
     'featured', coalesce(to_jsonb(p.featured), '[]'::jsonb),
-    'visibility', coalesce(p.visibility, 'friends'),
+    'visibility', coalesce(p.visibility, 'everyone'),
     'allow_invites', coalesce(p.allow_invites, true),
     'stats', jsonb_build_object(
       'hands', s.hands, 'wins', s.wins, 'blackjacks', s.blackjacks, 'best_win', s.best_win,
@@ -447,11 +453,21 @@ begin
     'total', case when p_full then total_n else null end);
 end $$;
 
+-- Masadaki oyuncuların seviye ve çerçevesi (herkese görünür, gizli profilde de): [{player_id, level, frame}]
+create or replace function public.ach_levels(p_ids text[])
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'player_id', i, 'level', public.ach_level(coalesce(s.xp, 0)), 'frame', p.frame)), '[]'::jsonb)
+  from unnest(p_ids[1:20]) as i
+  left join public.ach_stats s on s.player_id = i
+  left join public.px_profile p on p.player_id = i
+$$;
+
 -- Toplu ayar okuma (davet sistemi ve profil ziyareti için): [{player_id, visibility, allow_invites}]
 create or replace function public.px_get_meta(p_ids text[])
 returns jsonb language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object(
-    'player_id', i, 'visibility', coalesce(p.visibility, 'friends'), 'allow_invites', coalesce(p.allow_invites, true))), '[]'::jsonb)
+    'player_id', i, 'visibility', coalesce(p.visibility, 'everyone'), 'allow_invites', coalesce(p.allow_invites, true))), '[]'::jsonb)
   from unnest(p_ids) as i left join public.px_profile p on p.player_id = i
 $$;
 
@@ -517,7 +533,7 @@ begin
 
   if p_patch ? 'visibility' then
     v := p_patch->>'visibility';
-    if v not in ('friends', 'private') then return jsonb_build_object('status', 'invalid'); end if;
+    if v not in ('everyone', 'friends', 'private') then return jsonb_build_object('status', 'invalid'); end if;
     p.visibility := v;
   end if;
 
@@ -548,6 +564,7 @@ revoke all on function public.px__cosmetics(integer)                     from pu
 revoke all on function public.ach_get(text)                              from public, anon, authenticated;
 revoke all on function public.ach_public(text, boolean)                  from public, anon, authenticated;
 revoke all on function public.px_get_meta(text[])                        from public, anon, authenticated;
+revoke all on function public.ach_levels(text[])                         from public, anon, authenticated;
 revoke all on function public.px_set_profile(text, jsonb)                from public, anon, authenticated;
 
 grant execute on function public.ach_level(bigint)                       to service_role;
@@ -562,4 +579,5 @@ grant execute on function public.px__cosmetics(integer)                  to serv
 grant execute on function public.ach_get(text)                           to service_role;
 grant execute on function public.ach_public(text, boolean)               to service_role;
 grant execute on function public.px_get_meta(text[])                     to service_role;
+grant execute on function public.ach_levels(text[])                      to service_role;
 grant execute on function public.px_set_profile(text, jsonb)             to service_role;
